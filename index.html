@@ -16,6 +16,10 @@
       display: none !important;
     }
 
+    html {
+      scroll-behavior: auto;
+    }
+
     body {
       margin: 0;
       background: #080e1d;
@@ -53,24 +57,28 @@
       border-radius: 8px;
       cursor: pointer;
       font-weight: bold;
-      transition: 0.2s;
+      font-size: 14px;
     }
 
- button:hover {
-  background: #087bc0;
-}
-  
+    button:hover {
+      background: #087bc0;
+    }
+
+    button:focus-visible {
+      outline: 2px solid #ff922e;
+      outline-offset: 3px;
     }
 
     button:disabled {
       opacity: 0.6;
-      cursor: wait;
+      cursor: not-allowed;
     }
 
     #epic-account {
       display: flex;
       align-items: center;
       gap: 12px;
+      flex-wrap: wrap;
     }
 
     #epic-profile {
@@ -86,6 +94,14 @@
       margin: 0;
     }
 
+    #epic-logout {
+      background: #bd493f;
+    }
+
+    #epic-logout:hover {
+      background: #94372f;
+    }
+
     #epic-profile-details {
       background: #17243b;
       border: 1px solid #345071;
@@ -98,14 +114,6 @@
     #epic-profile-details p {
       margin: 5px 0;
       overflow-wrap: anywhere;
-    }
-
-    #epic-logout {
-      background: #bd493f;
-    }
-
-    #epic-logout:hover {
-      background: #94372f;
     }
 
     nav {
@@ -146,7 +154,10 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(
+        auto-fit,
+        minmax(210px, 1fr)
+      );
       gap: 18px;
     }
 
@@ -195,15 +206,16 @@
       color: #ff922e;
     }
 
-    @media(max-width: 600px) {
+    .status {
+      color: #aebbd0;
+      font-size: 13px;
+    }
+
+    @media (max-width: 600px) {
       header {
         padding: 18px;
         flex-direction: column;
         align-items: stretch;
-      }
-
-      #epic-account {
-        flex-wrap: wrap;
       }
 
       nav {
@@ -230,13 +242,12 @@
 <body>
 
   <header>
+
     <a class="logo" href="/">RL<span>Faster</span></a>
 
     <div id="epic-account">
 
-      <button id="epic-login"
-        type="button"
-        onclick="window.location.href='/api/auth/epic'">
+      <button id="epic-login" type="button">
         Connexion Epic Games
       </button>
 
@@ -253,34 +264,51 @@
         </button>
 
         <div id="epic-profile-details" hidden>
-          <p>Pseudo : <span id="epic-name"></span></p>
-          <p>ID Epic : <span id="epic-id"></span></p>
+          <p>
+            Pseudo :
+            <span id="epic-name"></span>
+          </p>
+
+          <p>
+            ID Epic :
+            <span id="epic-id"></span>
+          </p>
         </div>
 
       </div>
+
     </div>
+
   </header>
 
-  <nav>
-    <button class="active" onclick="showPage('home', this)">
+  <nav aria-label="Navigation principale">
+
+    <button class="active"
+      type="button"
+      onclick="showPage('home', this)">
       Accueil
     </button>
 
-    <button onclick="showPage('profile-page', this)">
+    <button type="button"
+      onclick="showPage('profile-page', this)">
       Mon profil
     </button>
 
-    <button onclick="showPage('pros-page', this)">
+    <button type="button"
+      onclick="showPage('pros-page', this)">
       Joueurs pros
     </button>
 
-    <button onclick="showPage('compare-page', this)">
+    <button type="button"
+      onclick="showPage('compare-page', this)">
       Comparateur
     </button>
 
-    <button onclick="showPage('rankings-page', this)">
+    <button type="button"
+      onclick="showPage('rankings-page', this)">
       Classements
     </button>
+
   </nav>
 
   <main>
@@ -301,7 +329,7 @@
         <div class="card">
           <h2>Mon rang</h2>
           <div class="stat">—</div>
-          <p>Connecte ton compte pour afficher ton rang.</p>
+          <p>Ton classement Rocket League.</p>
         </div>
 
         <div class="card">
@@ -350,11 +378,11 @@
           <span id="profile-page-id">—</span>
         </p>
 
-        <button
-          type="button"
-          onclick="window.location.href='/api/auth/epic'">
+        <button id="profile-page-login" type="button">
           Se connecter avec Epic Games
         </button>
+
+        <p id="profile-page-status" class="status"></p>
 
       </div>
 
@@ -398,7 +426,7 @@
       <h1>Comparateur ⚡</h1>
 
       <p>
-        Compare les statistiques de deux joueurs.
+        Compare les noms de deux joueurs.
       </p>
 
       <div class="card">
@@ -436,12 +464,14 @@
       <h1>Classements 🏆</h1>
 
       <div class="card">
+
         <h2>Classement des joueurs</h2>
 
         <p>
-          Les classements seront alimentés lorsque les données
-          des joueurs seront disponibles.
+          Les classements seront alimentés lorsque
+          les données des joueurs seront disponibles.
         </p>
+
       </div>
 
     </section>
@@ -454,17 +484,8 @@
 
   <script>
 
-    // Rediriger www vers le domaine principal
-    if (window.location.hostname === "www.rlfaster.fr") {
-      window.location.replace(
-        "https://rlfaster.fr" +
-        window.location.pathname +
-        window.location.search +
-        window.location.hash
-      );
-    }
+    // NAVIGATION
 
-    // Navigation entre les pages
     window.showPage = function(id, button) {
 
       document.querySelectorAll(".page").forEach(page => {
@@ -484,9 +505,12 @@
       if (button) {
         button.classList.add("active");
       }
+
     };
 
-    // Comparateur
+
+    // COMPARATEUR
+
     window.comparePlayers = function() {
 
       const a = document.getElementById("p1").value.trim();
@@ -496,48 +520,64 @@
         a && b
           ? "Comparaison demandée : " + a + " / " + b
           : "Entre deux noms de joueurs.";
+
     };
 
-    // Connexion et profil Epic
+
+    // CONNEXION EPIC
+
+    (function() {
+
+      const login = document.getElementById("epic-login");
+      const loginProfile = document.getElementById("profile-page-login");
+
+      login.addEventListener("click", function() {
+        window.location.assign("/api/auth/epic");
+      });
+
+      loginProfile.addEventListener("click", function() {
+        window.location.assign("/api/auth/epic");
+      });
+
+    })();
+
+
+    // PROFIL EPIC ET DECONNEXION
+
     (async function() {
 
       const login = document.getElementById("epic-login");
       const profileBox = document.getElementById("epic-profile");
+
       const welcome = document.getElementById("epic-welcome");
       const name = document.getElementById("epic-name");
       const epicId = document.getElementById("epic-id");
-      const profileToggle = document.getElementById("epic-profile-toggle");
-      const profileDetails = document.getElementById("epic-profile-details");
+
+      const profileToggle =
+        document.getElementById("epic-profile-toggle");
+
+      const profileDetails =
+        document.getElementById("epic-profile-details");
+
       const logout = document.getElementById("epic-logout");
 
-      const profilePageName = document.getElementById("profile-page-name");
-      const profilePageId = document.getElementById("profile-page-id");
+      const profilePageName =
+        document.getElementById("profile-page-name");
 
-      try {
+      const profilePageId =
+        document.getElementById("profile-page-id");
 
-        const response = await fetch("/api/auth/me", {
-          method: "GET",
-          credentials: "same-origin",
-          cache: "no-store"
-        });
+      const profilePageLogin =
+        document.getElementById("profile-page-login");
 
-        if (!response.ok) {
-          login.hidden = false;
-          profileBox.hidden = true;
-          return;
-        }
+      const profilePageStatus =
+        document.getElementById("profile-page-status");
 
-        const data = await response.json();
 
-        if (!data.authenticated || !data.profile) {
-          login.hidden = false;
-          profileBox.hidden = true;
-          return;
-        }
+      // Afficher le profil
 
-        const player = data.profile;
+      function showConnectedProfile(player) {
 
-        // Afficher le profil connecté
         login.hidden = true;
         profileBox.hidden = false;
 
@@ -550,59 +590,146 @@
         profilePageName.textContent = player.displayName;
         profilePageId.textContent = player.epicAccountId;
 
-        // Afficher ou masquer les détails du profil
-        profileToggle.addEventListener("click", function() {
+        profilePageLogin.hidden = true;
 
-          profileDetails.hidden = !profileDetails.hidden;
+        profilePageStatus.textContent =
+          "Ton compte Epic est connecté.";
 
-        });
+      }
 
-        // Déconnexion
-        logout.addEventListener("click", async function() {
 
-          const button = this;
+      // Afficher le mode déconnecté
 
-          button.disabled = true;
-          button.textContent = "Déconnexion...";
-
-          try {
-
-            const logoutResponse = await fetch("/api/auth/logout", {
-              method: "POST",
-              credentials: "same-origin",
-              cache: "no-store"
-            });
-
-            const logoutData = await logoutResponse.json();
-
-            if (!logoutResponse.ok || !logoutData.success) {
-              throw new Error("Déconnexion impossible.");
-            }
-
-            // Retour à l'accueil après déconnexion
-            window.location.replace("/");
-
-          } catch(error) {
-
-            console.error("Erreur de déconnexion :", error);
-
-            alert("Impossible de te déconnecter. Réessaie.");
-
-            button.disabled = false;
-            button.textContent = "Déconnexion";
-
-          }
-
-        });
-
-      } catch(error) {
-
-        console.error("Erreur de chargement du profil :", error);
+      function showDisconnectedProfile() {
 
         login.hidden = false;
         profileBox.hidden = true;
 
+        profileDetails.hidden = true;
+
+        profilePageName.textContent = "Non connecté";
+        profilePageId.textContent = "—";
+
+        profilePageLogin.hidden = false;
+
+        profilePageStatus.textContent =
+          "Connecte ton compte Epic Games.";
+
       }
+
+
+      // Ouvrir les détails du profil
+
+      profileToggle.addEventListener("click", function() {
+
+        profileDetails.hidden = !profileDetails.hidden;
+
+      });
+
+
+      // Vérifier le profil sans bloquer la page
+
+      async function loadProfile() {
+
+        const controller = new AbortController();
+
+        const timeout = setTimeout(
+          () => controller.abort(),
+          7000
+        );
+
+        try {
+
+          const response = await fetch("/api/auth/me", {
+            method: "GET",
+            credentials: "same-origin",
+            cache: "no-store",
+            signal: controller.signal
+          });
+
+          if (response.status === 401) {
+            showDisconnectedProfile();
+            return;
+          }
+
+          if (!response.ok) {
+            throw new Error("Erreur serveur : " + response.status);
+          }
+
+          const data = await response.json();
+
+          if (!data.authenticated || !data.profile) {
+            showDisconnectedProfile();
+            return;
+          }
+
+          showConnectedProfile(data.profile);
+
+        } catch(error) {
+
+          console.error("Chargement du profil :", error.message);
+
+          showDisconnectedProfile();
+
+        } finally {
+
+          clearTimeout(timeout);
+
+        }
+
+      }
+
+
+      // DECONNEXION
+
+      logout.addEventListener("click", async function() {
+
+        if (logout.disabled) return;
+
+        logout.disabled = true;
+        logout.textContent = "Déconnexion...";
+
+        try {
+
+          const response = await fetch("/api/auth/logout", {
+            method: "POST",
+            credentials: "same-origin",
+            cache: "no-store"
+          });
+
+          const data = await response.json();
+
+          if (!response.ok || !data.success) {
+            throw new Error("Déconnexion impossible.");
+          }
+
+          // Mise à jour immédiate sans recharger la page
+
+          showDisconnectedProfile();
+
+          logout.disabled = false;
+          logout.textContent = "Déconnexion";
+
+          profilePageStatus.textContent =
+            "Tu es maintenant déconnecté.";
+
+        } catch(error) {
+
+          console.error("Erreur de déconnexion :", error);
+
+          alert("Impossible de te déconnecter. Réessaie.");
+
+          logout.disabled = false;
+          logout.textContent = "Déconnexion";
+
+        }
+
+      });
+
+
+      // Lancement du chargement du profil
+
+      loadProfile();
 
     })();
 
