@@ -1,1 +1,89 @@
 
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RLFaster - Rocket League</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080e1d;color:white;font-family:Arial,sans-serif}
+header{background:#101a30;padding:22px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:28px;font-weight:bold;color:#39baff}
+.logo span{color:#ff922e}
+button{background:#159ce9;color:white;border:0;border-radius:8px;padding:12px 16px;cursor:pointer;font-weight:bold}
+nav{display:flex;gap:10px;padding:18px;flex-wrap:wrap;background:#0d1528}
+nav button{background:#182642}
+nav button.active{background:#168bd1}
+main{max-width:1100px;margin:auto;padding:30px 20px}
+h1{font-size:34px}
+h2{color:#43baff}
+p{color:#aebbd0;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
+.card{background:#111d33;border:1px solid #263b5c;border-radius:14px;padding:22px}
+.stat{font-size:30px;color:#ff9b37;font-weight:bold;margin-top:12px}
+.page{display:none}
+.page.active{display:block}
+input{padding:12px;border-radius:8px;border:1px solid #345;background:#101a30;color:white;margin:5px}
+footer{text-align:center;padding:35px;color:#7788a4}
+@media(max-width:600px){header{flex-wrap:wrap;gap:12px}nav{display:grid;grid-template-columns:repeat(2,1fr)}nav button{width:100%}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">RL<span>Faster</span></div>
+<button onclick="alert('Connexion Epic Games bientôt disponible !')">Connexion Epic Games</button>
+</header>
+<nav>
+<button class="active" onclick="showPage('home',this)">Accueil</button>
+<button onclick="showPage('profile',this)">Mon profil</button>
+<button onclick="showPage('pros',this)">Joueurs pros</button>
+<button onclick="showPage('compare',this)">Comparateur</button>
+<button onclick="showPage('ranking',this)">Classements</button>
+</nav>
+<main>
+<section id="home" class="page active">
+<h1>Bienvenue sur RLFaster ⚡</h1>
+<p>Ton espace communautaire Rocket League. Analyse, compare et progresse !</p>
+<div class="grid">
+<div class="card"><h2>Mon rang</h2><div class="stat">—</div><p>Connecte ton compte pour afficher ton rang.</p></div>
+<div class="card"><h2>Victoires</h2><div class="stat">—</div><p>Tes statistiques de matchs.</p></div>
+<div class="card"><h2>Buts</h2><div class="stat">—</div><p>Tes performances.</p></div>
+<div class="card"><h2>Meilleur mode</h2><div class="stat">—</div><p>À découvrir.</p></div>
+</div>
+</section>
+<section id="profile" class="page">
+<h1>Mon profil</h1><div class="card"><h2>Profil Rocket League</h2><p>Connecte-toi avec Epic Games pour associer ton profil.</p><button onclick="alert('Connexion Epic Games bientôt disponible !')">Se connecter avec Epic Games</button></div>
+</section>
+<section id="pros" class="page">
+<h1>Joueurs professionnels</h1>
+<div class="grid">
+<div class="card"><h2>Zen</h2><p>Joueur professionnel français.</p></div>
+<div class="card"><h2>Vatira</h2><p>Joueur professionnel français.</p></div>
+<div class="card"><h2>ApparentlyJack</h2><p>Joueur professionnel international.</p></div>
+</div>
+</section>
+<section id="compare" class="page">
+<h1>Comparateur</h1><div class="card"><p>Compare deux joueurs.</p><input id="p1" placeholder="Joueur 1"><input id="p2" placeholder="Joueur 2"><button onclick="comparePlayers()">Comparer</button><p id="result"></p></div>
+</section>
+<section id="ranking" class="page">
+<h1>Classements</h1><div class="card"><p>Les classements seront disponibles lorsque les données des joueurs seront connectées.</p></div>
+</section>
+</main>
+<footer>RLFaster · Communauté Rocket League</footer>
+<script>
+function showPage(id,btn){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+}
+function comparePlayers(){
+let a=document.getElementById('p1').value;
+let b=document.getElementById('p2').value;
+document.getElementById('result').textContent=a&&b?'Comparaison : '+a+' / '+b:'Entre deux noms.';
+}
+</script>
+</body>
+</html>
+
