@@ -703,15 +703,10 @@
             throw new Error("Déconnexion impossible.");
           }
 
-          // Mise à jour immédiate sans recharger la page
+// Retour automatique à l'accueil après déconnexion
 
-          showDisconnectedProfile();
-
-          logout.disabled = false;
-          logout.textContent = "Déconnexion";
-
-          profilePageStatus.textContent =
-            "Tu es maintenant déconnecté.";
+window.location.replace("/");
+return;
 
         } catch(error) {
 
