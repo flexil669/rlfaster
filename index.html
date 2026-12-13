@@ -32,7 +32,63 @@ footer{text-align:center;padding:35px;color:#7788a4}
 <body>
 <header>
 <div class="logo">RL<span>Faster</span></div>
-<button onclick="window.location.href='/api/auth/epic'">Connexion Epic Games</button>
+
+<div id="epic-account">
+  <button id="epic-login"
+    onclick="window.location.href='/api/auth/epic'">
+    Connexion Epic Games
+  </button>
+
+  <div id="epic-profile" hidden>
+    <p id="epic-welcome"></p>
+
+    <button id="epic-profile-toggle" type="button">
+      Mon profil
+    </button>
+
+    <div id="epic-profile-details" hidden>
+      <p>Pseudo : <span id="epic-name"></span></p>
+      <p>ID Epic : <span id="epic-id"></span></p>
+    </div>
+  </div>
+</div>
+
+<script>
+(async function () {
+  try {
+    const response = await fetch("/api/auth/me");
+    if (!response.ok) return;
+
+    const data = await response.json();
+
+    if (!data.authenticated || !data.profile) return;
+
+    const profile = data.profile;
+
+    document.getElementById("epic-login").hidden = true;
+    document.getElementById("epic-profile").hidden = false;
+
+    document.getElementById("epic-welcome").textContent =
+      "Bienvenue " + profile.displayName + " !";
+
+    document.getElementById("epic-name").textContent =
+      profile.displayName;
+
+    document.getElementById("epic-id").textContent =
+      profile.epicAccountId;
+
+    document.getElementById("epic-profile-toggle")
+      .addEventListener("click", function () {
+        const details = document.getElementById("epic-profile-details");
+        details.hidden = !details.hidden;
+      });
+
+  } catch (error) {
+    console.error("Erreur de chargement du profil :", error);
+  }
+})();
+</script>
+
 </header>
 <nav>
 <button class="active" onclick="showPage('home',this)">Accueil</button>
