@@ -66,9 +66,12 @@ module.exports = async (req, res) => {
       .toString("base64");
 
     const body = new URLSearchParams({
-      grant_type: "authorization_code",
-      code: req.query.code,
-      redirect_uri: REDIRECT_URI
+  grant_type: "authorization_code",
+  code: req.query.code,
+  redirect_uri: REDIRECT_URI,
+  deployment_id: "91b1eb8b0ea44005ab9c3bbaf79dd677",
+  scope: "basic_profile"
+});
     });
 
     const response = await fetch(
