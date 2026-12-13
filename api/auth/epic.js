@@ -227,9 +227,7 @@ module.exports = async (req, res) => {
       `rlfaster_session=${sessionToken}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${SESSION_DURATION}`
     ]);
 
-    return res.status(200).send(
-      `Connexion Epic réussie ! Bienvenue ${displayName} sur RLFaster ! Profil enregistré.`
-    );
+    return res.redirect(302, "/");
 
   } catch (error) {
     console.error("Erreur de connexion :", error.message);
