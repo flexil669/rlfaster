@@ -2,6 +2,7 @@
 const crypto = require("crypto");
 
 const REDIRECT_URI = "https://rlfaster.fr/api/auth/epic";
+const DEPLOYMENT_ID = "91b1eb8b0ea44005ab9c3bbaf79dd677";
 
 module.exports = async (req, res) => {
   const clientId = process.env.EPIC_CLIENT_ID;
@@ -11,11 +12,11 @@ module.exports = async (req, res) => {
     return res.status(500).send("Configuration Epic manquante.");
   }
 
-  // Début de la connexion Epic
   if (!req.query.code) {
     const state = crypto.randomBytes(32).toString("hex");
 
-    res.setHeader("Set-Cookie",
+    res.setHeader(
+      "Set-Cookie",
       `epic_state=${state}; HttpOnly; Secure; SameSite=Lax; Path=/api/auth/; Max-Age=600`
     );
 
@@ -32,7 +33,6 @@ module.exports = async (req, res) => {
     );
   }
 
-  // Retour depuis Epic
   const cookies = Object.fromEntries(
     (req.headers.cookie || "")
       .split(";")
@@ -44,15 +44,14 @@ module.exports = async (req, res) => {
   const stateCookie = cookies.epic_state;
   const stateReceived = req.query.state;
 
-  if (
-    !stateCookie ||
-    !stateReceived ||
-    stateCookie !== stateReceived
-  ) {
-    return res.status(403).send("Connexion refusée : vérification de sécurité échouée.");
+  if (!stateCookie || !stateReceived || stateCookie !== stateReceived) {
+    return res.status(403).send(
+      "Connexion refusée : vérification de sécurité échouée."
+    );
   }
 
-  res.setHeader("Set-Cookie",
+  res.setHeader(
+    "Set-Cookie",
     "epic_state=; HttpOnly; Secure; SameSite=Lax; Path=/api/auth/; Max-Age=0"
   );
 
@@ -66,12 +65,11 @@ module.exports = async (req, res) => {
       .toString("base64");
 
     const body = new URLSearchParams({
-  grant_type: "authorization_code",
-  code: req.query.code,
-  redirect_uri: REDIRECT_URI,
-  deployment_id: "91b1eb8b0ea44005ab9c3bbaf79dd677",
-  scope: "basic_profile"
-});
+      grant_type: "authorization_code",
+      code: req.query.code,
+      redirect_uri: REDIRECT_URI,
+      deployment_id: DEPLOYMENT_ID,
+      scope: "basic_profile"
     });
 
     const response = await fetch(
@@ -90,7 +88,9 @@ module.exports = async (req, res) => {
 
     if (!response.ok) {
       console.error("Erreur Epic :", data);
-      return res.status(502).send("Epic n'a pas validé la connexion.");
+      return res.status(502).send(
+        "Epic n'a pas validé la connexion. Consultez les journaux."
+      );
     }
 
     return res.status(200).send(
@@ -98,7 +98,7 @@ module.exports = async (req, res) => {
     );
 
   } catch (error) {
-    console.error(error);
+    console.error("Erreur de connexion :", error);
     return res.status(500).send("Erreur pendant la connexion Epic.");
   }
 };
