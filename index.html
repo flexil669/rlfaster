@@ -1979,6 +1979,13 @@ if (ranksContainer) {
     if (/3v3|standard|standard/.test(label + " " + code) || ["3","13"].includes(code)) return "3v3";
     return null;
   };
+  const displayPlaylistLabel = rank => {
+    const playlist = getRankPlaylist(rank);
+    if (playlist === "2v2") return "Duos";
+    if (playlist === "3v3") return "Trio";
+    if (playlist === "1v1") return "Solo";
+    return rank.playlist_label || rank.playlist_code || "Playlist";
+  };
   const getExactRank = rank => {
     const playlist = getRankPlaylist(rank);
     const mmr = Number(rank.mmr);
@@ -2021,7 +2028,7 @@ if (ranksContainer) {
     (careerProfile.career_highest_rank || "—"));
   setHomeValue("home-player-rank-detail",
     bestPlaylist
-      ? (bestPlaylist.playlist_label || bestPlaylist.playlist_code) +
+      ? displayPlaylistLabel(bestPlaylist) +
         (bestPlaylist.mmr != null ? " · " + Number(bestPlaylist.mmr).toLocaleString("fr-FR") + " MMR" : "")
       : "Aucun rang synchronisé pour le moment.");
 
@@ -2122,7 +2129,7 @@ latestRanks.forEach(rank => {
 
       const title = document.createElement("strong");
       title.textContent =
-        String(rank.playlist_label || rank.playlist_code || "Playlist").toUpperCase();
+        String(displayPlaylistLabel(rank)).toUpperCase();
 
       const exactRank = getExactRank(rank);
       const rankTitle = document.createElement("div");
