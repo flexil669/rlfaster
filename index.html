@@ -672,6 +672,19 @@
 
           <div id="rocket-match-history"></div>
 
+          <div class="card" id="rocket-connector-card" hidden>
+            <h2>Connecteur Windows (expérimental)</h2>
+            <p>Le connecteur facultatif récupère les statistiques détaillées des matchs depuis Rocket League sur ton PC Windows.</p>
+            <button type="button" id="rocket-connector-token-create">Générer le jeton du connecteur</button>
+            <p class="status" id="rocket-connector-token-status" aria-live="polite">Le jeton sera affiché une seule fois.</p>
+            <div id="rocket-connector-token-result" hidden>
+              <label for="rocket-connector-token">Jeton personnel</label>
+              <input id="rocket-connector-token" type="text" readonly autocomplete="off">
+              <button type="button" id="rocket-connector-token-copy">Copier le jeton</button>
+              <p>Colle ce jeton dans le fichier local config.json du connecteur. Ne le partage jamais.</p>
+            </div>
+          </div>
+
         </div>
 
       </div>
@@ -1308,6 +1321,24 @@ latestRanks.forEach(rank => {
       const statsContent =
         document.getElementById("rocket-stats-content");
 
+      const connectorCard =
+        document.getElementById("rocket-connector-card");
+
+      const connectorTokenCreate =
+        document.getElementById("rocket-connector-token-create");
+
+      const connectorTokenStatus =
+        document.getElementById("rocket-connector-token-status");
+
+      const connectorTokenResult =
+        document.getElementById("rocket-connector-token-result");
+
+      const connectorTokenInput =
+        document.getElementById("rocket-connector-token");
+
+      const connectorTokenCopy =
+        document.getElementById("rocket-connector-token-copy");
+
 
       // AFFICHER LE PROFIL CONNECTÉ
 
@@ -1334,7 +1365,9 @@ latestRanks.forEach(rank => {
 
         profilePageStatus.textContent =
           "Ton compte Epic est connecté.";
-statsRefresh.disabled = false;
+
+        connectorCard.hidden = false;
+        statsRefresh.disabled = false;
 
 loadRocketStats();
         
@@ -1362,6 +1395,7 @@ loadRocketStats();
           "Connecte ton compte Epic Games.";
 
         statsContent.hidden = true;
+        connectorCard.hidden = true;
 
         statsRefresh.disabled = true;
 
@@ -1444,6 +1478,53 @@ loadRocketStats();
         }
 
       }
+
+
+      // CRÉER UN JETON PERSONNEL POUR LE CONNECTEUR WINDOWS
+
+      connectorTokenCreate.addEventListener("click", async function() {
+
+        connectorTokenCreate.disabled = true;
+        connectorTokenCreate.textContent = "Création...";
+        connectorTokenStatus.textContent = "Création du jeton sécurisé...";
+        connectorTokenResult.hidden = true;
+        connectorTokenInput.value = "";
+
+        try {
+          const response = await fetch("/api/stats/connector-token", {
+            method: "POST",
+            credentials: "same-origin",
+            cache: "no-store"
+          });
+          const data = await response.json();
+
+          if (!response.ok || !data.success || !data.connector_token) {
+            throw new Error(data.error || "Création du jeton impossible.");
+          }
+
+          connectorTokenInput.value = data.connector_token;
+          connectorTokenResult.hidden = false;
+          connectorTokenStatus.textContent =
+            "Jeton créé. Il ne sera plus réaffiché après avoir quitté cette page.";
+          connectorTokenCreate.textContent = "Renouveler le jeton";
+        } catch (error) {
+          connectorTokenStatus.textContent = error.message;
+          connectorTokenCreate.textContent = "Réessayer";
+        } finally {
+          connectorTokenCreate.disabled = false;
+        }
+
+      });
+
+      connectorTokenCopy.addEventListener("click", async function() {
+        try {
+          await navigator.clipboard.writeText(connectorTokenInput.value);
+          connectorTokenStatus.textContent = "Jeton copié.";
+        } catch (error) {
+          connectorTokenStatus.textContent =
+            "Copie automatique indisponible : sélectionne le jeton et copie-le manuellement.";
+        }
+      });
 
 
       // DÉCONNEXION
