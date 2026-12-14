@@ -236,6 +236,118 @@
         font-size: 27px;
       }
     }
+    
+async function loadRocketStats() {
+  const status = document.getElementById("rocket-stats-status");
+  const content = document.getElementById("rocket-stats-content");
+  const history = document.getElementById("rocket-match-history");
+
+  if (!status || !content || !history) return;
+
+  status.textContent = "Chargement des statistiques...";
+  content.hidden = true;
+
+  try {
+    const response = await fetch("/api/stats/me", {
+      method: "GET",
+      credentials: "same-origin",
+      cache: "no-store"
+    });
+
+    if (response.status === 401) {
+      status.textContent = "Reconnecte-toi avec Epic Games.";
+      return;
+    }
+
+    if (!response.ok) {
+      throw new Error("Erreur serveur : " + response.status);
+    }
+
+    const data = await response.json();
+    const stats = data.stats;
+
+    if (!data.success || !stats) {
+      throw new Error("Statistiques indisponibles.");
+    }
+
+    const values = {
+      "rl-stat-matches": stats.matches,
+      "rl-stat-wins": stats.wins,
+      "rl-stat-losses": stats.losses,
+      "rl-stat-winrate": stats.winRate + " %",
+      "rl-stat-goals": stats.goals,
+      "rl-stat-shots": stats.shots,
+      "rl-stat-assists": stats.assists,
+      "rl-stat-saves": stats.saves,
+      "rl-stat-touches": stats.touches,
+      "rl-stat-demos": stats.demos
+    };
+
+    Object.entries(values).forEach(([id, value]) => {
+      document.getElementById(id).textContent = value ?? 0;
+    });
+
+    history.replaceChildren();
+
+    const matches = data.matches || [];
+
+    if (matches.length === 0) {
+      const empty = document.createElement("p");
+      empty.textContent = "Aucun match enregistré.";
+      history.appendChild(empty);
+    }
+
+    matches.slice(0, 10).forEach(match => {
+      const row = document.createElement("div");
+      row.className = "match-row";
+
+      const header = document.createElement("div");
+
+      const result = document.createElement("strong");
+      result.className = match.won ? "match-win" : "match-loss";
+      result.textContent = match.won ? "VICTOIRE" : "DÉFAITE";
+
+      const score = document.createElement("strong");
+      score.textContent =
+        `  ${match.team_score} - ${match.opponent_score}`;
+
+      header.append(result, score);
+
+      const details = document.createElement("p");
+      details.className = "match-meta";
+
+      const date = match.ended_at
+        ? new Date(match.ended_at).toLocaleString("fr-FR")
+        : "Date inconnue";
+
+      details.textContent = [
+        date,
+        match.arena || null,
+        `Buts : ${match.goals}`,
+        `Tirs : ${match.shots}`,
+        `Passes : ${match.assists}`,
+        `Arrêts : ${match.saves}`
+      ].filter(Boolean).join(" · ");
+
+      row.append(header, details);
+      history.appendChild(row);
+    });
+
+    status.textContent =
+      `${stats.matches} match(s) enregistré(s) dans RLFaster.`;
+
+    content.hidden = false;
+
+  } catch (error) {
+    console.error("Erreur statistiques :", error);
+    status.textContent =
+      "Impossible de charger les statistiques. Réessaie.";
+  }
+}
+
+document.getElementById("rocket-stats-refresh")
+  ?.addEventListener("click", loadRocketStats);
+
   </style>
 </head>
 
