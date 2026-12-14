@@ -14,11 +14,14 @@ module.exports = async (req, res) => {
     return send(400, { success: false, error: "Indique deux pseudos différents." });
   }
 
+  const https = require("https");
   const base = "https://zsr.octane.gg";
+  const upstreamAgent = new https.Agent({ keepAlive: false, maxSockets: 2, maxTotalSockets: 2 });
   const normalize = value => String(value || "").normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
-  // Limite la pression sur le socket sortant de la fonction serverless.
-  // Octane peut renvoyer EBUSY lorsque trop de requêtes sont ouvertes simultanément.
+    .replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+  // File d'attente et client HTTPS natif : évite le pool Undici de fetch
+  // qui provoquait EBUSY sur certaines exécutions serverless.
   let activeRequests = 0;
   const requestQueue = [];
   const acquireRequestSlot = async () => {
@@ -31,6 +34,38 @@ module.exports = async (req, res) => {
     const next = requestQueue.shift();
     if (next) next();
   };
+  const requestJson = url => new Promise((resolve, reject) => {
+    const request = https.request(url, {
+      method: "GET",
+      agent: upstreamAgent,
+      headers: {
+        Accept: "application/json",
+        "User-Agent": "RLFaster/1.0 (+https://www.rlfaster.fr)",
+        Connection: "close"
+      }
+    }, response => {
+      let body = "";
+      response.setEncoding("utf8");
+      response.on("data", chunk => {
+        body += chunk;
+        if (body.length > 2 * 1024 * 1024) {
+          request.destroy(Object.assign(new Error("Réponse Octane.gg trop volumineuse"), { code: "RESPONSE_TOO_LARGE" }));
+        }
+      });
+      response.on("end", () => {
+        const status = response.statusCode || 0;
+        if (status < 200 || status >= 300) {
+          return reject(Object.assign(new Error("Octane.gg HTTP " + status), { code: "HTTP_" + status }));
+        }
+        try { resolve(JSON.parse(body)); }
+        catch (_) { reject(Object.assign(new Error("Réponse JSON Octane.gg invalide"), { code: "INVALID_JSON" })); }
+      });
+      response.on("error", reject);
+    });
+    request.setTimeout(10000, () => request.destroy(Object.assign(new Error("Délai Octane.gg dépassé"), { code: "ETIMEDOUT" })));
+    request.on("error", reject);
+    request.end();
+  });
   const safeJson = async (path, params = {}) => {
     const url = new URL(base + path);
     for (const [key, value] of Object.entries(params)) {
@@ -40,23 +75,17 @@ module.exports = async (req, res) => {
     for (let attempt = 0; attempt < 3; attempt++) {
       await acquireRequestSlot();
       try {
-        const response = await fetch(url, {
-          headers: { Accept: "application/json", "User-Agent": "RLFaster/1.0 (+https://www.rlfaster.fr)" },
-          signal: AbortSignal.timeout(10000)
-        });
-        if (!response.ok) throw new Error("Octane.gg HTTP " + response.status);
-        return await response.json();
+        return await requestJson(url);
       } catch (error) {
         lastError = error;
-        if (error.message && error.message.startsWith("Octane.gg HTTP ")) throw error;
-        const code = error && error.cause && error.cause.code;
-        const transient = ["EBUSY", "ECONNRESET", "ECONNREFUSED", "EAI_AGAIN", "ETIMEDOUT", "ENOTFOUND"].includes(code) ||
-          error.name === "TimeoutError" || error.name === "AbortError" || error.message === "fetch failed";
+        if (error.code && String(error.code).startsWith("HTTP_")) throw error;
+        const code = error.code || (error.cause && error.cause.code);
+        const transient = ["EBUSY", "ECONNRESET", "ECONNREFUSED", "EAI_AGAIN", "ETIMEDOUT", "ENOTFOUND", "EHOSTUNREACH", "EPIPE"].includes(code);
         if (!transient || attempt === 2) break;
       } finally {
         releaseRequestSlot();
       }
-      await new Promise(resolve => setTimeout(resolve, 500 * (attempt + 1)));
+      await new Promise(resolve => setTimeout(resolve, 400 * (attempt + 1)));
     }
     throw lastError;
   };
@@ -201,7 +230,7 @@ module.exports = async (req, res) => {
         : isNetworkFailure
           ? "Connexion au serveur Octane.gg impossible" + diagnostic + ". Le service distant ou sa résolution réseau est indisponible."
           : "Octane.gg est indisponible (" + String(error.message || "erreur réseau").slice(0, 100) + "). Réessaie plus tard.",
-      diagnostic: causeCode || (isNetworkFailure ? "NETWORK_FETCH_FAILED" : "UPSTREAM_ERROR"),
+      diagnostic: causeCode || "UPSTREAM_ERROR",
       retryAfterSeconds: 30
     });
   }
