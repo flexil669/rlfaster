@@ -1,17 +1,34 @@
-
 const crypto = require("crypto");
 
-const REDIRECT_URI = "https://rlfaster.fr/api/auth/epic";
+const getRedirectUri = () => {
+  if (process.env.VERCEL_ENV === "preview") {
+    const previewHost =
+      process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL;
+
+    // Only accept Vercel preview hosts; never derive OAuth callbacks
+    // from an arbitrary request Host header.
+    if (previewHost && /^[a-z0-9.-]+\.vercel\.app$/i.test(previewHost)) {
+      return `https://${previewHost}/api/auth/epic`;
+    }
+
+    throw new Error("URL de prévisualisation Vercel manquante ou invalide.");
+  }
+
+  return "https://rlfaster.fr/api/auth/epic";
+};
+
 const DEPLOYMENT_ID = "91b1eb8b0ea44005ab9c3bbaf79dd677";
 const SESSION_DURATION = 30 * 24 * 60 * 60;
 
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
 
-  const clientId = process.env.EPIC_CLIENT_ID;
-  const clientSecret = process.env.EPIC_CLIENT_SECRET;
-  const supabaseUrl = process.env.SUPABASE_URL;
-  const supabaseSecret = process.env.SUPABASE_SECRET_KEY;
+  // Normalize environment values: Vercel variables can accidentally contain
+  // leading/trailing whitespace when copied into the dashboard.
+  const clientId = (process.env.EPIC_CLIENT_ID || "").trim();
+  const clientSecret = (process.env.EPIC_CLIENT_SECRET || "").trim();
+  const supabaseUrl = (process.env.SUPABASE_URL || "").trim();
+  const supabaseSecret = (process.env.SUPABASE_SECRET_KEY || "").trim();
 
   const clearStateCookie =
     "epic_state=; HttpOnly; Secure; SameSite=Lax; Path=/api/auth/; Max-Age=0";
@@ -20,16 +37,33 @@ module.exports = async (req, res) => {
     return res.status(500).send("Configuration manquante.");
   }
 
+  let redirectUri;
+  try {
+    redirectUri = getRedirectUri();
+  } catch (error) {
+    console.error("Configuration OAuth :", error.message);
+    return res.status(500).send("Configuration de connexion manquante.");
+  }
+
   const code =
     typeof req.query.code === "string" ? req.query.code : "";
 
   const receivedState =
     typeof req.query.state === "string" ? req.query.state : "";
 
-  // Annulation de la connexion Epic
+  // Epic can reject the client before returning an authorization code.
+  // Keep the provider's diagnostic in server logs only; never expose it to visitors.
   if (req.query.error) {
+    const providerError = typeof req.query.error === "string"
+      ? req.query.error.slice(0, 120)
+      : "unknown";
+    const providerDescription =
+      typeof req.query.error_description === "string"
+        ? req.query.error_description.slice(0, 300)
+        : "";
+    console.error("Erreur d'autorisation Epic :", providerError, providerDescription);
     res.setHeader("Set-Cookie", clearStateCookie);
-    return res.status(400).send("Connexion Epic annulée.");
+    return res.status(400).send("Epic a refusé la demande de connexion.");
   }
 
   // Première étape : redirection vers Epic
@@ -45,7 +79,7 @@ module.exports = async (req, res) => {
       client_id: clientId,
       response_type: "code",
       scope: "basic_profile",
-      redirect_uri: REDIRECT_URI,
+      redirect_uri: redirectUri,
       state
     });
 
@@ -83,7 +117,7 @@ module.exports = async (req, res) => {
     const body = new URLSearchParams({
       grant_type: "authorization_code",
       code,
-      redirect_uri: REDIRECT_URI,
+      redirect_uri: redirectUri,
       deployment_id: DEPLOYMENT_ID,
       scope: "basic_profile"
     });
@@ -103,8 +137,14 @@ module.exports = async (req, res) => {
     const tokenData = await tokenResponse.json().catch(() => ({}));
 
     if (!tokenResponse.ok) {
-      console.error("Erreur Epic :", tokenResponse.status,
-        tokenData.error || "Erreur inconnue");
+      console.error(
+        "Erreur échange OAuth Epic :",
+        tokenResponse.status,
+        typeof tokenData.error === "string" ? tokenData.error.slice(0, 120) : "Erreur inconnue",
+        typeof tokenData.error_description === "string"
+          ? tokenData.error_description.slice(0, 300)
+          : ""
+      );
       return res.status(502).send("Epic a refusé la connexion.");
     }
 

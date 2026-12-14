@@ -1,0 +1,16 @@
+{
+  "name": "rlfaster-windows-connector",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Optional local Rocket League Stats API bridge for RLFaster",
+  "main": "connector.js",
+  "scripts": {
+    "start": "node connector.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "ws": "^8.18.3"
+  }
+}

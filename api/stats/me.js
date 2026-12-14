@@ -89,7 +89,8 @@ module.exports = async (req, res) => {
 
     const accountId = sessions[0].epic_account_id;
 
-    // Statistiques des matchs enregistrés
+    // Historique des matchs : les statistiques globales ne doivent pas être
+    // limitées aux 100 dernières parties affichées dans l'interface.
     const matchParams = new URLSearchParams({
       select: [
         "match_guid",
@@ -107,9 +108,43 @@ module.exports = async (req, res) => {
         "ended_at"
       ].join(","),
       epic_account_id: `eq.${accountId}`,
-      order: "created_at.desc",
-      limit: "100"
+      order: "created_at.desc"
     });
+
+    // Parcourir l'historique par lots pour contourner la limite REST
+    // habituelle de 1 000 lignes. Le plafond protège la durée de la fonction.
+    async function getPagedRows(table, params, pageSize = 1000, maxRows = 10000) {
+      const rows = [];
+
+      for (let offset = 0; offset < maxRows; offset += pageSize) {
+        const response = await fetch(
+          `${databaseUrl}/rest/v1/${table}?${params}`,
+          {
+            headers: {
+              ...headers,
+              "Range-Unit": "items",
+              Range: `${offset}-${offset + pageSize - 1}`
+            }
+          }
+        );
+
+        const body = await response.text();
+
+        if (!response.ok) {
+          console.error(`Erreur ${table}:`, response.status, body);
+          throw new Error(`Lecture impossible : ${table}`);
+        }
+
+        const page = body ? JSON.parse(body) : [];
+        rows.push(...page);
+
+        if (page.length < pageSize) {
+          return { rows, complete: true };
+        }
+      }
+
+      return { rows, complete: false };
+    }
 
     // Carrière complète
     const careerParams = new URLSearchParams({
@@ -136,20 +171,22 @@ module.exports = async (req, res) => {
     });
 
     // Charger les trois sources
-    const [matches, careerRows, ranks] = await Promise.all([
-      getRows("rocket_league_matches", matchParams),
+    const [matchResult, careerRows, ranks] = await Promise.all([
+      getPagedRows("rocket_league_matches", matchParams),
       getRows("rocket_league_profile_snapshots", careerParams),
       getRows("rocket_league_rank_snapshots", rankParams)
     ]);
 
+    const allMatches = matchResult.rows;
+    const matches = allMatches.slice(0, 100);
     const career = careerRows[0] || null;
 
-    // Statistiques calculées depuis les matchs RLFaster
-    const wins = matches.filter(m => m.won === true).length;
-    const losses = matches.filter(m => m.won === false).length;
-    const total = matches.length;
+    // Statistiques calculées sur tout l'historique récupéré.
+    const wins = allMatches.filter(m => m.won === true).length;
+    const losses = allMatches.filter(m => m.won === false).length;
+    const total = allMatches.length;
 
-    const sum = field => matches.reduce(
+    const sum = field => allMatches.reduce(
       (value, match) => value + Number(match[field] || 0),
       0
     );
@@ -169,7 +206,8 @@ module.exports = async (req, res) => {
         assists: sum("assists"),
         saves: sum("saves"),
         touches: sum("touches"),
-        demos: sum("demos")
+        demos: sum("demos"),
+        historyComplete: matchResult.complete
       },
 
       career,
