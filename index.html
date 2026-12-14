@@ -1645,6 +1645,27 @@
     };
 
 
+    // Revenir à l'accueil du comparateur dès qu'un des deux pseudos est effacé.
+    // Les champs restent disponibles et l'annuaire des joueurs reste affiché dessous.
+    ["p1", "p2"].forEach(id => {
+      const field = document.getElementById(id);
+      field.addEventListener("input", () => {
+        const first = document.getElementById("p1").value.trim();
+        const second = document.getElementById("p2").value.trim();
+        if (first && second) return;
+
+        document.getElementById("compare-results").hidden = true;
+        document.getElementById("compare-submit").disabled = false;
+        document.getElementById("result").textContent =
+          "Entre deux pseudos de joueurs professionnels pour lancer une nouvelle comparaison.";
+        document.getElementById("compare-player-one").replaceChildren();
+        document.getElementById("compare-player-two").replaceChildren();
+        document.getElementById("compare-stat-table").replaceChildren();
+        document.getElementById("compare-analysis").replaceChildren();
+        document.getElementById("compare-source-note").textContent = "";
+      });
+    });
+
     // ========================================
     // STATISTIQUES ROCKET LEAGUE
     // ========================================
