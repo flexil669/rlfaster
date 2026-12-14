@@ -470,6 +470,99 @@
   font-size: 13px;
 }
 
+/* Statistiques : finitions premium (après les styles génériques) */
+#rocket-stats .stats-grid {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px;
+}
+#rocket-stats .stat-card {
+  position: relative;
+  min-height: 122px;
+  overflow: hidden;
+  padding: 17px;
+  color: #c6d7eb;
+  background: linear-gradient(145deg, rgba(25, 48, 78, .96), rgba(9, 21, 40, .96));
+  border: 1px solid rgba(93, 155, 205, .34);
+  border-radius: 14px;
+  box-shadow: inset 0 1px rgba(255,255,255,.05), 0 9px 24px rgba(0,0,0,.2);
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+#rocket-stats .stat-card::after {
+  content: "";
+  position: absolute;
+  width: 90px;
+  height: 90px;
+  right: -35px;
+  bottom: -48px;
+  border-radius: 50%;
+  background: rgba(57,186,255,.08);
+  pointer-events: none;
+}
+#rocket-stats .stat-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(57,186,255,.72);
+  box-shadow: 0 12px 28px rgba(0,0,0,.28), 0 0 18px rgba(57,186,255,.08);
+}
+#rocket-stats .stat-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 10px;
+  border-radius: 11px;
+  background: rgba(57,186,255,.14);
+  font-size: 20px;
+}
+#rocket-stats .stat-card:nth-child(even) .stat-icon {
+  background: rgba(255,146,46,.16);
+}
+#rocket-stats .stat-value {
+  margin-top: 7px;
+  color: #f5fbff;
+  font-size: clamp(25px, 3vw, 32px);
+  font-weight: 800;
+  letter-spacing: -.5px;
+  text-shadow: 0 0 18px rgba(57,186,255,.2);
+}
+#rocket-stats .stats-grid:first-of-type .stat-card:nth-child(4n+2) .stat-value,
+#rocket-stats .stats-grid:first-of-type .stat-card:nth-child(4n+3) .stat-value {
+  color: #ffb267;
+}
+#rocket-stats h2 {
+  padding-bottom: 9px;
+  border-bottom: 1px solid rgba(91,151,202,.2);
+}
+#rocket-stats .rank-card {
+  background: linear-gradient(120deg, rgba(25,49,78,.97), rgba(10,24,44,.97));
+  border-color: rgba(93,155,205,.36);
+  box-shadow: 0 8px 20px rgba(0,0,0,.18);
+}
+#rocket-stats .match-row {
+  background: rgba(19,38,64,.94);
+  border-color: rgba(93,155,205,.3);
+  box-shadow: 0 6px 16px rgba(0,0,0,.14);
+}
+#rocket-stats-status {
+  padding: 11px 13px;
+  border-left: 3px solid #39baff;
+  border-radius: 0 9px 9px 0;
+  background: rgba(57,186,255,.08);
+}
+#rocket-connector-card {
+  border-color: rgba(255,146,46,.38);
+  background: linear-gradient(135deg, rgba(39,35,39,.97), rgba(16,28,47,.97));
+}
+@media (max-width: 600px) {
+  #rocket-stats { padding: 17px; }
+  #rocket-stats .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  #rocket-stats .stat-card { min-height: 112px; padding: 13px; }
+  #rocket-stats .stat-value { font-size: 25px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #rocket-stats .stat-card { transition: none; }
+  #rocket-stats .stat-card:hover { transform: none; }
+}
+
 @media (max-width: 500px) {
   #rocket-career-summary {
     grid-template-columns: repeat(2, 1fr);
