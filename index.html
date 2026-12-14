@@ -569,6 +569,67 @@
   }
 }
 
+/* Forme récente : graphique léger, sans bibliothèque externe */
+#rocket-form-panel {
+  margin: 18px 0 24px;
+  padding: 18px;
+  border: 1px solid rgba(93,155,205,.28);
+  border-radius: 14px;
+  background: rgba(10,24,44,.78);
+}
+#rocket-form-summary {
+  margin: 0 0 16px;
+  color: #b9cce0;
+  font-size: 14px;
+}
+#rocket-form-chart {
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  align-items: end;
+  gap: 6px;
+  min-height: 112px;
+}
+.rocket-form-bar {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  height: 100px;
+  min-width: 0;
+  border-radius: 5px 5px 2px 2px;
+  background: rgba(85,214,154,.85);
+  box-shadow: 0 0 12px rgba(85,214,154,.12);
+}
+.rocket-form-bar.loss {
+  background: rgba(255,130,110,.88);
+  box-shadow: 0 0 12px rgba(255,130,110,.1);
+}
+.rocket-form-bar span {
+  width: 100%;
+  border-radius: inherit;
+  background: rgba(255,255,255,.16);
+}
+#rocket-form-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 12px;
+  color: #9fb2ca;
+  font-size: 12px;
+}
+.rocket-form-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: #55d69a;
+}
+.rocket-form-dot.loss { background: #ff826e; }
+@media (max-width: 600px) {
+  #rocket-form-chart { gap: 3px; min-height: 88px; }
+  .rocket-form-bar { height: 78px; }
+}
+
   </style>
 </head>
 
@@ -903,6 +964,16 @@
 </p>
 
 <div id="rocket-ranks" class="stats-grid"></div>
+
+          <h2>Forme récente 📊</h2>
+          <div id="rocket-form-panel">
+            <p id="rocket-form-summary">Les résultats de tes derniers matchs apparaîtront ici.</p>
+            <div id="rocket-form-chart" role="img" aria-label="Résultats des 20 derniers matchs"></div>
+            <div id="rocket-form-legend">
+              <span><i class="rocket-form-dot"></i> Victoire</span>
+              <span><i class="rocket-form-dot loss"></i> Défaite</span>
+            </div>
+          </div>
 
           <h2>Historique des matchs</h2>
 
@@ -1371,6 +1442,58 @@ latestRanks.forEach(rank => {
   }
 
 }
+
+        // FORME RECENTE : résultats des 20 derniers matchs reçus
+        const formChart = document.getElementById("rocket-form-chart");
+        const formSummary = document.getElementById("rocket-form-summary");
+
+        if (formChart && formSummary) {
+          formChart.replaceChildren();
+
+          const recent = (Array.isArray(data.matches) ? data.matches : [])
+            .slice(0, 20)
+            .reverse();
+
+          if (recent.length === 0) {
+            formSummary.textContent = "Joue et synchronise des matchs pour afficher ta forme.";
+          } else {
+            const recentWins = recent.filter(match => match.won === true).length;
+            const recentRate = Math.round((recentWins / recent.length) * 100);
+            const recentGoals = recent.reduce(
+              (total, match) => total + Number(match.goals || 0), 0
+            );
+            const averageGoals = (recentGoals / recent.length).toFixed(1).replace(".", ",");
+
+            formSummary.textContent =
+              recentWins + " victoire(s) sur " + recent.length +
+              " · " + recentRate + " % de victoires · " +
+              averageGoals + " but(s) par match en moyenne.";
+
+            recent.forEach((match, index) => {
+              const bar = document.createElement("div");
+              bar.className = "rocket-form-bar" +
+                (match.won === true ? "" : " loss");
+
+              const goals = Math.max(0, Number(match.goals || 0));
+              const inner = document.createElement("span");
+              inner.style.height = Math.max(12, Math.min(100, goals * 18)) + "%";
+              bar.appendChild(inner);
+
+              const date = match.ended_at ? new Date(match.ended_at) : null;
+              const dateLabel = date && !Number.isNaN(date.getTime())
+                ? date.toLocaleString("fr-FR")
+                : "Date inconnue";
+              bar.title =
+                (match.won === true ? "Victoire" : "Défaite") +
+                " · " + (match.team_score ?? 0) + "-" +
+                (match.opponent_score ?? 0) +
+                " · " + goals + " but(s) · " + dateLabel;
+              bar.setAttribute("aria-label", bar.title);
+              bar.dataset.matchIndex = String(index + 1);
+              formChart.appendChild(bar);
+            });
+          }
+        }
 
         // HISTORIQUE DES MATCHS
 
