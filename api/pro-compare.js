@@ -56,6 +56,48 @@ module.exports = async (req, res) => {
     request.on("error", reject);
   });
 
+  const mode = clean(req.query?.mode).toLowerCase();
+  if (mode === "directory") {
+    try {
+      const index = await requestJson(HOST + "/players.json");
+      const entries = Object.entries(index || {}).map(([slug, item]) => {
+        const cards = item && item.cards && typeof item.cards === "object" ? item.cards : {};
+        const years = Object.keys(cards).sort((a,b) => Number(b) - Number(a));
+        const latestYear = years[0] || null;
+        const latest = latestYear ? cards[latestYear] : {};
+        return {
+          slug,
+          name: item.name || item.tag || slug,
+          country: item.country || null,
+          region: item.region || null,
+          team: item.current_team || (latest && latest.team) || null,
+          rating: latest && Number.isFinite(Number(latest.rating)) ? Number(latest.rating) : null,
+          season: latestYear,
+          active: Boolean(latest && latest.live) || latestYear === String(new Date().getFullYear()),
+          rank: latest && Number.isFinite(Number(latest.rank)) ? Number(latest.rank) : null,
+          cards: years.length
+        };
+      }).filter(item => item.name);
+      entries.sort((a,b) => (b.rating ?? -1) - (a.rating ?? -1) || a.name.localeCompare(b.name));
+      res.setHeader("Cache-Control", "s-maxage=900, stale-while-revalidate=3600");
+      return send(200, { success: true, count: entries.length, players: entries, seasons: [...new Set(entries.flatMap(item => Object.keys((index[item.slug] && index[item.slug].cards) || {})))].sort((a,b) => Number(b)-Number(a)), source: "Pro Cards", licence: "CC BY-SA 3.0", updatedAt: new Date().toISOString() });
+    } catch (error) {
+      console.error("Annuaire RLCS indisponible:", error.message);
+      return send(502, { success: false, error: "Impossible de charger l'annuaire professionnel (" + String(error.code || error.message).slice(0,60) + ")." });
+    }
+  }
+  if (mode === "profile") {
+    const slug = clean(req.query?.slug).toLowerCase();
+    if (!/^[a-z0-9-]{1,80}$/.test(slug)) return send(400, { success: false, error: "Identifiant joueur invalide." });
+    try {
+      const profile = await requestJson(HOST + "/data/player/" + encodeURIComponent(slug) + ".json");
+      res.setHeader("Cache-Control", "s-maxage=900, stale-while-revalidate=3600");
+      return send(200, { success: true, profile, source: "Pro Cards", licence: profile.licence || "CC BY-SA 3.0" });
+    } catch (error) {
+      return send(404, { success: false, error: "Profil professionnel introuvable ou indisponible." });
+    }
+  }
+
   const collectIndex = root => {
     const found = [];
     const seen = new Set();
