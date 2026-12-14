@@ -51,10 +51,19 @@ module.exports = async (req, res) => {
   const receivedState =
     typeof req.query.state === "string" ? req.query.state : "";
 
-  // Annulation de la connexion Epic
+  // Epic can reject the client before returning an authorization code.
+  // Keep the provider's diagnostic in server logs only; never expose it to visitors.
   if (req.query.error) {
+    const providerError = typeof req.query.error === "string"
+      ? req.query.error.slice(0, 120)
+      : "unknown";
+    const providerDescription =
+      typeof req.query.error_description === "string"
+        ? req.query.error_description.slice(0, 300)
+        : "";
+    console.error("Erreur d'autorisation Epic :", providerError, providerDescription);
     res.setHeader("Set-Cookie", clearStateCookie);
-    return res.status(400).send("Connexion Epic annulée.");
+    return res.status(400).send("Epic a refusé la demande de connexion.");
   }
 
   // Première étape : redirection vers Epic
@@ -128,8 +137,14 @@ module.exports = async (req, res) => {
     const tokenData = await tokenResponse.json().catch(() => ({}));
 
     if (!tokenResponse.ok) {
-      console.error("Erreur Epic :", tokenResponse.status,
-        tokenData.error || "Erreur inconnue");
+      console.error(
+        "Erreur échange OAuth Epic :",
+        tokenResponse.status,
+        typeof tokenData.error === "string" ? tokenData.error.slice(0, 120) : "Erreur inconnue",
+        typeof tokenData.error_description === "string"
+          ? tokenData.error_description.slice(0, 300)
+          : ""
+      );
       return res.status(502).send("Epic a refusé la connexion.");
     }
 
