@@ -1,6 +1,6 @@
-// Comparateur public de joueurs professionnels via Octane.gg
+// Comparateur public de joueurs professionnels via l'API publique Octane.gg
 module.exports = async (req, res) => {
-  res.setHeader("Cache-Control", "s-maxage=900, stale-while-revalidate=3600");
+  res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=900");
   res.setHeader("Access-Control-Allow-Origin", "https://www.rlfaster.fr");
 
   const send = (status, data) => res.status(status).json(data);
@@ -9,118 +9,134 @@ module.exports = async (req, res) => {
     return send(405, { success: false, error: "Méthode non autorisée." });
   }
 
-  const clean = value => String(value || "").trim().replace(/\s+/g, " ").slice(0, 60);
-  const firstName = clean(req.query?.player1);
-  const secondName = clean(req.query?.player2);
-  if (!firstName || !secondName || firstName.toLowerCase() === secondName.toLowerCase()) {
+  const clean = value => String(value || "").trim().replace(/\\s+/g, " ").slice(0, 60);
+  const names = [clean(req.query?.player1), clean(req.query?.player2)];
+  if (!names[0] || !names[1] || names[0].toLowerCase() === names[1].toLowerCase()) {
     return send(400, { success: false, error: "Indique deux pseudos différents." });
   }
 
   const base = "https://zsr.octane.gg";
-  const safeJson = async url => {
+  const normalize = value => String(value || "").normalize("NFD")
+    .replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const safeJson = async (path, params = {}) => {
+    const url = new URL(base + path);
+    for (const [key, value] of Object.entries(params)) {
+      if (value !== undefined && value !== null && value !== "") url.searchParams.set(key, String(value));
+    }
     const response = await fetch(url, {
-      headers: { Accept: "application/json", "User-Agent": "RLFaster/1.0" }
+      headers: { Accept: "application/json", "User-Agent": "RLFaster/1.0 (+https://www.rlfaster.fr)" },
+      signal: AbortSignal.timeout(9000)
     });
-    if (!response.ok) throw new Error("Octane.gg a répondu " + response.status);
+    if (!response.ok) throw new Error("Octane.gg HTTP " + response.status);
     return response.json();
   };
-  const normalize = value => String(value || "").normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const rowsFrom = (data, key) => {
+    const rows = data && (data[key] || data.results || data.docs);
+    return Array.isArray(rows) ? rows : [];
+  };
 
   try {
-    // L'API Octane expose la liste des joueurs et leurs fiches publiques.
-    const directory = await safeJson(base + "/players?perPage=100&page=1");
-    const players = Array.isArray(directory) ? directory :
-      (directory.players || directory.docs || directory.results || []);
-    const findPlayer = query => {
-      const q = normalize(query);
-      const exact = players.find(p => [p.tag, p.name, p.slug].some(v => normalize(v) === q));
-      if (exact) return exact;
-      const matches = players.filter(p => [p.tag, p.name, p.slug].some(v => normalize(v).includes(q)));
-      return matches.length === 1 ? matches[0] : null;
+    // Le paramètre tag est prévu par l'API Octane et évite de limiter la recherche
+    // aux seuls joueurs présents sur la première page de l'annuaire.
+    const findPlayer = async query => {
+      const data = await safeJson("/players", { tag: query, perPage: 100, page: 1 });
+      const candidates = rowsFrom(data, "players");
+      const wanted = normalize(query);
+      const exact = candidates.find(player =>
+        [player.tag, player.name, player.slug].some(value => normalize(value) === wanted)
+      );
+      if (exact) return { player: exact, candidates };
+      const partial = candidates.filter(player =>
+        [player.tag, player.name, player.slug].some(value => normalize(value).includes(wanted))
+      );
+      return { player: partial.length === 1 ? partial[0] : null, candidates };
     };
 
-    const selected = [findPlayer(firstName), findPlayer(secondName)];
-    if (selected.some(p => !p)) {
-      const suggestions = selected.map((p, i) => p ? null : {
-        query: i === 0 ? firstName : secondName,
-        matches: players.filter(candidate =>
-          [candidate.tag, candidate.name, candidate.slug].some(v =>
-            normalize(v).includes(normalize(i === 0 ? firstName : secondName))
-          )
-        ).slice(0, 6).map(p => p.tag || p.name)
-      });
+    const found = await Promise.all(names.map(findPlayer));
+    const selected = found.map(item => item.player);
+    if (selected.some(player => !player)) {
+      const suggestions = found.map((item, index) => item.player ? null : ({
+        query: names[index],
+        matches: item.candidates
+          .filter(player => [player.tag, player.name, player.slug].some(value =>
+            normalize(value).includes(normalize(names[index]))
+          ))
+          .slice(0, 8)
+          .map(player => player.tag || player.name || player.slug)
+      })).filter(Boolean);
       return send(404, {
         success: false,
-        error: "Un joueur n'a pas été trouvé sans ambiguïté dans la base professionnelle.",
-        suggestions: suggestions.filter(Boolean)
+        error: "Joueur introuvable ou pseudo ambigu dans la base professionnelle.",
+        suggestions
       });
     }
 
-    const getStats = async player => {
-      const slug = player.slug || player._id || player.id;
-      const result = {
-        games: null, wins: null, goals: null, assists: null,
-        saves: null, shots: null, score: null
-      };
-      if (!slug) return result;
+    const readStatValue = row => {
+      if (!row || typeof row !== "object") return null;
+      const candidates = [
+        row.value, row.statValue, row.total, row.count, row.amount,
+        row.stats?.value, row.stats?.total
+      ];
+      for (const candidate of candidates) {
+        const value = Number(candidate);
+        if (candidate !== null && candidate !== undefined && Number.isFinite(value)) return value;
+      }
+      return null;
+    };
 
-      const fields = ["goals", "assists", "saves", "shots", "score", "games", "wins"];
-      const values = await Promise.all(fields.map(async stat => {
+    const getStats = async player => {
+      // Octane utilise l'identifiant interne du joueur pour filtrer les agrégats.
+      const playerId = player._id || player.id || player.slug;
+      const stats = { games: null, wins: null, goals: null, assists: null, saves: null, shots: null, score: null };
+      if (!playerId) return stats;
+
+      const statNames = ["goals", "assists", "saves", "shots", "score"];
+      await Promise.all(statNames.map(async stat => {
         try {
-          const data = await safeJson(
-            base + "/stats/players?" +
-            new URLSearchParams({ stat, player: slug }).toString()
-          );
-          const rows = data.stats || data.results || [];
-          const list = Array.isArray(rows) ? rows : [rows];
-          const row = list.find(item => {
-            const id = item?.player?._id || item?.player?.id || item?.player?.slug ||
-              item?.player || item?._id || item?.id;
-            return !id || String(id) === String(slug) ||
-              normalize(item?.player?.tag || "") === normalize(player.tag || "");
-          }) || list[0];
-          const candidates = [
-            row?.stats?.[stat], row?.[stat], row?.value, row?.total,
-            row?.count, row?.statValue, data?.[stat]
-          ];
-          const raw = candidates.find(value => value !== undefined && value !== null);
-          const value = Number(raw);
-          return [stat, raw !== undefined && Number.isFinite(value) ? value : null,
-            row?.games || data.games || null];
+          const data = await safeJson("/stats/players", { stat, player: playerId, perPage: 100, page: 1 });
+          const entries = rowsFrom(data, "stats");
+          const matching = entries.filter(entry => {
+            const ref = entry.player;
+            const id = typeof ref === "object" ? (ref._id || ref.id || ref.slug) : ref;
+            const tag = typeof ref === "object" ? ref.tag : entry.tag;
+            return (id && String(id) === String(playerId)) ||
+              (tag && normalize(tag) === normalize(player.tag || player.name));
+          });
+          // Ne jamais attribuer au joueur la statistique d'une autre ligne.
+          const row = matching.length === 1 ? matching[0] : (entries.length === 1 ? entries[0] : null);
+          stats[stat] = readStatValue(row);
         } catch (_) {
-          return [stat, null, null];
+          // Une statistique indisponible ne doit pas masquer les autres.
         }
       }));
-
-      let games = null, wins = null;
-      for (const [stat, value, gameData] of values) {
-        result[stat] = value;
-        if (gameData) {
-          if (Number.isFinite(Number(gameData.total))) games = Number(gameData.total);
-          if (Number.isFinite(Number(gameData.wins))) wins = Number(gameData.wins);
-        }
-      }
-      result.games = games;
-      result.wins = wins;
-      return result;
+      return stats;
     };
 
     const output = await Promise.all(selected.map(async player => ({
       name: player.tag || player.name || player.slug,
       tag: player.tag || null,
-      team: player.team?.name || player.team || null,
+      team: typeof player.team === "object" ? player.team.name : (player.team || null),
       country: player.country || player.nationality || null,
       image: player.image || player.avatar || null,
-      active: player.active,
+      active: typeof player.active === "boolean" ? player.active : null,
       stats: await getStats(player)
     })));
+
+    const available = output.reduce((count, player) =>
+      count + Object.values(player.stats).filter(value => Number.isFinite(value)).length, 0);
+    if (!available) {
+      return send(502, {
+        success: false,
+        error: "Octane.gg a répondu, mais aucune statistique exploitable n'a été renvoyée. Réessaie plus tard."
+      });
+    }
 
     return send(200, {
       success: true,
       players: output,
       source: "Octane.gg",
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
+      partial: output.some(player => Object.values(player.stats).every(value => value === null))
     });
   } catch (error) {
     console.error("Comparateur pro indisponible:", error.message);
