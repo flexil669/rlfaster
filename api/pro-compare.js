@@ -63,7 +63,8 @@ module.exports = async (req, res) => {
       const entries = Object.entries(index || {}).map(([slug, item]) => {
         const cards = item && item.cards && typeof item.cards === "object" ? item.cards : {};
         const years = Object.keys(cards).sort((a,b) => Number(b) - Number(a));
-        const latestYear = years[0] || null;
+        const requestedSeason = clean(req.query?.season);
+        const latestYear = requestedSeason && /^20\d{2}$/.test(requestedSeason) ? (years.includes(requestedSeason) ? requestedSeason : null) : (years[0] || null);
         const latest = latestYear ? cards[latestYear] : {};
         return {
           slug,
@@ -71,10 +72,10 @@ module.exports = async (req, res) => {
           country: item.country || null,
           region: item.region || null,
           team: item.current_team || (latest && latest.team) || null,
-          rating: latest && Number.isFinite(Number(latest.rating)) ? Number(latest.rating) : null,
+          rating: latest && latest.rating != null && Number.isFinite(Number(latest.rating)) ? Number(latest.rating) : null,
           season: latestYear,
           active: Boolean(latest && latest.live) || latestYear === String(new Date().getFullYear()),
-          rank: latest && Number.isFinite(Number(latest.rank)) ? Number(latest.rank) : null,
+          rank: latest && latest.rank != null && Number.isFinite(Number(latest.rank)) ? Number(latest.rank) : null,
           cards: years.length,
           seasons: years
         };
