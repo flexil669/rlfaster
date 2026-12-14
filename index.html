@@ -1283,7 +1283,7 @@ latestRanks.forEach(rank => {
       const normalizedRank = String(rank.rank_name || "")
         .trim()
         .toLowerCase()
-        .replace(/\\s+/g, " ");
+        .replace(/\s+/g, " ");
 
       // Icônes de rang communautaires : Bronze à Champion III,
       // Grand Champion et Supersonic Legend.
@@ -1302,7 +1302,7 @@ latestRanks.forEach(rank => {
 
       let rankImageUrl = "";
       const tierMatch = normalizedRank.match(
-        /^(bronze|silver|gold|platinum|diamond|champion|grand champion)(?:\\s+(i{1,3}))?$/
+        /^(bronze|silver|gold|platinum|diamond|champion|grand champion)(?:\s+(i{1,3}))?$/
       );
 
       if (normalizedRank === "supersonic legend") {
@@ -1452,8 +1452,15 @@ latestRanks.forEach(rank => {
 
         content.hidden = false;
 
+        const displayedCount = matches.length;
+        const analyzedCount = Number(stats.matches || 0);
+        const completeness = stats.historyComplete === false
+          ? " · historique partiel (limite de sécurité atteinte)"
+          : "";
+
         status.textContent =
-          matches.length + " match(s) chargé(s).";
+          analyzedCount + " match(s) analysé(s) · " +
+          displayedCount + " affiché(s)" + completeness + ".";
 
       } catch (error) {
 
