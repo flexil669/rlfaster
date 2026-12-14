@@ -29,7 +29,7 @@ module.exports = async (req, res) => {
 
   try {
     // L'API Octane expose la liste des joueurs et leurs fiches publiques.
-    const directory = await safeJson(base + "/players");
+    const directory = await safeJson(base + "/players?perPage=100&page=1");
     const players = Array.isArray(directory) ? directory :
       (directory.players || directory.docs || directory.results || []);
     const findPlayer = query => {
@@ -65,18 +65,28 @@ module.exports = async (req, res) => {
       };
       if (!slug) return result;
 
-      const fields = ["goals", "assists", "saves", "shots", "score"];
+      const fields = ["goals", "assists", "saves", "shots", "score", "games", "wins"];
       const values = await Promise.all(fields.map(async stat => {
         try {
           const data = await safeJson(
-            base + "/stats/players/events?" +
+            base + "/stats/players?" +
             new URLSearchParams({ stat, player: slug }).toString()
           );
           const rows = data.stats || data.results || [];
-          const row = Array.isArray(rows) ? rows[0] : rows;
-          const value = row?.stats?.[stat] ?? row?.[stat] ??
-            data.stats?.[stat] ?? null;
-          return [stat, Number.isFinite(Number(value)) && value != null ? Number(value) : null,
+          const list = Array.isArray(rows) ? rows : [rows];
+          const row = list.find(item => {
+            const id = item?.player?._id || item?.player?.id || item?.player?.slug ||
+              item?.player || item?._id || item?.id;
+            return !id || String(id) === String(slug) ||
+              normalize(item?.player?.tag || "") === normalize(player.tag || "");
+          }) || list[0];
+          const candidates = [
+            row?.stats?.[stat], row?.[stat], row?.value, row?.total,
+            row?.count, row?.statValue, data?.[stat]
+          ];
+          const raw = candidates.find(value => value !== undefined && value !== null);
+          const value = Number(raw);
+          return [stat, raw !== undefined && Number.isFinite(value) ? value : null,
             row?.games || data.games || null];
         } catch (_) {
           return [stat, null, null];
