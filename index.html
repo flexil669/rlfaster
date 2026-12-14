@@ -1460,18 +1460,40 @@
         renderPlayer("compare-player-two", players[1]);
 
         const metrics = [
-          ["Matchs", "games"], ["Victoires", "wins"], ["Buts", "goals"],
-          ["Passes décisives", "assists"], ["Arrêts", "saves"], ["Tirs", "shots"],
-          ["Score", "score"]
+          ["Note globale", "rating"], ["Offensive", "ratingOffense"], ["Défensive", "ratingDefense"],
+          ["Matchs", "games"], ["Buts", "goals"], ["Passes décisives", "assists"],
+          ["Arrêts", "saves"], ["Tirs", "shots"], ["Score", "score"]
         ];
+        const attributeLabels = {Offense:"Offensive",Defense:"Défense",Individual:"Individuel",Team:"Collectif"};
+        const attributeKeys = new Set();
+        players.forEach(player => Object.entries(player.attributes || {}).forEach(([group,items]) =>
+          Object.keys(items || {}).forEach(key => { if (key !== "overall") attributeKeys.add(group + "|" + key); })
+        ));
+        [...attributeKeys].sort().forEach(token => {
+          const [group,key] = token.split("|");
+          metrics.push([(attributeLabels[group] || group) + " · " + key, "attribute:" + token]);
+        });
         const table = document.getElementById("compare-stat-table");
         table.replaceChildren();
         const available = [];
         metrics.forEach(([label,key]) => {
-          const a = Number(players[0].stats?.[key]);
-          const b = Number(players[1].stats?.[key]);
-          const hasA = Number.isFinite(a) && players[0].stats?.[key] != null;
-          const hasB = Number.isFinite(b) && players[1].stats?.[key] != null;
+          const readValue = player => {
+            if (key === "rating") return player.rating;
+            if (key === "ratingOffense") return player.ratingOffense;
+            if (key === "ratingDefense") return player.ratingDefense;
+            if (key.startsWith("attribute:")) {
+              const [,token] = key.split(":");
+              const [group,attribute] = token.split("|");
+              return player.attributes?.[group]?.[attribute];
+            }
+            return player.stats?.[key];
+          };
+          const rawA = readValue(players[0]);
+          const rawB = readValue(players[1]);
+          const a = Number(rawA);
+          const b = Number(rawB);
+          const hasA = Number.isFinite(a) && rawA != null;
+          const hasB = Number.isFinite(b) && rawB != null;
           if (!hasA && !hasB) return;
           const row = document.createElement("div");
           row.className = "compare-stat-row";
