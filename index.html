@@ -1087,31 +1087,7 @@ latestRanks.forEach(rank => {
 
      
 
-      const title = document.createElement("strong");
-      title.textContent = rank.playlist_label || rank.playlist_code;
-
-      const rankName = document.createElement("div");
-      rankName.className = "stat-value";
-      rankName.textContent =
-        (rank.rank_name || "Rang inconnu") +
-        (rank.division ? " · Div " + rank.division : "");
-
-      const mmr = document.createElement("p");
-      mmr.textContent =
-        "MMR : " + Number(rank.mmr).toLocaleString("fr-FR");
-
-      const games = document.createElement("p");
-      games.textContent =
-        "Parties : " + (rank.games_played ?? "—");
-
-      const streak = document.createElement("p");
-      streak.textContent =
-        "Série : " + (rank.win_streak ?? "—");
-
-      card.append(title, rankName, mmr, games, streak);
-      ranksContainer.appendChild(card);
-
-    });
+      
 
   }
 
