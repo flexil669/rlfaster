@@ -107,12 +107,21 @@ module.exports = async (req, res) => {
                 (tag && normalize(tag) === normalize(player.tag || player.name));
             });
           });
-          // Ne jamais attribuer au joueur la statistique d'une autre ligne.
-          const row = matching.length === 1 ? matching[0] : null;
-          stats[stat] = readStatValue(row, stat);
-          if (row && row.games && typeof row.games === "object") {
-            if (Number.isFinite(Number(row.games.total))) stats.games = Number(row.games.total);
-            if (Number.isFinite(Number(row.games.wins))) stats.wins = Number(row.games.wins);
+          // L'API peut renvoyer une ligne par événement : agréger uniquement
+          // les lignes qui identifient explicitement ce joueur.
+          if (matching.length) {
+            const values = matching.map(row => readStatValue(row, stat))
+              .filter(value => value !== null && Number.isFinite(value));
+            if (values.length) stats[stat] = values.reduce((sum, value) => sum + value, 0);
+
+            const gameRows = matching.map(row => row.games)
+              .filter(games => games && typeof games === "object");
+            const totals = gameRows.map(games => Number(games.total))
+              .filter(Number.isFinite);
+            const wins = gameRows.map(games => Number(games.wins))
+              .filter(Number.isFinite);
+            if (totals.length) stats.games = totals.reduce((sum, value) => sum + value, 0);
+            if (wins.length) stats.wins = wins.reduce((sum, value) => sum + value, 0);
           }
         } catch (_) {
           // Une statistique indisponible ne doit pas masquer les autres.
