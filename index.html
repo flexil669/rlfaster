@@ -1874,12 +1874,78 @@ if (ranksContainer) {
     }
   });
 
+  // Seuils MMR par playlist (Division I à IV), relevés le 01/12/2026.
+  // Psyonix ne publie pas officiellement ces seuils : ils peuvent évoluer.
+  const rankCutoffs = {
+    "1v1": [
+      ["Bronze I",[-100,114,128,143]],["Bronze II",[145,159,178,197]],["Bronze III",[215,219,238,257]],
+      ["Silver I",[275,279,298,317]],["Silver II",[335,339,358,377]],["Silver III",[395,399,418,437]],
+      ["Gold I",[455,459,478,497]],["Gold II",[515,519,538,557]],["Gold III",[575,579,598,617]],
+      ["Platinum I",[635,639,658,677]],["Platinum II",[695,699,718,737]],["Platinum III",[755,759,778,797]],
+      ["Diamond I",[815,819,838,857]],["Diamond II",[875,879,898,917]],["Diamond III",[934,939,958,977]],
+      ["Champion I",[994,999,1018,1037]],["Champion II",[1048,1059,1078,1097]],["Champion III",[1107,1119,1138,1157]],
+      ["Grand Champion I",[1166,1180,1198,1217]],["Grand Champion II",[1226,1240,1258,1277]],["Grand Champion III",[1288,1300,1319,1336]],
+      ["Supersonic Legend",[1341,Infinity,Infinity,Infinity]]
+    ],
+    "2v2": [
+      ["Bronze I",[-100,119,138,157]],["Bronze II",[169,179,198,217]],["Bronze III",[232,239,258,277]],
+      ["Silver I",[291,299,318,337]],["Silver II",[352,359,378,397]],["Silver III",[411,419,438,457]],
+      ["Gold I",[472,479,498,517]],["Gold II",[533,539,558,577]],["Gold III",[593,599,618,637]],
+      ["Platinum I",[653,659,678,697]],["Platinum II",[712,719,738,757]],["Platinum III",[772,779,798,817]],
+      ["Diamond I",[835,844,868,892]],["Diamond II",[914,924,948,972]],["Diamond III",[994,1004,1028,1052]],
+      ["Champion I",[1075,1095,1128,1162]],["Champion II",[1195,1214,1248,1282]],["Champion III",[1314,1335,1368,1402]],
+      ["Grand Champion I",[1435,1462,1498,1537]],["Grand Champion II",[1575,1601,1638,1677]],["Grand Champion III",[1715,1744,1788,1832]],
+      ["Supersonic Legend",[1860,Infinity,Infinity,Infinity]]
+    ],
+    "3v3": [
+      ["Bronze I",[-100,119,138,157]],["Bronze II",[175,179,198,217]],["Bronze III",[235,239,258,277]],
+      ["Silver I",[295,299,318,337]],["Silver II",[355,359,378,397]],["Silver III",[415,419,438,457]],
+      ["Gold I",[475,479,498,517]],["Gold II",[535,539,558,577]],["Gold III",[595,599,618,637]],
+      ["Platinum I",[655,659,678,697]],["Platinum II",[715,719,738,757]],["Platinum III",[775,779,798,817]],
+      ["Diamond I",[835,844,868,892]],["Diamond II",[915,924,948,972]],["Diamond III",[995,1004,1028,1052]],
+      ["Champion I",[1075,1094,1128,1162]],["Champion II",[1195,1214,1248,1282]],["Champion III",[1315,1335,1368,1402]],
+      ["Grand Champion I",[1435,1460,1500,1537]],["Grand Champion II",[1575,1600,1638,1677]],["Grand Champion III",[1712,1745,1788,1832]],
+      ["Supersonic Legend",[1862,Infinity,Infinity,Infinity]]
+    ]
+  };
+  const getRankPlaylist = rank => {
+    const label = String(rank.playlist_label || "").toLowerCase();
+    const code = String(rank.playlist_code || "").toLowerCase();
+    if (/1v1|duel|solo duel/.test(label + " " + code) || ["1","10"].includes(code)) return "1v1";
+    if (/2v2|doubles|double/.test(label + " " + code) || ["2","11"].includes(code)) return "2v2";
+    if (/3v3|standard|standard/.test(label + " " + code) || ["3","13"].includes(code)) return "3v3";
+    return null;
+  };
+  const getExactRank = rank => {
+    const playlist = getRankPlaylist(rank);
+    const mmr = Number(rank.mmr);
+    if (!playlist || !Number.isFinite(mmr)) return null;
+    const rows = rankCutoffs[playlist];
+    let found = null;
+    rows.forEach(([name, divisions]) => {
+      divisions.forEach((minimum, index) => {
+        if (mmr >= minimum && Number.isFinite(minimum)) {
+          found = { name, division: index + 1, minimum };
+        }
+      });
+    });
+    return found;
+  };
+
   // TABLEAU DE BORD D'ACCUEIL : carrière, rang et meilleure playlist.
   const careerProfile = data.career || {};
   const rankedPlaylists = Array.from(latestRanks.values())
-    .filter(rank => rank && rank.rank_name)
+    .filter(rank => rank && (rank.rank_name || rank.mmr != null))
     .sort((a, b) => Number(b.mmr || 0) - Number(a.mmr || 0));
   const bestPlaylist = rankedPlaylists[0] || null;
+  const bestExactRank = bestPlaylist ? getExactRank(bestPlaylist) : null;
+  const displayRank = rank => {
+    const exact = getExactRank(rank);
+    return exact
+      ? exact.name + " · Division " + exact.division
+      : (rank.rank_name || "Rang indisponible") +
+        (rank.division ? " · Division " + rank.division : "");
+  };
 
   const setHomeValue = (id, value) => {
     const node = document.getElementById(id);
@@ -1889,9 +1955,8 @@ if (ranksContainer) {
     value == null ? "—" : Number(value).toLocaleString("fr-FR");
 
   setHomeValue("home-player-rank",
-    careerProfile.career_highest_rank ||
-    (bestPlaylist ? bestPlaylist.rank_name +
-      (bestPlaylist.division ? " " + bestPlaylist.division : "") : "—"));
+    bestPlaylist ? displayRank(bestPlaylist) :
+    (careerProfile.career_highest_rank || "—"));
   setHomeValue("home-player-rank-detail",
     bestPlaylist
       ? (bestPlaylist.playlist_label || bestPlaylist.playlist_code) +
@@ -1913,8 +1978,7 @@ if (ranksContainer) {
     bestPlaylist ? (bestPlaylist.playlist_label || bestPlaylist.playlist_code) : "—");
   setHomeValue("home-player-best-mode-detail",
     bestPlaylist
-      ? bestPlaylist.rank_name +
-        (bestPlaylist.division ? " " + bestPlaylist.division : "") +
+      ? displayRank(bestPlaylist) +
         (bestPlaylist.mmr != null ? " · " + Number(bestPlaylist.mmr).toLocaleString("fr-FR") + " MMR" : "")
       : "Joue et synchronise tes rangs pour le découvrir.");
 
@@ -1998,11 +2062,14 @@ latestRanks.forEach(rank => {
       title.textContent =
         String(rank.playlist_label || rank.playlist_code || "Playlist").toUpperCase();
 
+      const exactRank = getExactRank(rank);
       const rankTitle = document.createElement("div");
       rankTitle.className = "rank-mmr";
-      rankTitle.textContent =
-        (rank.rank_name || "Rang inconnu") +
-        (rank.division ? " · Division " + rank.division : "");
+      rankTitle.textContent = displayRank(rank);
+      const rankThreshold = document.createElement("small");
+      rankThreshold.textContent = exactRank
+        ? "Seuil de division : " + exactRank.minimum.toLocaleString("fr-FR") + " MMR"
+        : "Division issue du rang synchronisé";
 
       const mmr = document.createElement("p");
       mmr.textContent =
@@ -2018,7 +2085,7 @@ latestRanks.forEach(rank => {
       streak.textContent =
         "Série : " + (rank.win_streak ?? "—");
 
-      details.append(title, rankTitle, mmr, games, streak);
+      details.append(title, rankTitle, mmr, rankThreshold, games, streak);
       card.append(icon, details);
       ranksContainer.appendChild(card);
     });          
