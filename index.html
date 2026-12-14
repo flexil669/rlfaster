@@ -284,6 +284,65 @@
         font-size: 27px;
       }
     }
+/* RLFaster - Interface compacte */
+
+#rocket-career-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+#rocket-career-summary .stat-card {
+  background: #17243b;
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+}
+
+#rocket-ranks {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.rank-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: #17243b;
+  border: 1px solid #345071;
+  border-radius: 14px;
+  padding: 15px;
+}
+
+.rank-card img {
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+}
+
+.rank-card .rank-mmr {
+  font-size: 25px;
+  font-weight: bold;
+  color: #39baff;
+}
+
+.rank-card .rank-details {
+  flex: 1;
+}
+
+.rank-card p {
+  margin: 4px 0;
+  font-size: 13px;
+}
+
+@media (max-width: 500px) {
+  #rocket-career-summary {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
   </style>
 </head>
 
