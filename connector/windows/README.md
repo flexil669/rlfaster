@@ -1,0 +1,47 @@
+# Connecteur Windows RLFaster (expérimental)
+
+Ce connecteur utilise l'API Stats officielle intégrée à Rocket League. Il fonctionne avec Rocket League installé via Steam ou Epic Games. Il ne lit pas les fichiers de logs et ne nécessite pas BakkesMod.
+
+## Données collectées
+
+À la fin d'un match, il envoie à RLFaster : identifiant du match, mode, arène, équipe, score, buts, tirs, passes, arrêts, touches et démolitions. Le compte Epic est déterminé côté serveur par le jeton personnel ; le connecteur ne peut pas choisir un autre compte.
+
+L'API Stats locale fournit ces statistiques en direct. Elle ne fournit pas le MMR ni les rangs compétitifs : ceux-ci restent gérés séparément par RLFaster.
+
+## Installation
+
+1. Installer Node.js 20 ou plus récent.
+2. Dans le dossier du connecteur, copier `config.example.json` vers `config.json`.
+3. Renseigner le jeton personnel RLFaster dans `connectorToken`.
+4. Renseigner `playerPrimaryId` (par exemple `Steam|123456|0`) ou, à défaut, le nom exact du joueur dans `playerName`.
+5. Ouvrir PowerShell dans ce dossier et exécuter `npm install`, puis `npm start`.
+
+Le jeton est conservé uniquement dans le fichier local `config.json`, ignoré par Git. Ne le partage pas.
+
+## Activer l'API Stats de Rocket League
+
+Dans le dossier d'installation Rocket League, ouvrir :
+
+`TAGame\Config\TAStatsAPI.ini`
+
+Créer ce fichier s'il n'existe pas, puis y mettre :
+
+```ini
+[TAGame.MatchStatsExporter_TA]
+PacketSendRate=1
+Port=49123
+WebPort=49124
+```
+
+Si le fichier existe déjà, conserver les autres réglages et remplacer uniquement les valeurs de cette section. Enregistrer, puis redémarrer complètement Rocket League.
+
+Le connecteur se connecte au WebSocket local `ws://127.0.0.1:49124`. Il ne rend pas ce port accessible sur Internet.
+
+## Limites connues
+
+- Le joueur doit être identifié sans ambiguïté par son identifiant de plateforme ou son nom exact. Le nom peut changer ; l'identifiant de plateforme est préférable.
+- Un match quitté avant l'événement officiel de fin peut ne pas être transmis.
+- Le connecteur utilise le dernier état reçu avant la fin du match. Le premier essai réel doit confirmer le comportement sur une partie en ligne.
+- Le connecteur n'envoie rien si le joueur n'est pas identifié ou si les statistiques finales manquent.
+
+Documentation officielle : https://www.rocketleague.com/developer/stats-api
