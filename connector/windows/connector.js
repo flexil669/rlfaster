@@ -173,6 +173,10 @@ function handleMessage(raw) {
   if (!message || typeof message.Event !== "string" || !message.Data) return;
   const data = message.Data;
 
+  if (message.Event === "MatchCreated" && typeof data.MatchGuid !== "string") {
+    log("MatchCreated sans MatchGuid : ce type de partie peut ne pas être synchronisable (l'API réserve cet identifiant aux matchs en ligne/LAN).");
+  }
+
   if (message.Event === "MatchCreated" && typeof data.MatchGuid === "string") {
     currentMatch = {
       matchGuid: data.MatchGuid,
@@ -182,6 +186,12 @@ function handleMessage(raw) {
     playerListLoggedForMatch = false;
     log("Match détecté : " + data.MatchGuid);
     return;
+  }
+
+  if (message.Event === "UpdateState" && typeof data.MatchGuid !== "string") {
+    if (!currentMatch) {
+      log("UpdateState reçu sans MatchGuid (partie locale/entraînement ou mode non pris en charge).");
+    }
   }
 
   if (message.Event === "UpdateState" && typeof data.MatchGuid === "string") {
