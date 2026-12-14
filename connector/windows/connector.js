@@ -1,0 +1,221 @@
+"use strict";
+
+const fs = require("node:fs");
+const path = require("node:path");
+const WebSocket = require("ws");
+
+const configPath = path.join(__dirname, "config.json");
+
+function loadConfig() {
+  if (!fs.existsSync(configPath)) {
+    throw new Error("config.json manquant. Copie config.example.json vers config.json.");
+  }
+
+  const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
+  for (const key of ["statsApiUrl", "ingestUrl", "connectorToken"]) {
+    if (typeof config[key] !== "string" || !config[key].trim()) {
+      throw new Error("Configuration invalide : " + key);
+    }
+  }
+
+  if (!config.playerPrimaryId && !config.playerName) {
+    throw new Error("Renseigne playerPrimaryId ou playerName dans config.json.");
+  }
+
+  if (!/^wss?:\/\//i.test(config.statsApiUrl)) {
+    throw new Error("statsApiUrl doit être une adresse WebSocket locale.");
+  }
+
+  const socketUrl = new URL(config.statsApiUrl);
+  if (!["127.0.0.1", "localhost", "::1"].includes(socketUrl.hostname)) {
+    throw new Error("Pour la sécurité, Stats API doit rester en local.");
+  }
+
+  const ingestUrl = new URL(config.ingestUrl);
+  if (ingestUrl.protocol !== "https:" && ingestUrl.hostname !== "localhost") {
+    throw new Error("ingestUrl doit utiliser HTTPS.");
+  }
+
+  return {
+    ...config,
+    reconnectDelayMs: Number.isInteger(config.reconnectDelayMs)
+      ? Math.max(1000, Math.min(config.reconnectDelayMs, 60000))
+      : 5000
+  };
+}
+
+const config = loadConfig();
+let socket;
+let latestState = null;
+let currentMatch = null;
+let reconnectTimer = null;
+const submittedMatches = new Set();
+
+function log(message) {
+  console.log(new Date().toLocaleTimeString("fr-FR"), message);
+}
+
+function findLocalPlayer(players) {
+  if (!Array.isArray(players)) return null;
+
+  if (config.playerPrimaryId) {
+    const byId = players.find(player =>
+      player && player.PrimaryId === config.playerPrimaryId
+    );
+    if (byId) return byId;
+  }
+
+  if (config.playerName) {
+    const expected = config.playerName.trim().toLocaleLowerCase();
+    return players.find(player =>
+      player && typeof player.Name === "string" &&
+      player.Name.trim().toLocaleLowerCase() === expected
+    ) || null;
+  }
+
+  return null;
+}
+
+function safeInteger(value) {
+  return Number.isInteger(value) && value >= 0 ? value : 0;
+}
+
+async function submitMatch(data) {
+  const matchGuid = data && data.MatchGuid;
+  if (typeof matchGuid !== "string" || !/^[a-zA-Z0-9_-]{1,64}$/.test(matchGuid)) {
+    log("Match ignoré : identifiant de match absent ou invalide.");
+    return;
+  }
+  if (submittedMatches.has(matchGuid)) return;
+
+  const state = latestState && latestState.MatchGuid === matchGuid
+    ? latestState
+    : null;
+  if (!state || !state.Game || !Array.isArray(state.Players)) {
+    log("Match terminé, mais les dernières statistiques sont indisponibles.");
+    return;
+  }
+
+  const player = findLocalPlayer(state.Players);
+  if (!player || ![0, 1].includes(player.TeamNum)) {
+    log("Joueur non identifié : vérifie playerPrimaryId ou playerName dans config.json.");
+    return;
+  }
+
+  const teams = Array.isArray(state.Game.Teams) ? state.Game.Teams : [];
+  const ownTeam = teams.find(team => team && team.TeamNum === player.TeamNum);
+  const opponentTeam = teams.find(team => team && team.TeamNum === 1 - player.TeamNum);
+  const winnerTeamNum = Number.isInteger(data.WinnerTeamNum)
+    ? data.WinnerTeamNum
+    : null;
+
+  const record = {
+    match_guid: matchGuid,
+    playlist_id: Number.isInteger(state.Game.PlaylistId) ? state.Game.PlaylistId : null,
+    arena: typeof state.Game.Arena === "string" ? state.Game.Arena : null,
+    team_num: player.TeamNum,
+    team_score: safeInteger(ownTeam && ownTeam.Score),
+    opponent_score: safeInteger(opponentTeam && opponentTeam.Score),
+    winner_team_num: winnerTeamNum,
+    won: winnerTeamNum === player.TeamNum,
+    player_score: safeInteger(player.Score),
+    goals: safeInteger(player.Goals),
+    shots: safeInteger(player.Shots),
+    assists: safeInteger(player.Assists),
+    saves: safeInteger(player.Saves),
+    touches: safeInteger(player.Touches),
+    demos: safeInteger(player.Demos),
+    started_at: currentMatch && currentMatch.matchGuid === matchGuid
+      ? currentMatch.startedAt
+      : null,
+    ended_at: new Date().toISOString()
+  };
+
+  try {
+    const response = await fetch(config.ingestUrl, {
+      method: "POST",
+      headers: {
+        "Authorization": "Bearer " + config.connectorToken,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(record),
+      signal: AbortSignal.timeout(15000)
+    });
+
+    if (!response.ok) {
+      const result = await response.json().catch(() => ({}));
+      throw new Error(result.error || "Erreur serveur HTTP " + response.status);
+    }
+
+    submittedMatches.add(matchGuid);
+    log("Match envoyé à RLFaster : " + matchGuid);
+  } catch (error) {
+    log("Envoi impossible : " + error.message);
+  }
+}
+
+function handleMessage(raw) {
+  let message;
+  try {
+    message = JSON.parse(raw.toString());
+  } catch {
+    return;
+  }
+
+  if (!message || typeof message.Event !== "string" || !message.Data) return;
+  const data = message.Data;
+
+  if (message.Event === "MatchCreated" && typeof data.MatchGuid === "string") {
+    currentMatch = {
+      matchGuid: data.MatchGuid,
+      startedAt: new Date().toISOString()
+    };
+    latestState = null;
+    log("Match détecté : " + data.MatchGuid);
+    return;
+  }
+
+  if (message.Event === "UpdateState" && typeof data.MatchGuid === "string") {
+    latestState = data;
+    return;
+  }
+
+  if (message.Event === "MatchEnded") {
+    // Laisse au jeu le temps d'émettre le dernier UpdateState.
+    setTimeout(() => submitMatch(data), 1200);
+    return;
+  }
+
+  if (message.Event === "MatchDestroyed") {
+    if (currentMatch && currentMatch.matchGuid === data.MatchGuid) {
+      currentMatch = null;
+      latestState = null;
+    }
+  }
+}
+
+function connect() {
+  log("Connexion à Rocket League Stats API : " + config.statsApiUrl);
+  socket = new WebSocket(config.statsApiUrl, { handshakeTimeout: 5000 });
+
+  socket.on("open", () => log("Connecté. En attente d'un match Rocket League."));
+  socket.on("message", handleMessage);
+  socket.on("error", error => log("Stats API : " + error.message));
+  socket.on("close", () => {
+    log("Stats API déconnectée. Nouvelle tentative...");
+    if (!reconnectTimer) {
+      reconnectTimer = setTimeout(() => {
+        reconnectTimer = null;
+        connect();
+      }, config.reconnectDelayMs);
+    }
+  });
+}
+
+process.on("SIGINT", () => {
+  if (reconnectTimer) clearTimeout(reconnectTimer);
+  if (socket) socket.close();
+  process.exit(0);
+});
+
+connect();
