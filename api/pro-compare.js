@@ -1,6 +1,5 @@
 // Comparateur public de joueurs professionnels via l'API publique Octane.gg
 module.exports = async (req, res) => {
-  res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=900");
   res.setHeader("Access-Control-Allow-Origin", "https://www.rlfaster.fr");
 
   const send = (status, data) => res.status(status).json(data);
@@ -40,7 +39,7 @@ module.exports = async (req, res) => {
     // aux seuls joueurs présents sur la première page de l'annuaire.
     const findPlayer = async query => {
       const data = await safeJson("/players", { tag: query, perPage: 100, page: 1 });
-      const candidates = rowsFrom(data, "players");
+      const candidates = rowsFrom(data, "players").map(item => item && item.player ? item.player : item).filter(Boolean);
       const wanted = normalize(query);
       const exact = candidates.find(player =>
         [player.tag, player.name, player.slug].some(value => normalize(value) === wanted)
@@ -104,7 +103,7 @@ module.exports = async (req, res) => {
               (tag && normalize(tag) === normalize(player.tag || player.name));
           });
           // Ne jamais attribuer au joueur la statistique d'une autre ligne.
-          const row = matching.length === 1 ? matching[0] : (entries.length === 1 ? entries[0] : null);
+          const row = matching.length === 1 ? matching[0] : null;
           stats[stat] = readStatValue(row, stat);
         } catch (_) {
           // Une statistique indisponible ne doit pas masquer les autres.
@@ -132,6 +131,7 @@ module.exports = async (req, res) => {
       });
     }
 
+    res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=900");
     return send(200, {
       success: true,
       players: output,
@@ -143,7 +143,9 @@ module.exports = async (req, res) => {
     console.error("Comparateur pro indisponible:", error.message);
     return send(502, {
       success: false,
-      error: "La base de statistiques professionnelles est momentanément inaccessible. Réessaie plus tard."
+      error: error.name === "TimeoutError"
+        ? "Octane.gg met trop de temps à répondre. Réessaie dans quelques instants."
+        : "Octane.gg est indisponible pour le moment (" + String(error.message || "erreur réseau").slice(0, 100) + "). Réessaie plus tard."
     });
   }
 };
