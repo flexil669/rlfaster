@@ -1938,7 +1938,6 @@ if (ranksContainer) {
     .filter(rank => rank && (rank.rank_name || rank.mmr != null))
     .sort((a, b) => Number(b.mmr || 0) - Number(a.mmr || 0));
   const bestPlaylist = rankedPlaylists[0] || null;
-  const bestExactRank = bestPlaylist ? getExactRank(bestPlaylist) : null;
   const displayRank = rank => {
     const exact = getExactRank(rank);
     return exact
@@ -1999,7 +1998,7 @@ if (ranksContainer) {
 
     
 latestRanks.forEach(rank => {
-      const normalizedRank = String(rank.rank_name || "")
+      const normalizedRank = String((getExactRank(rank) || {}).name || rank.rank_name || "")
         .trim()
         .toLowerCase()
         .replace(/\s+/g, " ");
