@@ -16,10 +16,11 @@ module.exports = async (req, res) => {
   const supabaseSecret = process.env.SUPABASE_SECRET_KEY;
 
   if (!supabaseUrl || !supabaseSecret) {
-    return send(500, { error: "Configuration serveur manquante." });
+    return send(500, {
+      error: "Configuration serveur manquante."
+    });
   }
 
-  // Vérifier la session Epic du visiteur
   const cookies = Object.fromEntries(
     (req.headers.cookie || "")
       .split(";")
@@ -47,7 +48,29 @@ module.exports = async (req, res) => {
       Accept: "application/json"
     };
 
-    // Retrouver le compte Epic associé à la session
+    // Fonction sécurisée de lecture Supabase
+    async function getRows(table, params) {
+      const response = await fetch(
+        `${databaseUrl}/rest/v1/${table}?${params}`,
+        { headers }
+      );
+
+      const text = await response.text();
+
+      if (!response.ok) {
+        console.error(
+          `Erreur ${table}:`,
+          response.status,
+          text
+        );
+
+        throw new Error(`Lecture impossible : ${table}`);
+      }
+
+      return text ? JSON.parse(text) : [];
+    }
+
+    // Retrouver la session Epic
     const sessionParams = new URLSearchParams({
       select: "epic_account_id",
       token_hash: `eq.${tokenHash}`,
@@ -55,17 +78,10 @@ module.exports = async (req, res) => {
       limit: "1"
     });
 
-    const sessionResponse = await fetch(
-      `${databaseUrl}/rest/v1/epic_sessions?${sessionParams}`,
-      { headers }
+    const sessions = await getRows(
+      "epic_sessions",
+      sessionParams
     );
-
-    if (!sessionResponse.ok) {
-      console.error("Erreur session :", sessionResponse.status);
-      return send(502, { error: "Vérification de session impossible." });
-    }
-
-    const sessions = await sessionResponse.json();
 
     if (!sessions.length) {
       return send(401, { error: "Session expirée." });
@@ -73,7 +89,7 @@ module.exports = async (req, res) => {
 
     const accountId = sessions[0].epic_account_id;
 
-    // Récupérer uniquement les matchs de ce joueur
+    // Statistiques des matchs enregistrés
     const matchParams = new URLSearchParams({
       select: [
         "match_guid",
@@ -95,23 +111,40 @@ module.exports = async (req, res) => {
       limit: "100"
     });
 
-    const matchResponse = await fetch(
-      `${databaseUrl}/rest/v1/rocket_league_matches?${matchParams}`,
-      { headers }
-    );
+    // Carrière complète
+    const careerParams = new URLSearchParams({
+      select: "*",
+      epic_account_id: `eq.${accountId}`,
+      limit: "1"
+    });
 
-    if (!matchResponse.ok) {
-      console.error(
-        "Erreur statistiques :",
-        matchResponse.status,
-        await matchResponse.text()
-      );
+    // MMR et classements
+    const rankParams = new URLSearchParams({
+      select: [
+        "season_name",
+        "playlist_code",
+        "playlist_label",
+        "rank_name",
+        "division",
+        "mmr",
+        "games_played",
+        "win_streak",
+        "snapshot_date"
+      ].join(","),
+      epic_account_id: `eq.${accountId}`,
+      order: "mmr.desc"
+    });
 
-      return send(502, { error: "Récupération des matchs impossible." });
-    }
+    // Charger les trois sources
+    const [matches, careerRows, ranks] = await Promise.all([
+      getRows("rocket_league_matches", matchParams),
+      getRows("rocket_league_profile_snapshots", careerParams),
+      getRows("rocket_league_rank_snapshots", rankParams)
+    ]);
 
-    const matches = await matchResponse.json();
+    const career = careerRows[0] || null;
 
+    // Statistiques calculées depuis les matchs RLFaster
     const wins = matches.filter(m => m.won === true).length;
     const losses = matches.filter(m => m.won === false).length;
     const total = matches.length;
@@ -123,6 +156,7 @@ module.exports = async (req, res) => {
 
     return send(200, {
       success: true,
+
       stats: {
         matches: total,
         wins,
@@ -137,12 +171,17 @@ module.exports = async (req, res) => {
         touches: sum("touches"),
         demos: sum("demos")
       },
+
+      career,
+      ranks,
       matches
     });
 
   } catch (error) {
     console.error("Erreur statistiques :", error.message);
-    return send(500, { error: "Erreur interne." });
+
+    return send(500, {
+      error: "Impossible de récupérer les statistiques."
+    });
   }
 };
-
