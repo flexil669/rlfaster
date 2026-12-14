@@ -7,7 +7,7 @@ const getRedirectUri = () => {
 
     // Only accept Vercel preview hosts; never derive OAuth callbacks
     // from an arbitrary request Host header.
-    if (previewHost && /^[a-z0-9.-]+\.vercel\\.app$/i.test(previewHost)) {
+    if (previewHost && /^[a-z0-9.-]+\.vercel\.app$/i.test(previewHost)) {
       return `https://${previewHost}/api/auth/epic`;
     }
 
