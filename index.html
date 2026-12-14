@@ -451,9 +451,12 @@
 }
 
 .rank-card img {
-  width: 68px;
-  height: 68px;
+  width: 82px;
+  height: 82px;
   object-fit: contain;
+  image-rendering: auto;
+  filter: none;
+  transform: translateZ(0);
 }
 
 .rank-card .rank-mmr {
@@ -2075,17 +2078,15 @@ latestRanks.forEach(rank => {
 
       // Icônes de rang communautaires : Bronze à Champion III,
       // Grand Champion et Supersonic Legend.
-      const rankIconBase =
-        "https://gist.githubusercontent.com/armollica/2d03767d66218066680493b1f16cb21f/raw/c4e1b7fe3a63933de7fe9c71514ca1e29d7eff7b/";
-
+      // Icônes Rocket League en résolution native via les fichiers originaux du wiki.
       const rankIconFiles = {
-        bronze: ["bronze-1.png", "bronze-2.png", "bronze-3.png"],
-        silver: ["silver-1.png", "silver-2.png", "silver-3.png"],
-        gold: ["gold-1.png", "gold-2.png", "gold-3.png"],
-        platinum: ["platinum-1.png", "platinum-2.png", "platinum-3.png"],
-        diamond: ["diamond-1.png", "diamond-2.png", "diamond-3.png"],
-        champion: ["champion-1.png", "champion-2.png", "champion-3.png"],
-        "grand champion": ["grand-champion.png"]
+        bronze: ["Bronze1 rank icon.png", "Bronze2 rank icon.png", "Bronze3 rank icon.png"],
+        silver: ["Silver1 rank icon.png", "Silver2 rank icon.png", "Silver3 rank icon.png"],
+        gold: ["Gold1 rank icon.png", "Gold2 rank icon.png", "Gold3 rank icon.png"],
+        platinum: ["Platinum1 rank icon.png", "Platinum2 rank icon.png", "Platinum3 rank icon.png"],
+        diamond: ["Diamond1 rank icon.png", "Diamond2 rank icon.png", "Diamond3 rank icon.png"],
+        champion: ["Champion1 rank icon.png", "Champion2 rank icon.png", "Champion3 rank icon.png"],
+        "grand champion": ["Grand champion1 rank icon.png", "Grand champion2 rank icon.png", "Grand champion3 rank icon.png"]
       };
 
       let rankImageUrl = "";
@@ -2103,7 +2104,7 @@ latestRanks.forEach(rank => {
           : 1;
         const files = rankIconFiles[tier];
         const file = files[Math.min(level - 1, files.length - 1)];
-        rankImageUrl = rankIconBase + file;
+        rankImageUrl = "https://rocketleague.fandom.com/wiki/Special:FilePath/" + encodeURIComponent(file);
       }
 
       const card = document.createElement("div");
