@@ -2377,7 +2377,9 @@ if (career) {
     const element = document.getElementById(id);
     if (element) {
       element.textContent =
-        value == null ? "—" : Number(value).toLocaleString("fr-FR");
+        id === "rl-career-rank"
+          ? (value == null || !String(value).trim() || /^(nan|null|undefined)$/i.test(String(value).trim()) ? "Non renseigné" : String(value).trim())
+          : (value == null || !Number.isFinite(Number(value)) ? "—" : Number(value).toLocaleString("fr-FR"));
     }
   });
 
