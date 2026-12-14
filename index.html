@@ -22,7 +22,13 @@
 
     body {
       margin: 0;
-      background: #080e1d;
+      background-color: #080e1d;
+      background-image:
+        linear-gradient(180deg, rgba(5, 11, 25, .88), rgba(5, 11, 25, .96)),
+        url("https://cms-assets.unrealengine.com/cmkr1i7c9047e07n0es5291ez/cmpzugasb2fkx06og9l02twh5");
+      background-size: cover;
+      background-position: center top;
+      background-attachment: fixed;
       color: #fff;
       font-family: Arial, sans-serif;
     }
@@ -159,11 +165,13 @@
     }
 
     .card {
-      background: #111d33;
-      border: 1px solid #263b5c;
-      border-radius: 14px;
+      background: rgba(15, 28, 51, .88);
+      border: 1px solid rgba(74, 145, 202, .32);
+      border-radius: 16px;
       padding: 22px;
       margin-bottom: 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, .22);
+      backdrop-filter: blur(10px);
     }
 
     .stat {
@@ -209,6 +217,131 @@
     }
 
     /* STATISTIQUES ROCKET LEAGUE */
+
+    #rocket-stats {
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(125deg, rgba(8, 24, 48, .96), rgba(12, 24, 45, .90)),
+        url("https://cms-assets.unrealengine.com/cmkr1i7c9047e07n0es5291ez/cmpzugasb2fkx06og9l02twh5") center / cover;
+      border-color: rgba(57, 186, 255, .42);
+    }
+
+    #rocket-stats::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 4px;
+      background: linear-gradient(90deg, #24baff, #f28a32, #24baff);
+    }
+
+    #rocket-stats > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    #rocket-stats > h2 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 28px;
+      color: #e8f6ff;
+      letter-spacing: .2px;
+    }
+
+    #rocket-stats > h2:first-of-type {
+      font-size: 27px;
+      color: #fff;
+    }
+
+    #rocket-stats .stats-grid {
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+    }
+
+    #rocket-stats .stat-card {
+      position: relative;
+      min-height: 112px;
+      overflow: hidden;
+      background: linear-gradient(145deg, rgba(25, 48, 78, .94), rgba(13, 27, 49, .96));
+      border: 1px solid rgba(93, 155, 205, .28);
+      box-shadow: inset 0 1px rgba(255,255,255,.035), 0 8px 20px rgba(0,0,0,.15);
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+    }
+
+    #rocket-stats .stat-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(57, 186, 255, .7);
+      background: linear-gradient(145deg, rgba(30, 61, 96, .98), rgba(15, 32, 57, .98));
+    }
+
+    #rocket-stats .stat-card .stat-value {
+      color: #fff;
+      font-size: clamp(25px, 3vw, 32px);
+      text-shadow: 0 0 18px rgba(57, 186, 255, .22);
+    }
+
+    #rocket-stats .stats-grid:first-of-type .stat-card:nth-child(odd) .stat-value {
+      color: #55c8ff;
+    }
+
+    #rocket-stats .stats-grid:first-of-type .stat-card:nth-child(even) .stat-value {
+      color: #ffad58;
+    }
+
+    #rocket-stats .stat-icon {
+      display: inline-grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      margin: 0 0 9px;
+      border-radius: 10px;
+      background: rgba(57, 186, 255, .12);
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    #rocket-stats .stat-card:nth-child(even) .stat-icon {
+      background: rgba(255, 146, 46, .13);
+    }
+
+    #rocket-stats .match-row {
+      background: rgba(20, 39, 65, .9);
+      border-color: rgba(93, 155, 205, .3);
+    }
+
+    #rocket-stats .match-row strong {
+      letter-spacing: .4px;
+    }
+
+    #rocket-stats .rank-card {
+      background: linear-gradient(120deg, rgba(24, 49, 78, .96), rgba(13, 29, 52, .96));
+      border-color: rgba(93, 155, 205, .32);
+    }
+
+    #rocket-stats-status {
+      padding: 10px 12px;
+      border-left: 3px solid #39baff;
+      background: rgba(57, 186, 255, .07);
+      border-radius: 0 8px 8px 0;
+    }
+
+    #rocket-stats-refresh {
+      background: linear-gradient(100deg, #087fc4, #159ce9);
+      box-shadow: 0 6px 18px rgba(21, 156, 233, .22);
+    }
+
+    #rocket-stats-refresh:hover {
+      background: linear-gradient(100deg, #0b91dc, #28b4ff);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #rocket-stats .stat-card {
+        transition: none;
+      }
+      #rocket-stats .stat-card:hover {
+        transform: none;
+      }
+    }
 
     #rocket-stats .stats-grid {
       display: grid;
@@ -511,52 +644,62 @@
           <div class="stats-grid">
 
             <div class="stat-card">
-              Matchs joués
+              <span class="stat-icon" aria-hidden="true">🏁</span>
+              <div>Matchs joués</div>
               <div class="stat-value" id="rl-stat-matches">0</div>
             </div>
 
             <div class="stat-card">
-              Victoires
+              <span class="stat-icon" aria-hidden="true">🏆</span>
+              <div>Victoires</div>
               <div class="stat-value" id="rl-stat-wins">0</div>
             </div>
 
             <div class="stat-card">
-              Défaites
+              <span class="stat-icon" aria-hidden="true">🛡️</span>
+              <div>Défaites</div>
               <div class="stat-value" id="rl-stat-losses">0</div>
             </div>
 
             <div class="stat-card">
-              Win rate
+              <span class="stat-icon" aria-hidden="true">📈</span>
+              <div>Win rate</div>
               <div class="stat-value" id="rl-stat-winrate">0 %</div>
             </div>
 
             <div class="stat-card">
-              Buts
+              <span class="stat-icon" aria-hidden="true">⚽</span>
+              <div>Buts</div>
               <div class="stat-value" id="rl-stat-goals">0</div>
             </div>
 
             <div class="stat-card">
-              Tirs
+              <span class="stat-icon" aria-hidden="true">🎯</span>
+              <div>Tirs</div>
               <div class="stat-value" id="rl-stat-shots">0</div>
             </div>
 
             <div class="stat-card">
-              Passes
+              <span class="stat-icon" aria-hidden="true">🤝</span>
+              <div>Passes</div>
               <div class="stat-value" id="rl-stat-assists">0</div>
             </div>
 
             <div class="stat-card">
-              Arrêts
+              <span class="stat-icon" aria-hidden="true">🧤</span>
+              <div>Arrêts</div>
               <div class="stat-value" id="rl-stat-saves">0</div>
             </div>
 
             <div class="stat-card">
-              Touches
+              <span class="stat-icon" aria-hidden="true">✨</span>
+              <div>Touches</div>
               <div class="stat-value" id="rl-stat-touches">0</div>
             </div>
 
             <div class="stat-card">
-              Démolitions
+              <span class="stat-icon" aria-hidden="true">💥</span>
+              <div>Démolitions</div>
               <div class="stat-value" id="rl-stat-demos">0</div>
             </div>
 
