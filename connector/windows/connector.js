@@ -77,10 +77,11 @@ function safeInteger(value) {
   return Number.isInteger(value) && value >= 0 ? value : 0;
 }
 
-async function submitMatch(data, finalState, startedAt) {
+async function submitMatch(data, finalState, startedAt, eventMatchGuid) {
   // MatchEnded peut arriver sans identifiant exploitable dans certains cas :
   // réutilise alors l'identifiant conservé depuis MatchCreated / UpdateState.
   const candidates = [
+    eventMatchGuid,
     data && data.MatchGuid,
     currentMatch && currentMatch.matchGuid,
     latestState && latestState.MatchGuid,
@@ -199,13 +200,27 @@ function handleMessage(raw) {
   }
 
   if (message.Event === "MatchEnded") {
-    // Conserve un état de secours avant que MatchDestroyed ne puisse l'effacer.
-    const matchGuid = data.MatchGuid;
+    // Capturer le contexte immédiatement : MatchDestroyed peut arriver avant
+    // le traitement différé et effacer currentMatch / latestState.
+    const isValidGuid = value =>
+      typeof value === "string" && /^[a-zA-Z0-9_-]{1,64}$/.test(value);
+    const matchGuid = [
+      data.MatchGuid,
+      currentMatch && currentMatch.matchGuid,
+      latestState && latestState.MatchGuid
+    ].find(isValidGuid);
     const finalState = latestState;
-    const startedAt = currentMatch && currentMatch.matchGuid === matchGuid
+    const startedAt = currentMatch &&
+      (!matchGuid || currentMatch.matchGuid === matchGuid)
       ? currentMatch.startedAt
       : null;
-    setTimeout(() => submitMatch(data, finalState, startedAt), 1200);
+    if (!matchGuid) {
+      log("MatchEnded reçu sans identifiant. Champs : " +
+        Object.keys(data || {}).join(", "));
+    } else {
+      log("Fin de match détectée : " + matchGuid);
+    }
+    setTimeout(() => submitMatch(data, finalState, startedAt, matchGuid), 1200);
     return;
   }
 
