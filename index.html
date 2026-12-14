@@ -697,6 +697,16 @@
     .pro-detail-results{max-height:360px;overflow:auto}
     @media(max-width:700px){.pro-directory-controls{grid-template-columns:1fr 1fr}.pro-directory-controls input{grid-column:1/-1}}
 
+
+
+/* Informations, confidentialité et règles d'utilisation */
+.home-legal { margin-top: 34px; }
+.home-legal h2 { color: #f2a45b; margin-top: 0; }
+.home-legal h3 { color: #7dccff; margin: 20px 0 7px; }
+.home-legal p, .home-legal li { color: #c1cde0; line-height: 1.7; }
+.home-legal ul { padding-left: 22px; }
+.home-legal .legal-note { padding: 12px 14px; border-left: 3px solid #ff922e; background: rgba(255,146,46,.08); border-radius: 0 9px 9px 0; }
+@media (max-width: 600px) { .home-legal { padding: 17px; } }
 </style>
 </head>
 
@@ -811,6 +821,59 @@
 
       </div>
       <p id="home-career-source" class="status">Connecte-toi avec Epic Games pour afficher tes statistiques.</p>
+
+      <section class="card home-legal" aria-labelledby="rlfaster-purpose-title">
+        <h2 id="rlfaster-purpose-title">À propos de RLFaster et engagement de confiance</h2>
+        <p>RLFaster est un site communautaire indépendant consacré à Rocket League. Son objectif est d'aider les joueurs à consulter leurs statistiques disponibles, suivre leur progression, comprendre leurs rangs et divisions, et découvrir les performances de joueurs professionnels. Le site est un outil d'information et de suivi : il ne vend ni ne fournit de classement officiel et ne garantit aucun résultat en jeu.</p>
+        <p class="legal-note"><strong>Respect du jeu et de ses joueurs :</strong> RLFaster n'a pas pour but d'endommager Rocket League, ton ordinateur, ta console ou ton compte. Le site ne cherche pas à modifier le jeu, à contourner ses protections, à tricher ou à donner un avantage déloyal. Les fonctionnalités de suivi utilisent uniquement les données accessibles et les matchs effectivement transmis au service. Comme tout service en ligne, RLFaster peut toutefois connaître des bugs ou des interruptions : ne l'utilise pas comme unique sauvegarde de tes données.</p>
+
+        <h3>Respect, égalité et absence de discrimination</h3>
+        <p>Tout le monde doit pouvoir utiliser RLFaster dans un environnement respectueux. Aucune personne ne doit être insultée, harcelée, menacée ou discriminée en raison notamment de son origine, sa nationalité, sa couleur de peau, son sexe, son identité, son orientation, sa religion, son handicap, son âge ou son niveau de jeu. Le rang, le MMR, les statistiques ou les résultats d'un joueur ne justifient jamais le harcèlement ou l'humiliation.</p>
+
+        <h3>Règles d'utilisation du site</h3>
+        <ul>
+          <li>Utilise le site légalement et respecte les autres joueurs.</li>
+          <li>Ne tente pas de pirater le site, d'accéder aux comptes ou données d'autrui, de perturber le service ou d'en contourner les mesures de sécurité.</li>
+          <li>Ne publie et ne transmets pas de contenu illégal, menaçant, haineux, discriminatoire, diffamatoire ou portant atteinte à la vie privée.</li>
+          <li>N'utilise pas les statistiques pour harceler, discriminer ou usurper l'identité d'un joueur.</li>
+          <li>Protège tes identifiants et tes jetons de connexion. Ne partage jamais ton jeton personnel du connecteur Windows.</li>
+          <li>Respecte les droits d'auteur, les marques et les conditions d'utilisation des services tiers.</li>
+        </ul>
+        <p>En cas d'abus ou de tentative d'atteinte au service, l'accès aux fonctionnalités concernées peut être suspendu afin de protéger les utilisateurs et le site.</p>
+
+        <h2>Politique de confidentialité</h2>
+        <h3>Données susceptibles d'être traitées</h3>
+        <p>Lorsque tu te connectes avec Epic Games, RLFaster traite les informations nécessaires à l'authentification, notamment ton identifiant de compte Epic et ton pseudonyme. Si tu utilises les fonctions de statistiques et le connecteur, le site peut également recevoir les données de matchs que tu lui transmets : résultats, rangs, MMR, playlist et statistiques de partie. Les données techniques indispensables au fonctionnement et à la sécurité du service peuvent aussi être traitées par l'hébergeur.</p>
+        <h3>Pourquoi ces données sont-elles utilisées ?</h3>
+        <ul>
+          <li>Authentifier ta session et afficher ton profil connecté.</li>
+          <li>Associer les statistiques et les matchs à ton propre compte.</li>
+          <li>Afficher ton historique, tes rangs, tes victoires, tes buts et tes performances.</li>
+          <li>Protéger le service, détecter les abus et résoudre les erreurs techniques.</li>
+        </ul>
+        <p>RLFaster ne vend pas tes données personnelles et ne les utilise pas pour te discriminer. Les données ne doivent être accessibles qu'aux personnes et prestataires qui en ont besoin pour faire fonctionner et sécuriser le service.</p>
+
+        <h3>Connexion Epic Games et sécurité</h3>
+        <p>La connexion passe par le mécanisme d'authentification Epic Games. RLFaster ne te demande pas ton mot de passe Epic Games. Une session de connexion est matérialisée par un cookie de session sécurisé, prévu pour expirer après 30 jours. Le jeton du connecteur Windows est conçu pour expirer après 90 jours ; le serveur en conserve une empreinte cryptographique plutôt que le jeton en clair. Ne communique jamais ce jeton à une autre personne.</p>
+        <p>Des mesures techniques sont mises en place pour limiter l'accès aux données et protéger les sessions. Aucun service en ligne ne pouvant garantir une sécurité absolue, évite de transmettre des informations sensibles qui ne sont pas nécessaires.</p>
+
+        <h3>Hébergement et services tiers</h3>
+        <p>Le site s'appuie sur des prestataires techniques pour l'hébergement, le stockage et l'authentification, notamment Vercel, Supabase et Epic Games lorsque tu choisis de connecter ton compte. Ces services peuvent traiter certaines données pour fournir leurs fonctionnalités, selon leurs propres conditions et politiques de confidentialité. Des transferts techniques hors de ton pays peuvent dépendre de leur infrastructure et de leurs garanties contractuelles.</p>
+        <p>RLFaster est un projet indépendant et n'est ni affilié, ni approuvé, ni sponsorisé par Psyonix ou Epic Games. Rocket League, Epic Games et les éléments associés restent la propriété de leurs détenteurs respectifs.</p>
+
+        <h3>Durée de conservation</h3>
+        <p>Les cookies de session expirent au plus tard après 30 jours et les jetons du connecteur après 90 jours. Les statistiques et l'historique transmis peuvent être conservés tant qu'ils sont nécessaires à l'affichage et au fonctionnement du compte. Une durée de conservation définitive et une procédure automatisée de suppression du compte ne sont pas encore garanties par l'interface actuelle ; évite donc de transmettre des données qui ne sont pas nécessaires.</p>
+
+        <h3>Tes droits et tes choix</h3>
+        <p>Selon la réglementation applicable, notamment le RGPD si tu résides dans l'Union européenne, tu peux demander l'accès à tes données, leur rectification, leur effacement, la limitation de leur traitement, t'opposer à certains traitements et demander la portabilité lorsque ce droit s'applique. Tu peux aussi retirer ton autorisation de connexion en cessant d'utiliser la connexion Epic Games et en te déconnectant. Pour exercer tes droits, contacte l'éditeur du site par les coordonnées qui doivent être indiquées dans les mentions légales. Tu peux également adresser une réclamation à la CNIL en France.</p>
+
+        <h3>Cookies</h3>
+        <p>Le fonctionnement de la connexion utilise un cookie de session nécessaire pour te reconnaître après l'authentification. Il n'est pas destiné à la publicité. Si des outils de mesure d'audience ou des cookies non essentiels sont ajoutés ultérieurement, cette politique devra être mise à jour et le consentement requis sera demandé avant leur dépôt.</p>
+
+        <h3>Mise à jour de cette politique</h3>
+        <p>Cette page peut être modifiée pour refléter les évolutions du site, de ses fonctionnalités ou de la réglementation. La version affichée ici est celle qui s'applique à ta visite. En continuant à utiliser RLFaster, tu t'engages à respecter les règles d'utilisation ci-dessus ; cela ne retire aucun des droits que la loi te reconnaît.</p>
+        <p class="status">Dernière mise à jour : 14 décembre 2026. RLFaster est un projet indépendant ; cette information générale ne remplace pas des mentions légales complètes ni un avis juridique.</p>
+      </section>
 
     </section>
 
