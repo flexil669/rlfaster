@@ -1291,8 +1291,69 @@
         });
         if (available.length) analysis.appendChild(list);
 
+        // Comparer aussi les rendements par match lorsque le volume de matchs est connu.
+        const perGame = [
+          ["Buts par match", "goals"],
+          ["Passes par match", "assists"],
+          ["Arrêts par match", "saves"],
+          ["Tirs par match", "shots"],
+          ["Score par match", "score"]
+        ];
+        const rateAdvantages = [];
+        perGame.forEach(([label, key]) => {
+          const values = players.map(player => {
+            const games = Number(player.stats?.games);
+            const total = Number(player.stats?.[key]);
+            return Number.isFinite(games) && games > 0 &&
+              Number.isFinite(total) ? total / games : null;
+          });
+          if (values[0] == null || values[1] == null || values[0] === values[1]) return;
+          const winnerIndex = values[0] > values[1] ? 0 : 1;
+          rateAdvantages.push({
+            label,
+            winner: players[winnerIndex].name,
+            first: values[0],
+            second: values[1]
+          });
+        });
+
+        if (rateAdvantages.length) {
+          const rateTitle = document.createElement("h3");
+          rateTitle.textContent = "Rendement moyen par match";
+          analysis.appendChild(rateTitle);
+          const rateList = document.createElement("ul");
+          rateAdvantages.forEach(item => {
+            const li = document.createElement("li");
+            li.textContent = item.winner + " a le meilleur rendement en " +
+              item.label.toLowerCase() + " (" +
+              item.first.toFixed(2).replace(".", ",") + " contre " +
+              item.second.toFixed(2).replace(".", ",") + ").";
+            rateList.appendChild(li);
+          });
+          analysis.appendChild(rateList);
+        }
+
+        const winRates = players.map(player => {
+          const games = Number(player.stats?.games);
+          const wins = Number(player.stats?.wins);
+          return Number.isFinite(games) && games > 0 && Number.isFinite(wins)
+            ? (wins / games) * 100 : null;
+        });
+        if (winRates.every(value => value !== null)) {
+          const winRate = document.createElement("p");
+          const difference = Math.abs(winRates[0] - winRates[1]);
+          winRate.textContent = "Taux de victoire : " +
+            players[0].name + " " + winRates[0].toFixed(1).replace(".", ",") +
+            " % · " + players[1].name + " " +
+            winRates[1].toFixed(1).replace(".", ",") + " %." +
+            (difference >= 0.1
+              ? " Avantage statistique : " + players[winRates[0] > winRates[1] ? 0 : 1].name + "."
+              : " Résultat très proche.");
+          analysis.appendChild(winRate);
+        }
+
         const caveat = document.createElement("p");
-        caveat.textContent = "Le meilleur choix dépend aussi du rôle, du style de jeu, de la régularité et du niveau des compétitions. Les totaux bruts ne suffisent pas à mesurer à eux seuls le niveau d'un joueur.";
+        caveat.textContent = "Conseil RLFaster : privilégie le joueur dont les indicateurs correspondent à ton besoin (création, finition, défense ou volume de jeu). Les moyennes par match sont plus comparables que les totaux, mais le rôle, les coéquipiers, les compétitions et la période étudiée influencent les chiffres. Ce comparateur éclaire le choix, il ne désigne pas objectivement le meilleur joueur.";
         analysis.appendChild(caveat);
 
         document.getElementById("compare-source-note").textContent =
