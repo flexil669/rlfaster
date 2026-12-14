@@ -1346,6 +1346,10 @@
         }
 
         const winRates = players.map(player => {
+          const recordedRate = player.stats?.winRate;
+          if (recordedRate != null && Number.isFinite(Number(recordedRate))) {
+            return Number(recordedRate);
+          }
           const games = Number(player.stats?.games);
           const wins = Number(player.stats?.wins);
           return Number.isFinite(games) && games > 0 && Number.isFinite(wins)
