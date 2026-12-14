@@ -2282,7 +2282,11 @@
     // STATISTIQUES ROCKET LEAGUE
     // ========================================
 
+    let statsAuthenticated = false;
+    let statsInFlight = false;
+    let statsLastAttempt = 0;
     async function loadRocketStats() {
+      if (!statsAuthenticated || statsInFlight) return;
 
       const status = document.getElementById("rocket-stats-status");
       const content = document.getElementById("rocket-stats-content");
@@ -2293,7 +2297,9 @@
         return;
       }
 
-      status.textContent = "Chargement des statistiques...";
+      statsInFlight = true;
+      statsLastAttempt = Date.now();
+      status.textContent = content.hidden ? "Chargement des statistiques..." : "Actualisation des statistiques…";
       refreshButton.disabled = true;
 
       const controller = new AbortController();
@@ -2318,6 +2324,7 @@
         const data = await response.json().catch(() => ({}));
 
         if (response.status === 401) {
+          statsAuthenticated = false;
           content.hidden = true;
           status.textContent =
             "Ta session Epic a expiré. Reconnecte-toi.";
@@ -2334,6 +2341,7 @@
           throw new Error("Réponse statistiques invalide.");
         }
 
+        if (!statsAuthenticated) return;
         const stats = data.stats;
 
         const values = {
@@ -2434,6 +2442,9 @@ if (career) {
   }
 
 } else {
+  document.querySelectorAll('[id^="rl-career-"], [id^="rl-season-"]').forEach(node => { node.textContent = "—"; });
+  const seasonStatus = document.getElementById("rocket-season-status");
+  if (seasonStatus) seasonStatus.textContent = "Aucune statistique de saison disponible.";
   if (careerStatus) {
     careerStatus.textContent =
       "Aucune statistique de carrière disponible.";
@@ -2839,7 +2850,7 @@ latestRanks.forEach(rank => {
 
         status.textContent =
           analyzedCount + " match(s) analysé(s) · " +
-          displayedCount + " affiché(s)" + completeness + ".";
+          Math.min(displayedCount, 10) + " affiché(s)" + completeness + " · Dernière lecture : " + new Date().toLocaleTimeString("fr-FR") + ".";
 
       } catch (error) {
 
@@ -2855,11 +2866,20 @@ latestRanks.forEach(rank => {
 
         clearTimeout(timeout);
 
-        refreshButton.disabled = false;
+        statsInFlight = false;
+        refreshButton.disabled = !statsAuthenticated;
 
       }
 
     }
+
+    // Refresh only while signed in and the tab is visible.
+    function refreshStatsIfDue() {
+      if (statsAuthenticated && !document.hidden && Date.now() - statsLastAttempt >= 60000) loadRocketStats();
+    }
+    setInterval(refreshStatsIfDue, 60000);
+    document.addEventListener("visibilitychange", refreshStatsIfDue);
+    window.addEventListener("focus", refreshStatsIfDue);
 
     window.loadRocketStats = loadRocketStats;
 
@@ -2965,6 +2985,7 @@ latestRanks.forEach(rank => {
       // AFFICHER LE PROFIL CONNECTÉ
 
       function showConnectedProfile(player) {
+        statsAuthenticated = true;
 
         login.hidden = true;
 
@@ -3000,6 +3021,7 @@ loadRocketStats();
       // AFFICHER LE PROFIL DÉCONNECTÉ
 
       function showDisconnectedProfile() {
+        statsAuthenticated = false;
 
         login.hidden = false;
 
