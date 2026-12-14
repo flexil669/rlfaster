@@ -1,7 +1,22 @@
-
 const crypto = require("crypto");
 
-const REDIRECT_URI = "https://rlfaster.fr/api/auth/epic";
+const getRedirectUri = () => {
+  if (process.env.VERCEL_ENV === "preview") {
+    const previewHost =
+      process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL;
+
+    // Only accept Vercel preview hosts; never derive OAuth callbacks
+    // from an arbitrary request Host header.
+    if (previewHost && /^[a-z0-9.-]+\\.vercel\\.app$/i.test(previewHost)) {
+      return `https://${previewHost}/api/auth/epic`;
+    }
+
+    throw new Error("URL de prévisualisation Vercel manquante ou invalide.");
+  }
+
+  return "https://rlfaster.fr/api/auth/epic";
+};
+
 const DEPLOYMENT_ID = "91b1eb8b0ea44005ab9c3bbaf79dd677";
 const SESSION_DURATION = 30 * 24 * 60 * 60;
 
@@ -18,6 +33,14 @@ module.exports = async (req, res) => {
 
   if (!clientId || !clientSecret || !supabaseUrl || !supabaseSecret) {
     return res.status(500).send("Configuration manquante.");
+  }
+
+  let redirectUri;
+  try {
+    redirectUri = getRedirectUri();
+  } catch (error) {
+    console.error("Configuration OAuth :", error.message);
+    return res.status(500).send("Configuration de connexion manquante.");
   }
 
   const code =
@@ -45,7 +68,7 @@ module.exports = async (req, res) => {
       client_id: clientId,
       response_type: "code",
       scope: "basic_profile",
-      redirect_uri: REDIRECT_URI,
+      redirect_uri: redirectUri,
       state
     });
 
@@ -83,7 +106,7 @@ module.exports = async (req, res) => {
     const body = new URLSearchParams({
       grant_type: "authorization_code",
       code,
-      redirect_uri: REDIRECT_URI,
+      redirect_uri: redirectUri,
       deployment_id: DEPLOYMENT_ID,
       scope: "basic_profile"
     });
@@ -144,7 +167,7 @@ module.exports = async (req, res) => {
     }
 
     // Connexion à Supabase
-    const databaseUrl = supabaseUrl.replace(/\/+$/, "");
+    const databaseUrl = supabaseUrl.replace(/\\/+$/, "");
 
     const databaseHeaders = {
       apikey: supabaseSecret,
