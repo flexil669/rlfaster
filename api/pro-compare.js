@@ -122,11 +122,14 @@ module.exports = async (req, res) => {
       const validGames = Number.isFinite(games) && games > 0 ? games : null;
       const cards = profile.cards || {};
       const card = (season && cards[season]) || Object.values(cards).filter(item => item && !item.live).slice(-1)[0] || null;
+      const metric = key => raw[key] == null || raw[key] === "" ? null : Number(raw[key]);
       const total = key => {
-        const value = Number(raw[key]);
-        return validGames && Number.isFinite(value) ? Math.round(value * validGames * 100) / 100 : null;
+        const value = metric(key);
+        return validGames && value !== null && Number.isFinite(value)
+          ? Math.round(value * validGames * 100) / 100 : null;
       };
-      const winRate = Number(raw.win_rate);
+      const winRate = metric("win_rate");
+      const ratingValue = card && card.rating != null ? Number(card.rating) : null;
       return {
         name: profile.name || profile.slug,
         tag: profile.name || profile.slug,
@@ -134,7 +137,7 @@ module.exports = async (req, res) => {
         country: profile.country || null,
         active: Boolean(profile.cards && profile.cards[String(new Date().getFullYear())]),
         profileUrl: profile.url || (profile.slug ? HOST + "/" + profile.slug : null),
-        rating: card && Number.isFinite(Number(card.rating)) ? Number(card.rating) : null,
+        rating: ratingValue !== null && Number.isFinite(ratingValue) ? ratingValue : null,
         ratingSeason: season,
         ratingOffense: card && Number.isFinite(Number(card.off)) ? Number(card.off) : null,
         ratingDefense: card && Number.isFinite(Number(card.def)) ? Number(card.def) : null,
@@ -148,12 +151,12 @@ module.exports = async (req, res) => {
           saves: total("saves_per_game"),
           shots: total("shots_per_game"),
           score: total("score_per_game"),
-          goalsPerGame: Number.isFinite(Number(raw.goals_per_game)) ? Number(raw.goals_per_game) : null,
-          assistsPerGame: Number.isFinite(Number(raw.assists_per_game)) ? Number(raw.assists_per_game) : null,
-          savesPerGame: Number.isFinite(Number(raw.saves_per_game)) ? Number(raw.saves_per_game) : null,
-          shotsPerGame: Number.isFinite(Number(raw.shots_per_game)) ? Number(raw.shots_per_game) : null,
-          scorePerGame: Number.isFinite(Number(raw.score_per_game)) ? Number(raw.score_per_game) : null,
-          shootingPct: Number.isFinite(Number(raw.shooting_pct)) ? Number(raw.shooting_pct) : null
+          goalsPerGame: metric("goals_per_game"),
+          assistsPerGame: metric("assists_per_game"),
+          savesPerGame: metric("saves_per_game"),
+          shotsPerGame: metric("shots_per_game"),
+          scorePerGame: metric("score_per_game"),
+          shootingPct: metric("shooting_pct")
         }
       };
     });
