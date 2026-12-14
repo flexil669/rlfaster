@@ -20,11 +20,11 @@ Le jeton est conservé uniquement dans le fichier local `config.json`, ignoré p
 
 ## Activer l'API Stats de Rocket League
 
-Dans le dossier d'installation Rocket League, ouvrir :
+Dans le dossier **d'installation du jeu** (pas dans Documents), ouvrir :
 
-`TAGame\Config\TAStatsAPI.ini`
+`<dossier Rocket League>\TAGame\Config\TAStatsAPI.ini`
 
-Créer ce fichier s'il n'existe pas, puis y mettre :
+Sur Steam, ce dossier se trouve généralement sous `steamapps\common\rocketleague\TAGame\Config`. Créer `TAStatsAPI.ini` s'il n'existe pas, puis y mettre :
 
 ```ini
 [TAGame.MatchStatsExporter_TA]
