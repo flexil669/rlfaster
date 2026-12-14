@@ -23,10 +23,12 @@ const SESSION_DURATION = 30 * 24 * 60 * 60;
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
 
-  const clientId = process.env.EPIC_CLIENT_ID;
-  const clientSecret = process.env.EPIC_CLIENT_SECRET;
-  const supabaseUrl = process.env.SUPABASE_URL;
-  const supabaseSecret = process.env.SUPABASE_SECRET_KEY;
+  // Normalize environment values: Vercel variables can accidentally contain
+  // leading/trailing whitespace when copied into the dashboard.
+  const clientId = (process.env.EPIC_CLIENT_ID || "").trim();
+  const clientSecret = (process.env.EPIC_CLIENT_SECRET || "").trim();
+  const supabaseUrl = (process.env.SUPABASE_URL || "").trim();
+  const supabaseSecret = (process.env.SUPABASE_SECRET_KEY || "").trim();
 
   const clearStateCookie =
     "epic_state=; HttpOnly; Secure; SameSite=Lax; Path=/api/auth/; Max-Age=0";
