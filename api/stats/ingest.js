@@ -1,58 +1,78 @@
-
 const crypto = require("crypto");
 
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
 
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
-    return res.status(405).json({
-      error: "Méthode non autorisée."
-    });
+    return res.status(405).json({ error: "Méthode non autorisée." });
   }
 
-  const ingestSecret = process.env.RLFASTER_INGEST_SECRET;
   const supabaseUrl = process.env.SUPABASE_URL;
   const supabaseSecret = process.env.SUPABASE_SECRET_KEY;
 
-  if (!ingestSecret || !supabaseUrl || !supabaseSecret) {
-    return res.status(500).json({
-      error: "Configuration serveur manquante."
-    });
+  if (!supabaseUrl || !supabaseSecret) {
+    return res.status(500).json({ error: "Configuration serveur manquante." });
   }
 
-  // Vérification du connecteur Windows
+  // Chaque joueur utilise un jeton personnel créé depuis sa session RLFaster.
+  // Le compte Epic est retrouvé côté serveur : il n'est jamais accepté depuis le corps.
   const authorization = req.headers.authorization || "";
-  const suppliedSecret = authorization.startsWith("Bearer ")
-    ? authorization.slice(7)
+  const connectorToken = authorization.startsWith("Bearer ")
+    ? authorization.slice(7).trim()
     : "";
 
-  const expectedBuffer = Buffer.from(ingestSecret);
-  const suppliedBuffer = Buffer.from(suppliedSecret);
-
-  if (
-    !suppliedSecret ||
-    expectedBuffer.length !== suppliedBuffer.length ||
-    !crypto.timingSafeEqual(expectedBuffer, suppliedBuffer)
-  ) {
-    return res.status(401).json({
-      error: "Accès refusé."
-    });
+  if (!/^[a-f0-9]{64}$/i.test(connectorToken)) {
+    return res.status(401).json({ error: "Jeton du connecteur invalide." });
   }
 
   try {
-    const body = typeof req.body === "string"
-      ? JSON.parse(req.body)
-      : req.body;
+    const databaseUrl = supabaseUrl.replace(/\/+$/, "");
+    const headers = {
+      apikey: supabaseSecret,
+      "Content-Type": "application/json",
+      Accept: "application/json"
+    };
 
-    if (!body || typeof body !== "object") {
+    const tokenHash = crypto.createHash("sha256").update(connectorToken).digest("hex");
+    const tokenParams = new URLSearchParams({
+      select: "epic_account_id",
+      token_hash: `eq.${tokenHash}`,
+      expires_at: `gt.${new Date().toISOString()}`,
+      limit: "1"
+    });
+
+    const tokenResponse = await fetch(
+      `${databaseUrl}/rest/v1/rocket_league_connector_tokens?${tokenParams}`,
+      { headers }
+    );
+
+    if (!tokenResponse.ok) {
+      console.error("Erreur vérification jeton connecteur :", tokenResponse.status);
+      return res.status(502).json({ error: "Erreur de vérification du connecteur." });
+    }
+
+    const tokenRows = await tokenResponse.json();
+    if (!Array.isArray(tokenRows) || tokenRows.length === 0) {
+      return res.status(401).json({ error: "Jeton expiré ou révoqué. Reconnecte le connecteur." });
+    }
+
+    const accountId = tokenRows[0].epic_account_id;
+    const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body;
+
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return res.status(400).json({ error: "Données invalides." });
+    }
+
+    // Refuser explicitement tout identifiant de compte fourni par le client.
+    if (Object.prototype.hasOwnProperty.call(body, "epic_account_id")) {
       return res.status(400).json({
-        error: "Données invalides."
+        error: "L'identifiant Epic est déterminé par le serveur et ne doit pas être envoyé."
       });
     }
 
     const {
-      epic_account_id,
       match_guid,
       playlist_id,
       arena,
@@ -73,48 +93,30 @@ module.exports = async (req, res) => {
     } = body;
 
     if (
-      typeof epic_account_id !== "string" ||
-      !/^[a-f0-9]{32}$/i.test(epic_account_id) ||
       typeof match_guid !== "string" ||
       !/^[a-zA-Z0-9_-]{1,64}$/.test(match_guid) ||
       ![0, 1].includes(team_num) ||
+      (winner_team_num !== null && winner_team_num !== undefined &&
+        ![0, 1].includes(winner_team_num)) ||
       typeof won !== "boolean"
     ) {
-      return res.status(400).json({
-        error: "Identifiants ou données du match invalides."
-      });
+      return res.status(400).json({ error: "Identifiants ou données du match invalides." });
     }
 
     const integerFields = {
-      playlist_id,
-      team_score,
-      opponent_score,
-      winner_team_num,
-      player_score,
-      goals,
-      shots,
-      assists,
-      saves,
-      touches,
-      demos
+      playlist_id, team_score, opponent_score, player_score,
+      goals, shots, assists, saves, touches, demos
     };
 
     for (const [key, value] of Object.entries(integerFields)) {
-      if (
-        value !== null &&
-        value !== undefined &&
-        (!Number.isInteger(value) || value < 0)
-      ) {
-        return res.status(400).json({
-          error: "Statistique invalide : " + key
-        });
+      if (value !== null && value !== undefined &&
+          (!Number.isInteger(value) || value < 0)) {
+        return res.status(400).json({ error: "Statistique invalide : " + key });
       }
     }
 
-    const baseUrl = supabaseUrl.replace(/\/+$/, "");
-
     const record = {
-      epic_account_id,
+      epic_account_id: accountId,
       match_guid,
       playlist_id: playlist_id ?? null,
       arena: typeof arena === "string" ? arena : null,
@@ -135,12 +137,11 @@ module.exports = async (req, res) => {
     };
 
     const databaseResponse = await fetch(
-      `${baseUrl}/rest/v1/rocket_league_matches?on_conflict=epic_account_id,match_guid`,
+      `${databaseUrl}/rest/v1/rocket_league_matches?on_conflict=epic_account_id,match_guid`,
       {
         method: "POST",
         headers: {
-          apikey: supabaseSecret,
-          "Content-Type": "application/json",
+          ...headers,
           Prefer: "resolution=merge-duplicates,return=minimal"
         },
         body: JSON.stringify(record)
@@ -148,28 +149,31 @@ module.exports = async (req, res) => {
     );
 
     if (!databaseResponse.ok) {
-      console.error(
-        "Erreur Supabase :",
-        databaseResponse.status,
-        await databaseResponse.text()
-      );
+      console.error("Erreur Supabase :", databaseResponse.status,
+        await databaseResponse.text());
+      return res.status(502).json({ error: "Impossible d'enregistrer le match." });
+    }
 
-      return res.status(502).json({
-        error: "Impossible d'enregistrer le match."
-      });
+    // Mise à jour indicative de la dernière utilisation du jeton.
+    const updateResponse = await fetch(
+      `${databaseUrl}/rest/v1/rocket_league_connector_tokens?epic_account_id=eq.${encodeURIComponent(accountId)}`,
+      {
+        method: "PATCH",
+        headers: { ...headers, Prefer: "return=minimal" },
+        body: JSON.stringify({ last_used_at: new Date().toISOString() })
+      }
+    );
+
+    if (!updateResponse.ok) {
+      console.error("Impossible de mettre à jour last_used_at :", updateResponse.status);
     }
 
     return res.status(200).json({
       success: true,
       message: "Match enregistré dans RLFaster."
     });
-
   } catch (error) {
     console.error("Erreur ingestion :", error.message);
-
-    return res.status(500).json({
-      error: "Erreur interne."
-    });
+    return res.status(500).json({ error: "Erreur interne." });
   }
 };
-
