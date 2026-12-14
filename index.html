@@ -1645,6 +1645,18 @@
     };
 
 
+    // Entrée lance directement la comparaison depuis l'un ou l'autre champ.
+    ["p1", "p2"].forEach(id => {
+      const field = document.getElementById(id);
+      field.addEventListener("keydown", event => {
+        if (event.key !== "Enter") return;
+        event.preventDefault();
+        if (!document.getElementById("compare-submit").disabled) {
+          comparePlayers();
+        }
+      });
+    });
+
     // Revenir à l'accueil du comparateur dès qu'un des deux pseudos est effacé.
     // Les champs restent disponibles et l'annuaire des joueurs reste affiché dessous.
     ["p1", "p2"].forEach(id => {
