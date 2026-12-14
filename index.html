@@ -783,33 +783,34 @@
         Analyse, compare et progresse !
       </p>
 
-      <div class="grid">
+      <div class="grid home-career-grid">
 
-        <div class="card">
-          <h2>Mon rang</h2>
-          <div class="stat">—</div>
-          <p>Ton classement Rocket League.</p>
+        <div class="card home-career-card">
+          <h2>🏆 Mon rang</h2>
+          <div class="stat" id="home-player-rank">—</div>
+          <p id="home-player-rank-detail">Connecte-toi pour afficher ton rang.</p>
         </div>
 
-        <div class="card">
-          <h2>Victoires</h2>
-          <div class="stat">—</div>
-          <p>Tes statistiques de matchs.</p>
+        <div class="card home-career-card">
+          <h2>🥇 Victoires</h2>
+          <div class="stat" id="home-player-wins">—</div>
+          <p id="home-player-wins-detail">Total de carrière Rocket League.</p>
         </div>
 
-        <div class="card">
-          <h2>Buts</h2>
-          <div class="stat">—</div>
-          <p>Tes performances.</p>
+        <div class="card home-career-card">
+          <h2>⚽ Buts</h2>
+          <div class="stat" id="home-player-goals">—</div>
+          <p id="home-player-goals-detail">Total de carrière Rocket League.</p>
         </div>
 
-        <div class="card">
-          <h2>Meilleur mode</h2>
-          <div class="stat">—</div>
-          <p>À découvrir.</p>
+        <div class="card home-career-card">
+          <h2>🚀 Meilleur mode</h2>
+          <div class="stat" id="home-player-best-mode">—</div>
+          <p id="home-player-best-mode-detail">Meilleur classement par playlist.</p>
         </div>
 
       </div>
+      <p id="home-career-source" class="status">Connecte-toi avec Epic Games pour afficher tes statistiques.</p>
 
     </section>
 
@@ -1872,6 +1873,57 @@ if (ranksContainer) {
       latestRanks.set(key, rank);
     }
   });
+
+  // TABLEAU DE BORD D'ACCUEIL : carrière, rang et meilleure playlist.
+  const careerProfile = data.career || {};
+  const rankedPlaylists = Array.from(latestRanks.values())
+    .filter(rank => rank && rank.rank_name)
+    .sort((a, b) => Number(b.mmr || 0) - Number(a.mmr || 0));
+  const bestPlaylist = rankedPlaylists[0] || null;
+
+  const setHomeValue = (id, value) => {
+    const node = document.getElementById(id);
+    if (node) node.textContent = value == null || value === "" ? "—" : String(value);
+  };
+  const formatHomeNumber = value =>
+    value == null ? "—" : Number(value).toLocaleString("fr-FR");
+
+  setHomeValue("home-player-rank",
+    careerProfile.career_highest_rank ||
+    (bestPlaylist ? bestPlaylist.rank_name +
+      (bestPlaylist.division ? " " + bestPlaylist.division : "") : "—"));
+  setHomeValue("home-player-rank-detail",
+    bestPlaylist
+      ? (bestPlaylist.playlist_label || bestPlaylist.playlist_code) +
+        (bestPlaylist.mmr != null ? " · " + Number(bestPlaylist.mmr).toLocaleString("fr-FR") + " MMR" : "")
+      : "Aucun rang synchronisé pour le moment.");
+
+  const hasCareerWins = careerProfile.career_wins != null;
+  const hasCareerGoals = careerProfile.career_goals != null;
+  setHomeValue("home-player-wins",
+    formatHomeNumber(hasCareerWins ? careerProfile.career_wins : stats.wins));
+  setHomeValue("home-player-goals",
+    formatHomeNumber(hasCareerGoals ? careerProfile.career_goals : stats.goals));
+  setHomeValue("home-player-wins-detail",
+    hasCareerWins ? "Depuis le début de ta carrière." : "Matchs suivis par RLFaster uniquement.");
+  setHomeValue("home-player-goals-detail",
+    hasCareerGoals ? "Depuis le début de ta carrière." : "Matchs suivis par RLFaster uniquement.");
+
+  setHomeValue("home-player-best-mode",
+    bestPlaylist ? (bestPlaylist.playlist_label || bestPlaylist.playlist_code) : "—");
+  setHomeValue("home-player-best-mode-detail",
+    bestPlaylist
+      ? bestPlaylist.rank_name +
+        (bestPlaylist.division ? " " + bestPlaylist.division : "") +
+        (bestPlaylist.mmr != null ? " · " + Number(bestPlaylist.mmr).toLocaleString("fr-FR") + " MMR" : "")
+      : "Joue et synchronise tes rangs pour le découvrir.");
+
+  const homeSource = document.getElementById("home-career-source");
+  if (homeSource) {
+    homeSource.textContent = (hasCareerWins && hasCareerGoals)
+      ? "Statistiques de carrière fournies par ton profil Rocket League."
+      : "Les totaux affichés commencent au suivi RLFaster tant que les statistiques officielles de carrière ne sont pas disponibles.";
+  }
 
   if (latestRanks.size === 0) {
 
