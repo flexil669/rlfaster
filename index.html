@@ -922,6 +922,162 @@
 
         });
 
+// ========================================
+// CARRIERE COMPLETE
+// ========================================
+
+const career = data.career;
+
+const careerStatus =
+  document.getElementById("rocket-career-status");
+
+if (career) {
+
+  const careerValues = {
+    "rl-career-year": career.career_since_year,
+    "rl-career-xp": career.xp_level,
+    "rl-career-rank": career.career_highest_rank,
+    "rl-career-wins": career.career_wins,
+    "rl-career-goals": career.career_goals,
+    "rl-career-shots": career.career_shots,
+    "rl-career-saves": career.career_saves,
+    "rl-career-assists": career.career_assists,
+    "rl-career-mvp": career.career_mvp
+  };
+
+  Object.entries(careerValues).forEach(([id, value]) => {
+    const element = document.getElementById(id);
+    if (element) {
+      element.textContent =
+        value == null ? "—" : Number(value).toLocaleString("fr-FR");
+    }
+  });
+
+  if (careerStatus) {
+    careerStatus.textContent =
+      "Statistiques cumulées depuis " +
+      career.career_since_year + ".";
+  }
+
+  // SAISON ENREGISTREE
+
+  const seasonValues = {
+    "rl-season-name": career.season_name,
+    "rl-season-games": career.season_games,
+    "rl-season-wins": career.season_wins,
+    "rl-season-winrate":
+      career.season_win_rate == null
+        ? "—"
+        : career.season_win_rate + " %",
+    "rl-season-playtime":
+      career.season_playtime == null
+        ? "—"
+        : career.season_playtime + " h",
+    "rl-season-mvp": career.season_mvp
+  };
+
+  Object.entries(seasonValues).forEach(([id, value]) => {
+    const element = document.getElementById(id);
+    if (element) {
+      element.textContent = value == null
+        ? "—"
+        : String(value);
+    }
+  });
+
+  const seasonStatus =
+    document.getElementById("rocket-season-status");
+
+  if (seasonStatus) {
+    seasonStatus.textContent =
+      "Données enregistrées pour " +
+      career.season_name + ".";
+  }
+
+} else {
+  if (careerStatus) {
+    careerStatus.textContent =
+      "Aucune statistique de carrière disponible.";
+  }
+}
+
+
+// ========================================
+// MMR ET CLASSEMENTS
+// ========================================
+
+const ranksContainer =
+  document.getElementById("rocket-ranks");
+
+if (ranksContainer) {
+
+  ranksContainer.replaceChildren();
+
+  const ranks = Array.isArray(data.ranks)
+    ? data.ranks
+    : [];
+
+  // Garder le snapshot le plus récent par playlist
+  const latestRanks = new Map();
+
+  ranks.forEach(rank => {
+    const key = rank.playlist_code;
+    if (!key) return;
+
+    const previous = latestRanks.get(key);
+
+    if (
+      !previous ||
+      String(rank.snapshot_date || "") >
+      String(previous.snapshot_date || "")
+    ) {
+      latestRanks.set(key, rank);
+    }
+  });
+
+  if (latestRanks.size === 0) {
+
+    const empty = document.createElement("p");
+    empty.textContent = "Aucun classement disponible.";
+    ranksContainer.appendChild(empty);
+
+  } else {
+
+    latestRanks.forEach(rank => {
+
+      const card = document.createElement("div");
+      card.className = "stat-card";
+
+      const title = document.createElement("strong");
+      title.textContent = rank.playlist_label || rank.playlist_code;
+
+      const rankName = document.createElement("div");
+      rankName.className = "stat-value";
+      rankName.textContent =
+        (rank.rank_name || "Rang inconnu") +
+        (rank.division ? " · Div " + rank.division : "");
+
+      const mmr = document.createElement("p");
+      mmr.textContent =
+        "MMR : " + Number(rank.mmr).toLocaleString("fr-FR");
+
+      const games = document.createElement("p");
+      games.textContent =
+        "Parties : " + (rank.games_played ?? "—");
+
+      const streak = document.createElement("p");
+      streak.textContent =
+        "Série : " + (rank.win_streak ?? "—");
+
+      card.append(title, rankName, mmr, games, streak);
+      ranksContainer.appendChild(card);
+
+    });
+
+  }
+
+}
+
         // HISTORIQUE DES MATCHS
 
         history.replaceChildren();
