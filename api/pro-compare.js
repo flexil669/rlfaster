@@ -20,7 +20,7 @@ module.exports = async (req, res) => {
     .replace(/[\u0300-\u036f]/g, "").toLowerCase()
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-  if (!names[0] || !names[1] || normalize(names[0]) === normalize(names[1])) {
+  if (!["directory", "profile"].includes(String(req.query?.mode || "")) && (!names[0] || !names[1] || normalize(names[0]) === normalize(names[1]))) {
     return send(400, { success: false, error: "Indique deux pseudos différents." });
   }
 
