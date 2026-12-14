@@ -78,9 +78,21 @@ function safeInteger(value) {
 }
 
 async function submitMatch(data, finalState, startedAt) {
-  const matchGuid = data && data.MatchGuid;
-  if (typeof matchGuid !== "string" || !/^[a-zA-Z0-9_-]{1,64}$/.test(matchGuid)) {
-    log("Match ignoré : identifiant de match absent ou invalide.");
+  // MatchEnded peut arriver sans identifiant exploitable dans certains cas :
+  // réutilise alors l'identifiant conservé depuis MatchCreated / UpdateState.
+  const candidates = [
+    data && data.MatchGuid,
+    currentMatch && currentMatch.matchGuid,
+    latestState && latestState.MatchGuid,
+    finalState && finalState.MatchGuid
+  ];
+  const matchGuid = candidates.find(value =>
+    typeof value === "string" && /^[a-zA-Z0-9_-]{1,64}$/.test(value)
+  );
+  if (!matchGuid) {
+    log("Match ignoré : aucun MatchGuid dans MatchEnded, MatchCreated ou UpdateState.");
+    log("Diagnostic MatchEnded : champs reçus = " +
+      Object.keys(data || {}).join(", "));
     return;
   }
   if (submittedMatches.has(matchGuid)) return;
