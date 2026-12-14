@@ -144,7 +144,7 @@ module.exports = async (req, res) => {
         stats: {
           season,
           games: validGames,
-          wins: validGames && Number.isFinite(winRate) ? Math.round(validGames * winRate / 100 * 100) / 100 : null,
+          wins: null,
           winRate: Number.isFinite(winRate) ? winRate : null,
           goals: total("goals_per_game"),
           assists: total("assists_per_game"),
