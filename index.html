@@ -678,6 +678,10 @@
 
 
 
+        </section>
+
+    <!-- JOUEURS PROFESSIONNELS -->
+
     <section id="pros-page" class="page">
 
       <h1>Joueurs professionnels 🏆</h1>
@@ -1027,62 +1031,93 @@ if (ranksContainer) {
 
     
 latestRanks.forEach(rank => {
+      const normalizedRank = String(rank.rank_name || "")
+        .trim()
+        .toLowerCase()
+        .replace(/\\s+/g, " ");
 
-  const rankName = String(rank.rank_name || "").toLowerCase();
+      // Icônes de rang communautaires : Bronze à Champion III,
+      // Grand Champion et Supersonic Legend.
+      const rankIconBase =
+        "https://gist.githubusercontent.com/armollica/2d03767d66218066680493b1f16cb21f/raw/c4e1b7fe3a63933de7fe9c71514ca1e29d7eff7b/";
 
-  const rankImages = {
-    "platinum iii":
-      "https://gist.githubusercontent.com/armollica/2d03767d66218066680493b1f16cb21f/raw/c4e1b7fe3a63933de7fe9c71514ca1e29d7eff7b/platinum-3.png",
+      const rankIconFiles = {
+        bronze: ["bronze-1.png", "bronze-2.png", "bronze-3.png"],
+        silver: ["silver-1.png", "silver-2.png", "silver-3.png"],
+        gold: ["gold-1.png", "gold-2.png", "gold-3.png"],
+        platinum: ["platinum-1.png", "platinum-2.png", "platinum-3.png"],
+        diamond: ["diamond-1.png", "diamond-2.png", "diamond-3.png"],
+        champion: ["champion-1.png", "champion-2.png", "champion-3.png"],
+        "grand champion": ["grand-champion.png"]
+      };
 
-    "champion iii":
-      "https://gist.githubusercontent.com/armollica/2d03767d66218066680493b1f16cb21f/raw/c4e1b7fe3a63933de7fe9c71514ca1e29d7eff7b/champion-3.png",
+      let rankImageUrl = "";
+      const tierMatch = normalizedRank.match(
+        /^(bronze|silver|gold|platinum|diamond|champion|grand champion)(?:\\s+(i{1,3}))?$/
+      );
 
-    "diamond iii":
-      "https://gist.githubusercontent.com/armollica/2d03767d66218066680493b1f16cb21f/raw/c4e1b7fe3a63933de7fe9c71514ca1e29d7eff7b/diamond-3.png"
-  };
+      if (normalizedRank === "supersonic legend") {
+        rankImageUrl =
+          "https://rocketleague.fandom.com/wiki/Special:FilePath/Supersonic%20Legend%20rank%20icon.png";
+      } else if (tierMatch) {
+        const tier = tierMatch[1];
+        const level = tierMatch[2]
+          ? Math.max(1, Math.min(3, tierMatch[2].length))
+          : 1;
+        const files = rankIconFiles[tier];
+        const file = files[Math.min(level - 1, files.length - 1)];
+        rankImageUrl = rankIconBase + file;
+      }
 
-  const card = document.createElement("div");
-  card.className = "rank-card";
+      const card = document.createElement("div");
+      card.className = "rank-card";
 
-  const icon = document.createElement("img");
-  icon.src = rankImages[rankName] || "";
-  icon.alt = "Emblème " + rank.rank_name;
-  icon.loading = "lazy";
+      const icon = document.createElement("img");
+      icon.alt = "Emblème " + (rank.rank_name || "Rocket League");
+      icon.loading = "lazy";
+      icon.decoding = "async";
 
-  if (!icon.src || !rankImages[rankName]) {
-    icon.hidden = true;
-  }
+      if (rankImageUrl) {
+        icon.src = rankImageUrl;
+      } else {
+        icon.hidden = true;
+      }
 
-  icon.onerror = () => {
-    icon.hidden = true;
-  };
+      icon.addEventListener("error", () => {
+        icon.hidden = true;
+      }, { once: true });
 
-  const details = document.createElement("div");
-  details.className = "rank-details";
+      const details = document.createElement("div");
+      details.className = "rank-details";
 
-  const title = document.createElement("strong");
-  title.textContent =
-    (rank.playlist_label || rank.playlist_code).toUpperCase();
+      const title = document.createElement("strong");
+      title.textContent =
+        String(rank.playlist_label || rank.playlist_code || "Playlist").toUpperCase();
 
-  const rankTitle = document.createElement("div");
-  rankTitle.className = "rank-mmr";
-  rankTitle.textContent =
-    rank.rank_name + " · Division " + rank.division;
+      const rankTitle = document.createElement("div");
+      rankTitle.className = "rank-mmr";
+      rankTitle.textContent =
+        (rank.rank_name || "Rang inconnu") +
+        (rank.division ? " · Division " + rank.division : "");
 
-  const mmr = document.createElement("p");
-  mmr.textContent =
-    Number(rank.mmr).toLocaleString("fr-FR") + " MMR";
+      const mmr = document.createElement("p");
+      mmr.textContent =
+        rank.mmr == null
+          ? "MMR indisponible"
+          : Number(rank.mmr).toLocaleString("fr-FR") + " MMR";
 
-  const games = document.createElement("p");
-  games.textContent =
-    rank.games_played + " parties jouées";
+      const games = document.createElement("p");
+      games.textContent =
+        (rank.games_played ?? "—") + " parties jouées";
 
-  details.append(title, rankTitle, mmr, games);
-  card.append(icon, details);
+      const streak = document.createElement("p");
+      streak.textContent =
+        "Série : " + (rank.win_streak ?? "—");
 
-  ranksContainer.appendChild(card);
-
-});          
+      details.append(title, rankTitle, mmr, games, streak);
+      card.append(icon, details);
+      ranksContainer.appendChild(card);
+    });          
 
   }
 
