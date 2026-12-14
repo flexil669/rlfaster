@@ -709,6 +709,56 @@
 .home-legal ul { padding-left: 22px; }
 .home-legal .legal-note { padding: 12px 14px; border-left: 3px solid #ff922e; background: rgba(255,146,46,.08); border-radius: 0 9px 9px 0; }
 @media (max-width: 600px) { .home-legal { padding: 17px; } }
+
+/* Rangs du profil : une carte par ligne pour éviter tout chevauchement,
+   notamment sur les petits écrans mobiles. */
+#rocket-stats #rocket-ranks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  gap: 12px;
+}
+#rocket-stats #rocket-ranks .rank-card {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  gap: 14px;
+}
+#rocket-stats #rocket-ranks .rank-card img {
+  flex: 0 0 68px;
+  width: 68px;
+  height: 68px;
+}
+#rocket-stats #rocket-ranks .rank-card .rank-details {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#rocket-stats #rocket-ranks .rank-card strong,
+#rocket-stats #rocket-ranks .rank-card .rank-mmr,
+#rocket-stats #rocket-ranks .rank-card p,
+#rocket-stats #rocket-ranks .rank-card small {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+@media (max-width: 600px) {
+  #rocket-stats #rocket-ranks .rank-card {
+    align-items: flex-start;
+    padding: 13px;
+    gap: 12px;
+  }
+  #rocket-stats #rocket-ranks .rank-card img {
+    flex-basis: 56px;
+    width: 56px;
+    height: 56px;
+  }
+  #rocket-stats #rocket-ranks .rank-card .rank-mmr {
+    font-size: clamp(19px, 5.5vw, 24px);
+    line-height: 1.25;
+  }
+}
+
 </style>
 </head>
 
