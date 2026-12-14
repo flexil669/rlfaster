@@ -1,7 +1,11 @@
-// Comparateur public de joueurs professionnels via l'API publique Octane.gg
+// Comparateur de joueurs professionnels via les données ouvertes Pro Cards.
+// Données RLCS issues de Liquipedia (CC BY-SA 3.0) et des replays officiels ballchasing.
+const https = require("https");
+const HOST = "https://rlprocards.com";
+
 module.exports = async (req, res) => {
   res.setHeader("Access-Control-Allow-Origin", "https://www.rlfaster.fr");
-
+  res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=900");
   const send = (status, data) => res.status(status).json(data);
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
@@ -10,229 +14,176 @@ module.exports = async (req, res) => {
 
   const clean = value => String(value || "").trim().replace(/\s+/g, " ").slice(0, 60);
   const names = [clean(req.query?.player1), clean(req.query?.player2)];
-  if (!names[0] || !names[1] || names[0].toLowerCase() === names[1].toLowerCase()) {
+  const normalize = value => String(value || "").normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const slugify = value => String(value || "").normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+  if (!names[0] || !names[1] || normalize(names[0]) === normalize(names[1])) {
     return send(400, { success: false, error: "Indique deux pseudos différents." });
   }
 
-  const https = require("https");
-  const base = "https://zsr.octane.gg";
-  // Connexion IPv4 indépendante par requête : évite les sockets/pools partagés du runtime serverless.
-  const upstreamAgent = false;
-  const normalize = value => String(value || "").normalize("NFD")
-    .replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
-
-  // File d'attente et client HTTPS natif : évite le pool Undici de fetch
-  // qui provoquait EBUSY sur certaines exécutions serverless.
-  let activeRequests = 0;
-  const requestQueue = [];
-  const acquireRequestSlot = async () => {
-    if (activeRequests < 2) { activeRequests++; return; }
-    await new Promise(resolve => requestQueue.push(resolve));
-    activeRequests++;
-  };
-  const releaseRequestSlot = () => {
-    activeRequests--;
-    const next = requestQueue.shift();
-    if (next) next();
-  };
-  const requestJson = url => new Promise((resolve, reject) => {
-    const request = https.request(url, {
-      method: "GET",
-      agent: upstreamAgent,
+  const requestJson = (url, redirects = 0) => new Promise((resolve, reject) => {
+    const request = https.get(url, {
+      agent: false,
       family: 4,
-      headers: {
-        Accept: "application/json",
-        "User-Agent": "RLFaster/1.0 (+https://www.rlfaster.fr)",
-        Connection: "close"
-      }
+      headers: { Accept: "application/json", "User-Agent": "RLFaster/1.0 (+https://www.rlfaster.fr)" }
     }, response => {
+      const status = response.statusCode || 0;
+      if ([301,302,303,307,308].includes(status) && response.headers.location && redirects < 3) {
+        response.resume();
+        const next = new URL(response.headers.location, url).toString();
+        return resolve(requestJson(next, redirects + 1));
+      }
+      if (status < 200 || status >= 300) {
+        response.resume();
+        return reject(Object.assign(new Error("Source Pro Cards HTTP " + status), { code: "HTTP_" + status }));
+      }
       let body = "";
       response.setEncoding("utf8");
       response.on("data", chunk => {
         body += chunk;
-        if (body.length > 2 * 1024 * 1024) {
-          request.destroy(Object.assign(new Error("Réponse Octane.gg trop volumineuse"), { code: "RESPONSE_TOO_LARGE" }));
-        }
+        if (body.length > 12 * 1024 * 1024) request.destroy(Object.assign(new Error("Réponse Pro Cards trop volumineuse"), { code: "RESPONSE_TOO_LARGE" }));
       });
       response.on("end", () => {
-        const status = response.statusCode || 0;
-        if (status < 200 || status >= 300) {
-          return reject(Object.assign(new Error("Octane.gg HTTP " + status), { code: "HTTP_" + status }));
-        }
         try { resolve(JSON.parse(body)); }
-        catch (_) { reject(Object.assign(new Error("Réponse JSON Octane.gg invalide"), { code: "INVALID_JSON" })); }
+        catch (_) { reject(Object.assign(new Error("Réponse JSON Pro Cards invalide"), { code: "INVALID_JSON" })); }
       });
       response.on("error", reject);
     });
-    request.setTimeout(10000, () => request.destroy(Object.assign(new Error("Délai Octane.gg dépassé"), { code: "ETIMEDOUT" })));
+    request.setTimeout(12000, () => request.destroy(Object.assign(new Error("Délai dépassé pour Pro Cards"), { code: "ETIMEDOUT" })));
     request.on("error", reject);
-    request.end();
   });
-  const safeJson = async (path, params = {}) => {
-    const url = new URL(base + path);
-    for (const [key, value] of Object.entries(params)) {
-      if (value !== undefined && value !== null && value !== "") url.searchParams.set(key, String(value));
-    }
-    let lastError;
-    for (let attempt = 0; attempt < 3; attempt++) {
-      await acquireRequestSlot();
-      try {
-        return await requestJson(url);
-      } catch (error) {
-        lastError = error;
-        if (error.code && String(error.code).startsWith("HTTP_")) throw error;
-        const code = error.code || (error.cause && error.cause.code);
-        const transient = ["EBUSY", "ECONNRESET", "ECONNREFUSED", "EAI_AGAIN", "ETIMEDOUT", "ENOTFOUND", "EHOSTUNREACH", "EPIPE"].includes(code);
-        if (!transient || attempt === 2) break;
-      } finally {
-        releaseRequestSlot();
+
+  const collectIndex = root => {
+    const found = [];
+    const seen = new Set();
+    const visit = (value, key = "") => {
+      if (!value || typeof value !== "object" || seen.has(value)) return;
+      seen.add(value);
+      if (Array.isArray(value)) {
+        value.forEach(item => visit(item));
+        return;
       }
-      await new Promise(resolve => setTimeout(resolve, 400 * (attempt + 1)));
-    }
-    throw lastError;
-  };
-  const rowsFrom = (data, key) => {
-    const rows = data && (data[key] || data.results || data.docs);
-    return Array.isArray(rows) ? rows : [];
+      const slug = typeof value.slug === "string" ? value.slug :
+        (typeof value.url === "string" ? value.url.split("/").filter(Boolean).pop() : "");
+      const name = value.name || value.tag || value.player || value.handle || "";
+      if (slug && (name || value.current_team || value.cards)) {
+        found.push({ slug, name: String(name || slug), team: value.current_team || value.team || null, country: value.country || null });
+      } else if (key && typeof value === "object" && (value.name || value.current_team)) {
+        found.push({ slug: key, name: String(value.name || key), team: value.current_team || value.team || null, country: value.country || null });
+      }
+      Object.entries(value).forEach(([childKey, child]) => visit(child, childKey));
+    };
+    visit(root);
+    const unique = new Map();
+    found.forEach(item => unique.set(item.slug, item));
+    return [...unique.values()];
   };
 
   try {
-    // Le paramètre tag est prévu par l'API Octane et évite de limiter la recherche
-    // aux seuls joueurs présents sur la première page de l'annuaire.
-    const findPlayer = async query => {
-      const data = await safeJson("/players", { tag: query, perPage: 100, page: 1 });
-      const candidates = rowsFrom(data, "players").map(item => item && item.player ? item.player : item).filter(Boolean);
-      const wanted = normalize(query);
-      const exact = candidates.find(player =>
-        [player.tag, player.name, player.slug].some(value => normalize(value) === wanted)
-      );
-      if (exact) return { player: exact, candidates };
-      const partial = candidates.filter(player =>
-        [player.tag, player.name, player.slug].some(value => normalize(value).includes(wanted))
-      );
-      return { player: partial.length === 1 ? partial[0] : null, candidates };
-    };
+    let index = null;
+    const findProfile = async query => {
+      // Le slug est généralement le pseudo en minuscules séparé par des tirets.
+      const directSlug = slugify(query);
+      try {
+        const profile = await requestJson(HOST + "/data/player/" + encodeURIComponent(directSlug) + ".json");
+        if (profile && profile.slug) return profile;
+      } catch (_) {}
 
-    const found = await Promise.all(names.map(findPlayer));
-    const selected = found.map(item => item.player);
-    if (selected.some(player => !player)) {
-      const suggestions = found.map((item, index) => item.player ? null : ({
-        query: names[index],
-        matches: item.candidates
-          .filter(player => [player.tag, player.name, player.slug].some(value =>
-            normalize(value).includes(normalize(names[index]))
-          ))
-          .slice(0, 8)
-          .map(player => player.tag || player.name || player.slug)
-      })).filter(Boolean);
-      return send(404, {
-        success: false,
-        error: "Joueur introuvable ou pseudo ambigu dans la base professionnelle.",
-        suggestions
-      });
-    }
-
-    const readStatValue = (row, stat) => {
-      if (!row || typeof row !== "object") return null;
-      const candidates = [
-        row[stat], row.stats?.[stat], row.value, row.statValue,
-        row.total, row.count, row.amount,
-        row.stats?.value, row.stats?.total
-      ];
-      for (const candidate of candidates) {
-        const value = Number(candidate);
-        if (candidate !== null && candidate !== undefined && Number.isFinite(value)) return value;
+      if (!index) {
+        // Index public documenté par Pro Cards, utilisé pour résoudre les pseudos et variantes.
+        index = collectIndex(await requestJson(HOST + "/players.json"));
       }
-      return null;
+      const wanted = normalize(query);
+      const exact = index.find(item => normalize(item.name) === wanted || normalize(item.slug) === wanted);
+      const matches = exact ? [exact] : index.filter(item =>
+        normalize(item.name).includes(wanted) || normalize(item.slug).includes(wanted)
+      );
+      if (matches.length !== 1) {
+        const suggestions = matches.slice(0, 8).map(item => item.name);
+        throw Object.assign(new Error(matches.length
+          ? "Pseudo ambigu. Choisis un résultat plus précis."
+          : "Joueur introuvable dans la base RLCS Pro Cards."), { code: "PLAYER_NOT_FOUND", suggestions });
+      }
+      return requestJson(HOST + "/data/player/" + encodeURIComponent(matches[0].slug) + ".json");
     };
 
-    const getStats = async player => {
-      // Octane utilise l'identifiant interne du joueur pour filtrer les agrégats.
-      const playerId = player._id || player.id || player.slug;
-      const stats = { games: null, wins: null, goals: null, assists: null, saves: null, shots: null, score: null };
-      if (!playerId) return stats;
-
-      const statNames = ["goals", "assists", "saves", "shots", "score"];
-      await Promise.all(statNames.map(async stat => {
-        try {
-          const data = await safeJson("/stats/players", { stat, player: playerId, perPage: 100, page: 1 });
-          const entries = rowsFrom(data, "stats");
-          const matching = entries.filter(entry => {
-            const refs = [
-              ...(Array.isArray(entry.players) ? entry.players : []),
-              ...(entry.player ? [entry.player] : [])
-            ];
-            return refs.some(ref => {
-              const id = typeof ref === "object" ? (ref._id || ref.id || ref.slug) : ref;
-              const tag = typeof ref === "object" ? ref.tag : entry.tag;
-              return (id && String(id) === String(playerId)) ||
-                (tag && normalize(tag) === normalize(player.tag || player.name));
-            });
-          });
-          // L'API peut renvoyer une ligne par événement : agréger uniquement
-          // les lignes qui identifient explicitement ce joueur.
-          if (matching.length) {
-            const values = matching.map(row => readStatValue(row, stat))
-              .filter(value => value !== null && Number.isFinite(value));
-            if (values.length) stats[stat] = values.reduce((sum, value) => sum + value, 0);
-
-            const gameRows = matching.map(row => row.games)
-              .filter(games => games && typeof games === "object");
-            const totals = gameRows.map(games => Number(games.total))
-              .filter(Number.isFinite);
-            const wins = gameRows.map(games => Number(games.wins))
-              .filter(Number.isFinite);
-            if (totals.length) stats.games = totals.reduce((sum, value) => sum + value, 0);
-            if (wins.length) stats.wins = wins.reduce((sum, value) => sum + value, 0);
-          }
-        } catch (_) {
-          // Une statistique indisponible ne doit pas masquer les autres.
+    const profiles = await Promise.all(names.map(findProfile));
+    const players = profiles.map(profile => {
+      const seasons = Object.entries(profile.season_stats || {})
+        .filter(([, stats]) => stats && Number(stats.games) > 0)
+        .sort((a,b) => Number(b[0]) - Number(a[0]));
+      const selected = seasons[0] || null;
+      const season = selected ? selected[0] : null;
+      const raw = selected ? selected[1] : {};
+      const games = Number(raw.games);
+      const validGames = Number.isFinite(games) && games > 0 ? games : null;
+      const cards = profile.cards || {};
+      const card = (season && cards[season]) || Object.values(cards).filter(item => item && !item.live).slice(-1)[0] || null;
+      const total = key => {
+        const value = Number(raw[key]);
+        return validGames && Number.isFinite(value) ? Math.round(value * validGames * 100) / 100 : null;
+      };
+      const winRate = Number(raw.win_rate);
+      return {
+        name: profile.name || profile.slug,
+        tag: profile.name || profile.slug,
+        team: raw.team || profile.current_team || (card && card.team) || null,
+        country: profile.country || null,
+        active: Boolean(profile.cards && profile.cards[String(new Date().getFullYear())]),
+        profileUrl: profile.url || (profile.slug ? HOST + "/" + profile.slug : null),
+        rating: card && Number.isFinite(Number(card.rating)) ? Number(card.rating) : null,
+        ratingSeason: season,
+        ratingOffense: card && Number.isFinite(Number(card.off)) ? Number(card.off) : null,
+        ratingDefense: card && Number.isFinite(Number(card.def)) ? Number(card.def) : null,
+        stats: {
+          season,
+          games: validGames,
+          wins: validGames && Number.isFinite(winRate) ? Math.round(validGames * winRate / 100 * 100) / 100 : null,
+          winRate: Number.isFinite(winRate) ? winRate : null,
+          goals: total("goals_per_game"),
+          assists: total("assists_per_game"),
+          saves: total("saves_per_game"),
+          shots: total("shots_per_game"),
+          score: total("score_per_game"),
+          goalsPerGame: Number.isFinite(Number(raw.goals_per_game)) ? Number(raw.goals_per_game) : null,
+          assistsPerGame: Number.isFinite(Number(raw.assists_per_game)) ? Number(raw.assists_per_game) : null,
+          savesPerGame: Number.isFinite(Number(raw.saves_per_game)) ? Number(raw.saves_per_game) : null,
+          shotsPerGame: Number.isFinite(Number(raw.shots_per_game)) ? Number(raw.shots_per_game) : null,
+          scorePerGame: Number.isFinite(Number(raw.score_per_game)) ? Number(raw.score_per_game) : null,
+          shootingPct: Number.isFinite(Number(raw.shooting_pct)) ? Number(raw.shooting_pct) : null
         }
-      }));
-      return stats;
-    };
+      };
+    });
 
-    const output = await Promise.all(selected.map(async player => ({
-      name: player.tag || player.name || player.slug,
-      tag: player.tag || null,
-      team: typeof player.team === "object" ? player.team.name : (player.team || null),
-      country: player.country || player.nationality || null,
-      image: player.image || player.avatar || null,
-      active: typeof player.active === "boolean" ? player.active : null,
-      stats: await getStats(player)
-    })));
+    const available = players.reduce((count, player) =>
+      count + Object.values(player.stats).filter(value => value !== null && Number.isFinite(value)).length, 0);
+    if (!available) return send(502, { success: false, error: "Les profils existent, mais aucune statistique RLCS exploitable n'est disponible." });
 
-    const available = output.reduce((count, player) =>
-      count + Object.values(player.stats).filter(value => Number.isFinite(value)).length, 0);
-    if (!available) {
-      return send(502, {
-        success: false,
-        error: "Octane.gg a répondu, mais aucune statistique exploitable n'a été renvoyée. Réessaie plus tard."
-      });
-    }
-
-    res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=900");
     return send(200, {
       success: true,
-      players: output,
-      source: "Octane.gg",
+      players,
+      source: "Pro Cards (données ouvertes RLCS)",
+      sourceUrl: "https://rlprocards.com/data",
+      licence: "CC BY-SA 3.0",
       updatedAt: new Date().toISOString(),
-      partial: output.some(player => Object.values(player.stats).every(value => value === null))
+      partial: players.some(player => !player.stats.games)
     });
   } catch (error) {
-    console.error("Comparateur pro indisponible:", error.message);
-    const causeCode = (error && error.cause && error.cause.code) || (error && error.code);
-    const isNetworkFailure = error && error.message === "fetch failed";
-    const diagnostic = causeCode ? " (" + String(causeCode).slice(0, 40) + ")" : "";
-    res.setHeader("Retry-After", "30");
-    return send(502, {
+    console.error("Comparateur RLCS indisponible:", error.message);
+    const diagnostic = error.code || error.message || "UPSTREAM_ERROR";
+    const message = error.code === "PLAYER_NOT_FOUND"
+      ? error.message
+      : error.code === "ETIMEDOUT"
+        ? "La base Pro Cards met trop de temps à répondre. Réessaie dans quelques instants."
+        : "La base de statistiques professionnelles Pro Cards est momentanément inaccessible (" + String(diagnostic).slice(0, 50) + ").";
+    return send(error.code === "PLAYER_NOT_FOUND" ? 404 : 502, {
       success: false,
-      error: error.name === "TimeoutError" || error.name === "AbortError"
-        ? "Octane.gg ne répond pas après deux tentatives. Réessaie dans 30 secondes."
-        : isNetworkFailure
-          ? "Connexion au serveur Octane.gg impossible" + diagnostic + ". Le service distant ou sa résolution réseau est indisponible."
-          : "Octane.gg est indisponible (" + String(error.message || "erreur réseau").slice(0, 100) + "). Réessaie plus tard.",
-      diagnostic: causeCode || (error && error.message ? String(error.message).slice(0, 100) : "UPSTREAM_ERROR"),
+      error: message,
+      suggestions: error.suggestions || [],
+      diagnostic: String(diagnostic).slice(0, 100),
       retryAfterSeconds: 30
     });
   }
