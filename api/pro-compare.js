@@ -71,10 +71,11 @@ module.exports = async (req, res) => {
       });
     }
 
-    const readStatValue = row => {
+    const readStatValue = (row, stat) => {
       if (!row || typeof row !== "object") return null;
       const candidates = [
-        row.value, row.statValue, row.total, row.count, row.amount,
+        row[stat], row.stats?.[stat], row.value, row.statValue,
+        row.total, row.count, row.amount,
         row.stats?.value, row.stats?.total
       ];
       for (const candidate of candidates) {
@@ -104,7 +105,7 @@ module.exports = async (req, res) => {
           });
           // Ne jamais attribuer au joueur la statistique d'une autre ligne.
           const row = matching.length === 1 ? matching[0] : (entries.length === 1 ? entries[0] : null);
-          stats[stat] = readStatValue(row);
+          stats[stat] = readStatValue(row, stat);
         } catch (_) {
           // Une statistique indisponible ne doit pas masquer les autres.
         }
