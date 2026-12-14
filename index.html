@@ -1228,7 +1228,19 @@
           country.textContent = player.country || "Pays non renseigné";
           const activity = document.createElement("p");
           activity.textContent = player.active === false ? "Statut : inactif" : "Joueur professionnel référencé";
-          container.append(title, team, country, activity);
+          const rating = document.createElement("p");
+          rating.textContent = player.rating != null
+            ? "Note Pro Cards " + player.rating + "/100 · saison " + (player.ratingSeason || "la plus récente")
+            : "Note globale non disponible";
+          container.append(title, team, country, activity, rating);
+          if (player.profileUrl) {
+            const profileLink = document.createElement("a");
+            profileLink.href = player.profileUrl;
+            profileLink.target = "_blank";
+            profileLink.rel = "noopener noreferrer";
+            profileLink.textContent = "Voir le profil et les résultats";
+            container.appendChild(profileLink);
+          }
         };
         renderPlayer("compare-player-one", players[0]);
         renderPlayer("compare-player-two", players[1]);
@@ -1357,7 +1369,7 @@
         analysis.appendChild(caveat);
 
         document.getElementById("compare-source-note").textContent =
-          "Source : base compétitive Octane.gg. Les statistiques absentes ne sont pas estimées. " +
+          "Source : Pro Cards, données ouvertes RLCS (résultats Liquipedia et statistiques de replays ballchasing.com), licence CC BY-SA 3.0. Les statistiques absentes ne sont pas estimées. " +
           (payload.updatedAt ? "Données consultées le " + new Date(payload.updatedAt).toLocaleDateString("fr-FR") + "." : "");
         results.hidden = false;
         status.textContent = "Comparaison terminée.";
