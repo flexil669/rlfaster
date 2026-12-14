@@ -18,10 +18,6 @@ function loadConfig() {
     }
   }
 
-  if (!config.playerPrimaryId && !config.playerName) {
-    throw new Error("Renseigne playerPrimaryId ou playerName dans config.json.");
-  }
-
   if (!/^wss?:\/\//i.test(config.statsApiUrl)) {
     throw new Error("statsApiUrl doit être une adresse WebSocket locale.");
   }
@@ -49,6 +45,7 @@ let socket;
 let latestState = null;
 let currentMatch = null;
 let reconnectTimer = null;
+let playerListLoggedForMatch = false;
 const submittedMatches = new Set();
 
 function log(message) {
@@ -171,12 +168,23 @@ function handleMessage(raw) {
       startedAt: new Date().toISOString()
     };
     latestState = null;
+    playerListLoggedForMatch = false;
     log("Match détecté : " + data.MatchGuid);
     return;
   }
 
   if (message.Event === "UpdateState" && typeof data.MatchGuid === "string") {
     latestState = data;
+    if (!playerListLoggedForMatch && Array.isArray(data.Players)) {
+      playerListLoggedForMatch = true;
+      log("Joueurs détectés (copie l'identifiant exact dans config.json) :");
+      for (const player of data.Players) {
+        if (player && typeof player.Name === "string") {
+          log(" - " + player.Name + " | " +
+            (typeof player.PrimaryId === "string" ? player.PrimaryId : "ID indisponible"));
+        }
+      }
+    }
     return;
   }
 
