@@ -96,15 +96,24 @@ module.exports = async (req, res) => {
           const data = await safeJson("/stats/players", { stat, player: playerId, perPage: 100, page: 1 });
           const entries = rowsFrom(data, "stats");
           const matching = entries.filter(entry => {
-            const ref = entry.player;
-            const id = typeof ref === "object" ? (ref._id || ref.id || ref.slug) : ref;
-            const tag = typeof ref === "object" ? ref.tag : entry.tag;
-            return (id && String(id) === String(playerId)) ||
-              (tag && normalize(tag) === normalize(player.tag || player.name));
+            const refs = [
+              ...(Array.isArray(entry.players) ? entry.players : []),
+              ...(entry.player ? [entry.player] : [])
+            ];
+            return refs.some(ref => {
+              const id = typeof ref === "object" ? (ref._id || ref.id || ref.slug) : ref;
+              const tag = typeof ref === "object" ? ref.tag : entry.tag;
+              return (id && String(id) === String(playerId)) ||
+                (tag && normalize(tag) === normalize(player.tag || player.name));
+            });
           });
           // Ne jamais attribuer au joueur la statistique d'une autre ligne.
           const row = matching.length === 1 ? matching[0] : null;
           stats[stat] = readStatValue(row, stat);
+          if (row && row.games && typeof row.games === "object") {
+            if (Number.isFinite(Number(row.games.total))) stats.games = Number(row.games.total);
+            if (Number.isFinite(Number(row.games.wins))) stats.wins = Number(row.games.wins);
+          }
         } catch (_) {
           // Une statistique indisponible ne doit pas masquer les autres.
         }
