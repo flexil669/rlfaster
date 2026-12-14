@@ -1,0 +1,8 @@
+{
+  "statsApiUrl": "ws://127.0.0.1:49124",
+  "ingestUrl": "https://rlfaster-git-security-connector-auth-rlfaster.vercel.app/api/stats/ingest",
+  "connectorToken": "PASTE_YOUR_PERSONAL_CONNECTOR_TOKEN_HERE",
+  "playerPrimaryId": "",
+  "playerName": "",
+  "reconnectDelayMs": 5000
+}
