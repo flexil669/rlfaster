@@ -13,8 +13,8 @@ L'API Stats locale fournit ces statistiques en direct. Elle ne fournit pas le MM
 1. Installer Node.js 20 ou plus récent.
 2. Dans le dossier du connecteur, copier `config.example.json` vers `config.json`.
 3. Renseigner le jeton personnel RLFaster dans `connectorToken`.
-4. Renseigner `playerPrimaryId` (par exemple `Steam|123456|0`) ou, à défaut, le nom exact du joueur dans `playerName`.
-5. Ouvrir PowerShell dans ce dossier et exécuter `npm install`, puis `npm start`.
+4. Laisser temporairement `playerPrimaryId` et `playerName` vides pour le premier lancement.
+5. Ouvrir PowerShell dans ce dossier et exécuter `npm install`, puis `npm start`. Lors du premier match, le connecteur affiche les noms et identifiants de plateforme détectés. Arrêter le programme, copier l'identifiant correspondant à ton joueur dans `playerPrimaryId` de `config.json`, puis relancer `npm start`. Le nom exact peut aussi être utilisé dans `playerName`, mais l'identifiant est préférable.
 
 Le jeton est conservé uniquement dans le fichier local `config.json`, ignoré par Git. Ne le partage pas.
 
@@ -33,7 +33,7 @@ Port=49123
 WebPort=49124
 ```
 
-Si le fichier existe déjà, conserver les autres réglages et remplacer uniquement les valeurs de cette section. Enregistrer, puis redémarrer complètement Rocket League.
+Si le fichier existe déjà, conserver les autres réglages et ajouter ou modifier uniquement cette section. Enregistrer, puis redémarrer complètement Rocket League.
 
 Le connecteur se connecte au WebSocket local `ws://127.0.0.1:49124`. Il ne rend pas ce port accessible sur Internet.
 
