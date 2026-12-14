@@ -22,12 +22,23 @@ module.exports = async (req, res) => {
     for (const [key, value] of Object.entries(params)) {
       if (value !== undefined && value !== null && value !== "") url.searchParams.set(key, String(value));
     }
-    const response = await fetch(url, {
-      headers: { Accept: "application/json", "User-Agent": "RLFaster/1.0 (+https://www.rlfaster.fr)" },
-      signal: AbortSignal.timeout(9000)
-    });
-    if (!response.ok) throw new Error("Octane.gg HTTP " + response.status);
-    return response.json();
+    let lastError;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const response = await fetch(url, {
+          headers: { Accept: "application/json", "User-Agent": "RLFaster/1.0 (+https://www.rlfaster.fr)" },
+          signal: AbortSignal.timeout(12000)
+        });
+        if (!response.ok) throw new Error("Octane.gg HTTP " + response.status);
+        return await response.json();
+      } catch (error) {
+        lastError = error;
+        // Retry only transient network failures and timeouts, not HTTP/API errors.
+        if (error.message && error.message.startsWith("Octane.gg HTTP ")) throw error;
+        if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 350));
+      }
+    }
+    throw lastError;
   };
   const rowsFrom = (data, key) => {
     const rows = data && (data[key] || data.results || data.docs);
@@ -159,11 +170,19 @@ module.exports = async (req, res) => {
     });
   } catch (error) {
     console.error("Comparateur pro indisponible:", error.message);
+    const causeCode = error && error.cause && error.cause.code;
+    const isNetworkFailure = error && error.message === "fetch failed";
+    const diagnostic = causeCode ? " (" + String(causeCode).slice(0, 40) + ")" : "";
+    res.setHeader("Retry-After", "30");
     return send(502, {
       success: false,
-      error: error.name === "TimeoutError"
-        ? "Octane.gg met trop de temps à répondre. Réessaie dans quelques instants."
-        : "Octane.gg est indisponible pour le moment (" + String(error.message || "erreur réseau").slice(0, 100) + "). Réessaie plus tard."
+      error: error.name === "TimeoutError" || error.name === "AbortError"
+        ? "Octane.gg ne répond pas après deux tentatives. Réessaie dans 30 secondes."
+        : isNetworkFailure
+          ? "Connexion au serveur Octane.gg impossible" + diagnostic + ". Le service distant ou sa résolution réseau est indisponible."
+          : "Octane.gg est indisponible (" + String(error.message || "erreur réseau").slice(0, 100) + "). Réessaie plus tard.",
+      diagnostic: causeCode || (isNetworkFailure ? "NETWORK_FETCH_FAILED" : "UPSTREAM_ERROR"),
+      retryAfterSeconds: 30
     });
   }
 };
