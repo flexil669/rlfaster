@@ -678,7 +678,25 @@
   .rocket-form-bar { height: 78px; }
 }
 
-  </style>
+  
+    .pro-directory-controls{display:grid;grid-template-columns:2fr repeat(3,minmax(130px,1fr));gap:10px;margin:16px 0}
+    .pro-directory-controls input,.pro-directory-controls select{min-width:0;width:100%;padding:12px;border-radius:10px;border:1px solid rgba(120,170,220,.35);background:rgba(7,18,38,.78);color:inherit}
+    .pro-directory-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+    .pro-directory-item{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:13px;border:1px solid rgba(100,160,230,.24);border-radius:12px;background:rgba(10,25,48,.72);color:inherit;cursor:pointer}
+    .pro-directory-item:hover{border-color:#39a9ff;transform:translateY(-2px)}
+    .pro-directory-item strong{display:block}.pro-directory-item small{display:block;opacity:.72;margin-top:4px}
+    .pro-directory-rating{font-size:1.35rem;font-weight:800;color:#69c5ff}
+    .pro-player-detail{margin-top:20px;padding:18px;border:1px solid rgba(85,165,240,.35);border-radius:14px;background:rgba(4,14,30,.82)}
+    .pro-detail-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .pro-detail-head select{padding:9px;border-radius:8px;background:#102440;color:white}
+    .pro-detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:12px 0}
+    .pro-detail-panel{padding:12px;border-radius:10px;background:rgba(35,65,100,.32);min-width:0}
+    .pro-detail-panel h4{margin:0 0 10px}.pro-detail-row{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid rgba(160,190,220,.12);font-size:.92rem}
+    .pro-detail-row span:last-child{font-weight:700;text-align:right}.pro-strength{color:#69d7a4}.pro-weakness{color:#ffc078}
+    .pro-detail-results{max-height:360px;overflow:auto}
+    @media(max-width:700px){.pro-directory-controls{grid-template-columns:1fr 1fr}.pro-directory-controls input{grid-column:1/-1}}
+
+</style>
 </head>
 
 <body>
@@ -1108,6 +1126,25 @@
           <p id="compare-source-note" class="compare-source-note"></p>
         </div>
       </div>
+
+      <div class="card" id="pro-directory-card">
+        <h2>Annuaire complet des joueurs professionnels 🏆</h2>
+        <p>Explore les profils RLCS, les notes par saison, les 20 attributs, les statistiques de replays, les titres et les résultats de tournoi.</p>
+        <div class="pro-directory-controls">
+          <input id="pro-directory-search" type="search" placeholder="Rechercher un joueur, une équipe ou un pays…" autocomplete="off">
+          <select id="pro-directory-season" aria-label="Saison"><option value="all">Toutes les saisons</option></select>
+          <select id="pro-directory-region" aria-label="Région">
+            <option value="all">Toutes les régions</option><option value="EU">Europe</option><option value="NA">Amérique du Nord</option><option value="MENA">MENA</option><option value="SAM">Amérique du Sud</option><option value="OCE">Océanie</option><option value="APAC">Asie-Pacifique</option><option value="SSA">Afrique subsaharienne</option>
+          </select>
+          <select id="pro-directory-sort" aria-label="Tri">
+            <option value="rating">Meilleure note</option><option value="name">Nom A-Z</option><option value="rank">Meilleur classement</option>
+          </select>
+        </div>
+        <p id="pro-directory-status" class="status" role="status" aria-live="polite">Chargement de l'annuaire professionnel…</p>
+        <div id="pro-directory-list" class="pro-directory-list"></div>
+        <div id="pro-player-detail" class="pro-player-detail" hidden></div>
+        <p class="compare-source-note">Base Pro Cards : 1 096 joueurs référencés, saisons RLCS depuis 2016, résultats Liquipedia et statistiques issues des replays RLCS publics. Les notes sont des évaluations indépendantes, pas des notes officielles. Licence CC BY-SA 3.0.</p>
+      </div>
     </section>
 
     <!-- CLASSEMENTS -->
@@ -1136,6 +1173,183 @@
   </footer>
 
   <script>
+
+
+    // ========================================
+    // ANNUAIRE COMPLET DES JOUEURS PRO RLCS
+    // ========================================
+    let proDirectory = [];
+    let proDirectoryLoaded = false;
+    const proText = value => value == null || value === "" ? "—" : String(value);
+    const proNumber = value => value == null || value === "" || !Number.isFinite(Number(value)) ? "—" : Number(value).toLocaleString("fr-FR", {maximumFractionDigits:2});
+    const proEl = (tag, cls, value) => {
+      const el = document.createElement(tag);
+      if (cls) el.className = cls;
+      if (value !== undefined) el.textContent = value;
+      return el;
+    };
+    async function loadProDirectory() {
+      const status = document.getElementById("pro-directory-status");
+      if (proDirectoryLoaded) { renderProDirectory(); return; }
+      status.textContent = "Chargement des 1 000+ profils professionnels…";
+      try {
+        const response = await fetch("/api/pro-compare?mode=directory", {headers:{Accept:"application/json"},cache:"no-store"});
+        const payload = await response.json();
+        if (!response.ok || !payload.success) throw new Error(payload.error || "Annuaire indisponible.");
+        proDirectory = payload.players || [];
+        const seasonSelect = document.getElementById("pro-directory-season");
+        (payload.seasons || []).forEach(year => {
+          const option = document.createElement("option");
+          option.value = year;
+          option.textContent = year === "2027" ? "2027 · en cours" : "RLCS " + year;
+          seasonSelect.appendChild(option);
+        });
+        proDirectoryLoaded = true;
+        status.textContent = proDirectory.length.toLocaleString("fr-FR") + " joueurs référencés · sélectionne un profil pour afficher toutes ses statistiques.";
+        renderProDirectory();
+      } catch(error) {
+        status.textContent = error.message || "Impossible de charger l'annuaire.";
+      }
+    }
+    function renderProDirectory() {
+      const list = document.getElementById("pro-directory-list");
+      const query = document.getElementById("pro-directory-search").value.trim().toLowerCase();
+      const season = document.getElementById("pro-directory-season").value;
+      const region = document.getElementById("pro-directory-region").value;
+      const sort = document.getElementById("pro-directory-sort").value;
+      let rows = proDirectory.filter(player => {
+        const haystack = [player.name,player.team,player.country,player.region].join(" ").toLowerCase();
+        if (query && !haystack.includes(query)) return false;
+        if (region !== "all" && player.region !== region) return false;
+        if (season !== "all" && !player.seasons?.includes(season) && player.season !== season) return false;
+        return true;
+      });
+      if (sort === "name") rows.sort((a,b)=>a.name.localeCompare(b.name));
+      else if (sort === "rank") rows.sort((a,b)=>(a.rank ?? 99999)-(b.rank ?? 99999));
+      else rows.sort((a,b)=>(b.rating ?? -1)-(a.rating ?? -1));
+      list.replaceChildren();
+      const shown = rows.slice(0,80);
+      shown.forEach(player => {
+        const button = proEl("button","pro-directory-item");
+        button.type = "button";
+        const info = proEl("span");
+        info.append(proEl("strong",null,player.name),proEl("small",null,[player.team,player.region,player.country].filter(Boolean).join(" · ") || "Équipe non renseignée"));
+        const rating = proEl("span","pro-directory-rating",proText(player.rating));
+        if (player.rank) rating.title = "Rang saison " + player.rank;
+        button.append(info,rating);
+        button.addEventListener("click",()=>loadProPlayer(player.slug));
+        list.appendChild(button);
+      });
+      document.getElementById("pro-directory-status").textContent =
+        rows.length.toLocaleString("fr-FR") + " joueur(s) correspondant(s)" +
+        (rows.length > shown.length ? " · affiche les 80 premiers, affine la recherche pour les autres." : ".");
+    }
+    async function loadProPlayer(slug) {
+      const detail = document.getElementById("pro-player-detail");
+      detail.hidden = false;
+      detail.textContent = "Chargement du profil complet…";
+      detail.scrollIntoView({behavior:"smooth",block:"start"});
+      try {
+        const response = await fetch("/api/pro-compare?mode=profile&slug="+encodeURIComponent(slug),{headers:{Accept:"application/json"},cache:"no-store"});
+        const payload = await response.json();
+        if (!response.ok || !payload.success) throw new Error(payload.error || "Profil indisponible.");
+        renderProPlayerDetail(payload.profile);
+      } catch(error) { detail.textContent = error.message || "Profil indisponible."; }
+    }
+    function renderProPlayerDetail(profile) {
+      const root = document.getElementById("pro-player-detail");
+      root.replaceChildren();
+      const seasons = [...new Set([...Object.keys(profile.cards||{}),...Object.keys(profile.season_stats||{}),...Object.keys(profile.attributes||{})])].sort((a,b)=>Number(b)-Number(a));
+      const initial = seasons.includes(String(new Date().getFullYear())) ? String(new Date().getFullYear()) : (seasons[0] || "");
+      const head = proEl("div","pro-detail-head");
+      const identity = proEl("div");
+      identity.append(proEl("h2",null,profile.name || profile.slug),proEl("p",null,[profile.current_team,profile.region,profile.country].filter(Boolean).join(" · ")));
+      const seasonSelect = proEl("select");
+      seasonSelect.setAttribute("aria-label","Saison du profil");
+      seasons.forEach(year=>{const opt=proEl("option",null,year==="2027"?"2027 · en cours":"RLCS "+year);opt.value=year;if(year===initial)opt.selected=true;seasonSelect.appendChild(opt);});
+      head.append(identity,seasonSelect);
+      root.appendChild(head);
+      const content = proEl("div");
+      root.appendChild(content);
+      const renderSeason = year => {
+        content.replaceChildren();
+        const card = (profile.cards||{})[year] || {};
+        const stats = (profile.season_stats||{})[year] || {};
+        const attrs = (profile.attributes||{})[year] || {};
+        const summary = proEl("div","pro-detail-grid");
+        const values = [
+          ["Note globale",card.rating],["Rang saison",card.rank && card.of ? "#"+card.rank+" / "+card.of : card.rank],
+          ["Offensive",card.off],["Défensive",card.def],["Individuelle",card.ind],["Jeu d'équipe",card.team_play],
+          ["Matchs analysés",stats.games],["Taux de victoire",stats.win_rate == null ? null : stats.win_rate+" %"],
+          ["Buts / match",stats.goals_per_game],["Passes / match",stats.assists_per_game],
+          ["Arrêts / match",stats.saves_per_game],["Tirs / match",stats.shots_per_game],
+          ["Précision tirs",stats.shooting_pct == null ? null : stats.shooting_pct+" %"],["Score / match",stats.score_per_game],
+          ["Démolitions / match",stats.demos_per_game],["MVP de match",stats.game_mvps]
+        ];
+        values.forEach(([label,value])=>{
+          const panel=proEl("div","pro-detail-panel");
+          panel.append(proEl("div",null,label),proEl("strong",null,proText(value)));
+          summary.appendChild(panel);
+        });
+        content.appendChild(summary);
+        if (Object.keys(attrs).length) {
+          content.appendChild(proEl("h3",null,"20 attributs de performance"));
+          const grid=proEl("div","pro-detail-grid");
+          Object.entries(attrs).forEach(([group,items])=>{
+            const panel=proEl("div","pro-detail-panel");
+            panel.appendChild(proEl("h4",null,group));
+            Object.entries(items||{}).forEach(([label,value])=>{
+              const row=proEl("div","pro-detail-row");
+              const val=Number(value);
+              row.append(proEl("span",null,label),proEl("span",val>80?"pro-strength":val<80?"pro-weakness":"",proText(value)));
+              panel.appendChild(row);
+            });
+            grid.appendChild(panel);
+          });
+          content.appendChild(grid);
+          const strongest=[];
+          const weakest=[];
+          Object.entries(attrs).forEach(([group,items])=>Object.entries(items||{}).forEach(([label,value])=>{
+            if(label==="overall"||!Number.isFinite(Number(value)))return;
+            if(Number(value)>=85)strongest.push(label+" ("+value+")");
+            if(Number(value)<75)weakest.push(label+" ("+value+")");
+          }));
+          const explanation=proEl("div","pro-detail-panel");
+          explanation.appendChild(proEl("h4",null,"Pourquoi ce joueur se démarque"));
+          explanation.appendChild(proEl("p",null,strongest.length?"Ses points forts au-dessus de 85 : "+strongest.join(", ")+".":"Aucun attribut ne dépasse 85 sur cette saison."));
+          explanation.appendChild(proEl("p",null,weakest.length?"Axes moins dominants sous 75 : "+weakest.join(", ")+".":"Aucun point faible marqué sous 75."));
+          explanation.appendChild(proEl("p",null,"Échelle Pro Cards : 80 correspond à la moyenne des professionnels de la saison. Ces attributs sont des indicateurs de profil, pas une preuve isolée de supériorité."));
+          content.appendChild(explanation);
+        }
+        if (Array.isArray(card.awards) && card.awards.length) content.appendChild(proEl("p","pro-detail-panel","Distinctions : "+card.awards.join(" · ")));
+        const results=(profile.results||[]).filter(item=>String(item.season)===String(year));
+        if(results.length){
+          content.appendChild(proEl("h3",null,"Résultats en compétition"));
+          const resultBox=proEl("div","pro-detail-panel pro-detail-results");
+          results.slice(0,30).forEach(item=>resultBox.appendChild(proEl("div","pro-detail-row",item.event+" · "+item.place+" · "+(item.team||"Solo"))));
+          content.appendChild(resultBox);
+        }
+      };
+      seasonSelect.addEventListener("change",()=>renderSeason(seasonSelect.value));
+      renderSeason(initial);
+      const career=proEl("div","pro-detail-grid");
+      const titles=profile.titles||{};
+      [["Championnats du monde",titles.world_championships],["Majors",titles.majors],["Esports World Cups",titles.esports_world_cups],["Points légende",profile.legend&&profile.legend.points],["Rang H2H carrière",profile.head_to_head_all_time&&profile.head_to_head_all_time.rank]].forEach(([label,value])=>{
+        const panel=proEl("div","pro-detail-panel");panel.append(proEl("div",null,label),proEl("strong",null,proText(value)));career.appendChild(panel);
+      });
+      root.append(proEl("h3",null,"Palmarès carrière"),career);
+      const awards=profile.season_awards||{};
+      const awardLines=Object.entries(awards).filter(([,count])=>Number(count)>0).map(([name,count])=>name+" × "+count);
+      if(awardLines.length)root.appendChild(proEl("p","pro-detail-panel","Distinctions carrière : "+awardLines.join(" · ")));
+      if(profile.url){const link=proEl("a",null,"Ouvrir le profil Pro Cards complet");link.href=profile.url;link.target="_blank";link.rel="noopener noreferrer";root.appendChild(link);}
+    }
+    document.addEventListener("DOMContentLoaded",()=>{
+      ["pro-directory-search","pro-directory-season","pro-directory-region","pro-directory-sort"].forEach(id=>{
+        const el=document.getElementById(id);
+        if(el)el.addEventListener(id==="pro-directory-search"?"input":"change",renderProDirectory);
+      });
+      loadProDirectory();
+    });
 
     // ========================================
     // NAVIGATION
