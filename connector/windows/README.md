@@ -40,6 +40,7 @@ Le connecteur se connecte au WebSocket local `ws://127.0.0.1:49124`. Il ne rend 
 ## Limites connues
 
 - Le joueur doit être identifié sans ambiguïté par son identifiant de plateforme ou son nom exact. Le nom peut changer ; l'identifiant de plateforme est préférable.
+- Rocket League ne fournit `MatchGuid` que pour les matchs en ligne ou LAN. L'entraînement libre et certains modes locaux ne peuvent donc pas être synchronisés par ce connecteur.
 - Un match quitté avant l'événement officiel de fin peut ne pas être transmis.
 - Le connecteur utilise le dernier état reçu avant la fin du match. Le premier essai réel doit confirmer le comportement sur une partie en ligne.
 - Le connecteur n'envoie rien si le joueur n'est pas identifié ou si les statistiques finales manquent.
