@@ -1025,7 +1025,65 @@ if (ranksContainer) {
 
   } else {
 
-    latestRanks.forEach(rank => {
+    
+latestRanks.forEach(rank => {
+
+  const rankName = String(rank.rank_name || "").toLowerCase();
+
+  const rankImages = {
+    "platinum iii":
+      "https://gist.githubusercontent.com/armollica/2d03767d66218066680493b1f16cb21f/raw/c4e1b7fe3a63933de7fe9c71514ca1e29d7eff7b/platinum-3.png",
+
+    "champion iii":
+      "https://gist.githubusercontent.com/armollica/2d03767d66218066680493b1f16cb21f/raw/c4e1b7fe3a63933de7fe9c71514ca1e29d7eff7b/champion-3.png",
+
+    "diamond iii":
+      "https://gist.githubusercontent.com/armollica/2d03767d66218066680493b1f16cb21f/raw/c4e1b7fe3a63933de7fe9c71514ca1e29d7eff7b/diamond-3.png"
+  };
+
+  const card = document.createElement("div");
+  card.className = "rank-card";
+
+  const icon = document.createElement("img");
+  icon.src = rankImages[rankName] || "";
+  icon.alt = "Emblème " + rank.rank_name;
+  icon.loading = "lazy";
+
+  if (!icon.src || !rankImages[rankName]) {
+    icon.hidden = true;
+  }
+
+  icon.onerror = () => {
+    icon.hidden = true;
+  };
+
+  const details = document.createElement("div");
+  details.className = "rank-details";
+
+  const title = document.createElement("strong");
+  title.textContent =
+    (rank.playlist_label || rank.playlist_code).toUpperCase();
+
+  const rankTitle = document.createElement("div");
+  rankTitle.className = "rank-mmr";
+  rankTitle.textContent =
+    rank.rank_name + " · Division " + rank.division;
+
+  const mmr = document.createElement("p");
+  mmr.textContent =
+    Number(rank.mmr).toLocaleString("fr-FR") + " MMR";
+
+  const games = document.createElement("p");
+  games.textContent =
+    rank.games_played + " parties jouées";
+
+  details.append(title, rankTitle, mmr, games);
+  card.append(icon, details);
+
+  ranksContainer.appendChild(card);
+
+});
+
 
       const card = document.createElement("div");
       card.className = "stat-card";
