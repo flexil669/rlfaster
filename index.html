@@ -154,10 +154,7 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(
-        auto-fit,
-        minmax(210px, 1fr)
-      );
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 18px;
     }
 
@@ -211,6 +208,57 @@
       font-size: 13px;
     }
 
+    /* STATISTIQUES ROCKET LEAGUE */
+
+    #rocket-stats .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    #rocket-stats .stat-card {
+      background: #17243b;
+      border: 1px solid #345071;
+      border-radius: 12px;
+      padding: 18px;
+      color: #aebbd0;
+    }
+
+    #rocket-stats .stat-value {
+      color: #ff922e;
+      font-size: 30px;
+      font-weight: bold;
+      margin-top: 8px;
+    }
+
+    #rocket-match-history {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .match-row {
+      background: #17243b;
+      border: 1px solid #345071;
+      border-radius: 10px;
+      padding: 15px;
+    }
+
+    .match-meta {
+      color: #aebbd0;
+      font-size: 13px;
+      margin-bottom: 0;
+    }
+
+    .match-win {
+      color: #55d69a;
+    }
+
+    .match-loss {
+      color: #ff826e;
+    }
+
     @media (max-width: 600px) {
       header {
         padding: 18px;
@@ -236,125 +284,12 @@
         font-size: 27px;
       }
     }
-    
-async function loadRocketStats() {
-  const status = document.getElementById("rocket-stats-status");
-  const content = document.getElementById("rocket-stats-content");
-  const history = document.getElementById("rocket-match-history");
-
-  if (!status || !content || !history) return;
-
-  status.textContent = "Chargement des statistiques...";
-  content.hidden = true;
-
-  try {
-    const response = await fetch("/api/stats/me", {
-      method: "GET",
-      credentials: "same-origin",
-      cache: "no-store"
-    });
-
-    if (response.status === 401) {
-      status.textContent = "Reconnecte-toi avec Epic Games.";
-      return;
-    }
-
-    if (!response.ok) {
-      throw new Error("Erreur serveur : " + response.status);
-    }
-
-    const data = await response.json();
-    const stats = data.stats;
-
-    if (!data.success || !stats) {
-      throw new Error("Statistiques indisponibles.");
-    }
-
-    const values = {
-      "rl-stat-matches": stats.matches,
-      "rl-stat-wins": stats.wins,
-      "rl-stat-losses": stats.losses,
-      "rl-stat-winrate": stats.winRate + " %",
-      "rl-stat-goals": stats.goals,
-      "rl-stat-shots": stats.shots,
-      "rl-stat-assists": stats.assists,
-      "rl-stat-saves": stats.saves,
-      "rl-stat-touches": stats.touches,
-      "rl-stat-demos": stats.demos
-    };
-
-    Object.entries(values).forEach(([id, value]) => {
-      document.getElementById(id).textContent = value ?? 0;
-    });
-
-    history.replaceChildren();
-
-    const matches = data.matches || [];
-
-    if (matches.length === 0) {
-      const empty = document.createElement("p");
-      empty.textContent = "Aucun match enregistré.";
-      history.appendChild(empty);
-    }
-
-    matches.slice(0, 10).forEach(match => {
-      const row = document.createElement("div");
-      row.className = "match-row";
-
-      const header = document.createElement("div");
-
-      const result = document.createElement("strong");
-      result.className = match.won ? "match-win" : "match-loss";
-      result.textContent = match.won ? "VICTOIRE" : "DÉFAITE";
-
-      const score = document.createElement("strong");
-      score.textContent =
-        `  ${match.team_score} - ${match.opponent_score}`;
-
-      header.append(result, score);
-
-      const details = document.createElement("p");
-      details.className = "match-meta";
-
-      const date = match.ended_at
-        ? new Date(match.ended_at).toLocaleString("fr-FR")
-        : "Date inconnue";
-
-      details.textContent = [
-        date,
-        match.arena || null,
-        `Buts : ${match.goals}`,
-        `Tirs : ${match.shots}`,
-        `Passes : ${match.assists}`,
-        `Arrêts : ${match.saves}`
-      ].filter(Boolean).join(" · ");
-
-      row.append(header, details);
-      history.appendChild(row);
-    });
-
-    status.textContent =
-      `${stats.matches} match(s) enregistré(s) dans RLFaster.`;
-
-    content.hidden = false;
-
-  } catch (error) {
-    console.error("Erreur statistiques :", error);
-    status.textContent =
-      "Impossible de charger les statistiques. Réessaie.";
-  }
-}
-
-document.getElementById("rocket-stats-refresh")
-  ?.addEventListener("click", loadRocketStats);
-
   </style>
 </head>
 
 <body>
 
   <header>
-
     <a class="logo" href="/">RL<span>Faster</span></a>
 
     <div id="epic-account">
@@ -390,7 +325,6 @@ document.getElementById("rocket-stats-refresh")
       </div>
 
     </div>
-
   </header>
 
   <nav aria-label="Navigation principale">
@@ -473,7 +407,8 @@ document.getElementById("rocket-stats-refresh")
       <h1>Mon profil 👤</h1>
 
       <p>
-        Retrouve ici les informations de ton compte Epic Games.
+        Retrouve ici les informations de ton compte Epic Games
+        et tes statistiques Rocket League.
       </p>
 
       <div class="card">
@@ -498,78 +433,83 @@ document.getElementById("rocket-stats-refresh")
 
       </div>
 
-<!-- STATISTIQUES ROCKET LEAGUE -->
-<div class="card" id="rocket-stats">
+      <!-- STATISTIQUES ROCKET LEAGUE -->
 
-  <h2>Mes statistiques Rocket League ⚡</h2>
+      <div class="card" id="rocket-stats">
 
-  <p id="rocket-stats-status" class="status">
-    Chargement des statistiques...
-  </p>
+        <h2>Mes statistiques Rocket League ⚡</h2>
 
-  <button id="rocket-stats-refresh" type="button">
-    Actualiser mes statistiques
-  </button>
+        <p id="rocket-stats-status" class="status">
+          Connecte-toi avec Epic Games pour consulter tes statistiques.
+        </p>
 
-  <div id="rocket-stats-content" hidden>
+        <button id="rocket-stats-refresh" type="button" disabled>
+          Actualiser mes statistiques
+        </button>
 
-    <div class="stats-grid">
-      <div class="stat-card">
-        Matchs joués
-        <div class="stat-value" id="rl-stat-matches">0</div>
+        <div id="rocket-stats-content" hidden>
+
+          <div class="stats-grid">
+
+            <div class="stat-card">
+              Matchs joués
+              <div class="stat-value" id="rl-stat-matches">0</div>
+            </div>
+
+            <div class="stat-card">
+              Victoires
+              <div class="stat-value" id="rl-stat-wins">0</div>
+            </div>
+
+            <div class="stat-card">
+              Défaites
+              <div class="stat-value" id="rl-stat-losses">0</div>
+            </div>
+
+            <div class="stat-card">
+              Win rate
+              <div class="stat-value" id="rl-stat-winrate">0 %</div>
+            </div>
+
+            <div class="stat-card">
+              Buts
+              <div class="stat-value" id="rl-stat-goals">0</div>
+            </div>
+
+            <div class="stat-card">
+              Tirs
+              <div class="stat-value" id="rl-stat-shots">0</div>
+            </div>
+
+            <div class="stat-card">
+              Passes
+              <div class="stat-value" id="rl-stat-assists">0</div>
+            </div>
+
+            <div class="stat-card">
+              Arrêts
+              <div class="stat-value" id="rl-stat-saves">0</div>
+            </div>
+
+            <div class="stat-card">
+              Touches
+              <div class="stat-value" id="rl-stat-touches">0</div>
+            </div>
+
+            <div class="stat-card">
+              Démolitions
+              <div class="stat-value" id="rl-stat-demos">0</div>
+            </div>
+
+          </div>
+
+          <h2>Historique des matchs</h2>
+
+          <div id="rocket-match-history"></div>
+
+        </div>
+
       </div>
-
-      <div class="stat-card">
-        Victoires
-        <div class="stat-value" id="rl-stat-wins">0</div>
-      </div>
-
-      <div class="stat-card">
-        Défaites
-        <div class="stat-value" id="rl-stat-losses">0</div>
-      </div>
-
-      <div class="stat-card">
-        Win rate
-        <div class="stat-value" id="rl-stat-winrate">0 %</div>
-      </div>
-
-      <div class="stat-card">
-        Buts
-        <div class="stat-value" id="rl-stat-goals">0</div>
-      </div>
-
-      <div class="stat-card">
-        Tirs
-        <div class="stat-value" id="rl-stat-shots">0</div>
-      </div>
-
-      <div class="stat-card">
-        Passes
-        <div class="stat-value" id="rl-stat-assists">0</div>
-      </div>
-
-      <div class="stat-card">
-        Arrêts
-        <div class="stat-value" id="rl-stat-saves">0</div>
-      </div>
-
-      <div class="stat-card">
-        Touches
-        <div class="stat-value" id="rl-stat-touches">0</div>
-      </div>
-
-      <div class="stat-card">
-        Démolitions
-        <div class="stat-value" id="rl-stat-demos">0</div>
-      </div>
-    </div>
-
-    <h2>Historique des matchs</h2>
-    <div id="rocket-match-history"></div>
-
-  </div>
-</div>
 
     </section>
 
@@ -669,7 +609,9 @@ document.getElementById("rocket-stats-refresh")
 
   <script>
 
+    // ========================================
     // NAVIGATION
+    // ========================================
 
     window.showPage = function(id, button) {
 
@@ -691,10 +633,19 @@ document.getElementById("rocket-stats-refresh")
         button.classList.add("active");
       }
 
+      if (
+        id === "profile-page" &&
+        typeof window.loadRocketStats === "function"
+      ) {
+        window.loadRocketStats();
+      }
+
     };
 
 
+    // ========================================
     // COMPARATEUR
+    // ========================================
 
     window.comparePlayers = function() {
 
@@ -709,34 +660,241 @@ document.getElementById("rocket-stats-refresh")
     };
 
 
-    // CONNEXION EPIC
+    // ========================================
+    // STATISTIQUES ROCKET LEAGUE
+    // ========================================
+
+    async function loadRocketStats() {
+
+      const status = document.getElementById("rocket-stats-status");
+      const content = document.getElementById("rocket-stats-content");
+      const history = document.getElementById("rocket-match-history");
+      const refreshButton = document.getElementById("rocket-stats-refresh");
+
+      if (!status || !content || !history || !refreshButton) {
+        return;
+      }
+
+      status.textContent = "Chargement des statistiques...";
+      refreshButton.disabled = true;
+
+      const controller = new AbortController();
+
+      const timeout = setTimeout(
+        () => controller.abort(),
+        12000
+      );
+
+      try {
+
+        const response = await fetch("/api/stats/me", {
+          method: "GET",
+          credentials: "same-origin",
+          cache: "no-store",
+          headers: {
+            Accept: "application/json"
+          },
+          signal: controller.signal
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (response.status === 401) {
+          content.hidden = true;
+          status.textContent =
+            "Ta session Epic a expiré. Reconnecte-toi.";
+          return;
+        }
+
+        if (!response.ok) {
+          throw new Error(
+            data.error || "Erreur serveur : " + response.status
+          );
+        }
+
+        if (!data.success || !data.stats) {
+          throw new Error("Réponse statistiques invalide.");
+        }
+
+        const stats = data.stats;
+
+        const values = {
+          "rl-stat-matches": stats.matches,
+          "rl-stat-wins": stats.wins,
+          "rl-stat-losses": stats.losses,
+          "rl-stat-winrate": stats.winRate + " %",
+          "rl-stat-goals": stats.goals,
+          "rl-stat-shots": stats.shots,
+          "rl-stat-assists": stats.assists,
+          "rl-stat-saves": stats.saves,
+          "rl-stat-touches": stats.touches,
+          "rl-stat-demos": stats.demos
+        };
+
+        Object.entries(values).forEach(([id, value]) => {
+
+          const element = document.getElementById(id);
+
+          if (element) {
+            element.textContent = String(value ?? 0);
+          }
+
+        });
+
+        // HISTORIQUE DES MATCHS
+
+        history.replaceChildren();
+
+        const matches = Array.isArray(data.matches)
+          ? data.matches
+          : [];
+
+        if (matches.length === 0) {
+
+          const empty = document.createElement("p");
+
+          empty.textContent =
+            "Aucun match enregistré pour le moment.";
+
+          history.appendChild(empty);
+
+        } else {
+
+          matches.slice(0, 10).forEach(match => {
+
+            const row = document.createElement("article");
+            row.className = "match-row";
+
+            const heading = document.createElement("div");
+
+            const result = document.createElement("strong");
+
+            result.className =
+              match.won === true ? "match-win" : "match-loss";
+
+            result.textContent =
+              match.won === true ? "VICTOIRE" : "DÉFAITE";
+
+            const score = document.createElement("strong");
+
+            score.textContent =
+              "  " +
+              (match.team_score ?? 0) +
+              " - " +
+              (match.opponent_score ?? 0);
+
+            heading.append(result, score);
+
+            const details = document.createElement("p");
+
+            details.className = "match-meta";
+
+            const dateSource = match.ended_at;
+
+            const parsedDate = dateSource
+              ? new Date(dateSource)
+              : null;
+
+            const dateLabel =
+              parsedDate && !Number.isNaN(parsedDate.getTime())
+                ? parsedDate.toLocaleString("fr-FR")
+                : "Date inconnue";
+
+            const detailParts = [
+              dateLabel,
+              match.arena || null,
+              "Buts : " + (match.goals ?? 0),
+              "Tirs : " + (match.shots ?? 0),
+              "Passes : " + (match.assists ?? 0),
+              "Arrêts : " + (match.saves ?? 0)
+            ].filter(Boolean);
+
+            details.textContent = detailParts.join(" · ");
+
+            row.append(heading, details);
+
+            history.appendChild(row);
+
+          });
+
+        }
+
+        content.hidden = false;
+
+        status.textContent =
+          matches.length + " match(s) chargé(s).";
+
+      } catch (error) {
+
+        console.error("Chargement des statistiques :", error);
+
+        status.textContent =
+          error.name === "AbortError"
+            ? "Le chargement a pris trop de temps. Réessaie."
+            : "Impossible de charger les statistiques : " +
+              error.message;
+
+      } finally {
+
+        clearTimeout(timeout);
+
+        refreshButton.disabled = false;
+
+      }
+
+    }
+
+    window.loadRocketStats = loadRocketStats;
+
+    document.getElementById("rocket-stats-refresh")
+      .addEventListener("click", loadRocketStats);
+
+
+    // ========================================
+    // CONNEXION EPIC GAMES
+    // ========================================
 
     (function() {
 
       const login = document.getElementById("epic-login");
-      const loginProfile = document.getElementById("profile-page-login");
+
+      const loginProfile =
+        document.getElementById("profile-page-login");
 
       login.addEventListener("click", function() {
+
         window.location.assign("/api/auth/epic");
+
       });
 
       loginProfile.addEventListener("click", function() {
+
         window.location.assign("/api/auth/epic");
+
       });
 
     })();
 
 
-    // PROFIL EPIC ET DECONNEXION
+    // ========================================
+    // PROFIL EPIC ET DÉCONNEXION
+    // ========================================
 
     (async function() {
 
       const login = document.getElementById("epic-login");
-      const profileBox = document.getElementById("epic-profile");
 
-      const welcome = document.getElementById("epic-welcome");
-      const name = document.getElementById("epic-name");
-      const epicId = document.getElementById("epic-id");
+      const profileBox =
+        document.getElementById("epic-profile");
+
+      const welcome =
+        document.getElementById("epic-welcome");
+
+      const name =
+        document.getElementById("epic-name");
+
+      const epicId =
+        document.getElementById("epic-id");
 
       const profileToggle =
         document.getElementById("epic-profile-toggle");
@@ -744,7 +902,8 @@ document.getElementById("rocket-stats-refresh")
       const profileDetails =
         document.getElementById("epic-profile-details");
 
-      const logout = document.getElementById("epic-logout");
+      const logout =
+        document.getElementById("epic-logout");
 
       const profilePageName =
         document.getElementById("profile-page-name");
@@ -758,41 +917,61 @@ document.getElementById("rocket-stats-refresh")
       const profilePageStatus =
         document.getElementById("profile-page-status");
 
+      const statsStatus =
+        document.getElementById("rocket-stats-status");
 
-      // Afficher le profil
+      const statsRefresh =
+        document.getElementById("rocket-stats-refresh");
+
+      const statsContent =
+        document.getElementById("rocket-stats-content");
+
+
+      // AFFICHER LE PROFIL CONNECTÉ
 
       function showConnectedProfile(player) {
 
         login.hidden = true;
+
         profileBox.hidden = false;
 
         welcome.textContent =
           "Bienvenue " + player.displayName + " !";
 
         name.textContent = player.displayName;
+
         epicId.textContent = player.epicAccountId;
 
-        profilePageName.textContent = player.displayName;
-        profilePageId.textContent = player.epicAccountId;
+        profilePageName.textContent =
+          player.displayName;
+
+        profilePageId.textContent =
+          player.epicAccountId;
 
         profilePageLogin.hidden = true;
 
         profilePageStatus.textContent =
           "Ton compte Epic est connecté.";
 
+        statsRefresh.disabled = false;
+
+        loadRocketStats();
+
       }
 
 
-      // Afficher le mode déconnecté
+      // AFFICHER LE PROFIL DÉCONNECTÉ
 
       function showDisconnectedProfile() {
 
         login.hidden = false;
+
         profileBox.hidden = true;
 
         profileDetails.hidden = true;
 
         profilePageName.textContent = "Non connecté";
+
         profilePageId.textContent = "—";
 
         profilePageLogin.hidden = false;
@@ -800,10 +979,17 @@ document.getElementById("rocket-stats-refresh")
         profilePageStatus.textContent =
           "Connecte ton compte Epic Games.";
 
+        statsContent.hidden = true;
+
+        statsRefresh.disabled = true;
+
+        statsStatus.textContent =
+          "Connecte-toi avec Epic Games pour consulter tes statistiques.";
+
       }
 
 
-      // Ouvrir les détails du profil
+      // OUVRIR LES DÉTAILS DU PROFIL
 
       profileToggle.addEventListener("click", function() {
 
@@ -812,7 +998,7 @@ document.getElementById("rocket-stats-refresh")
       });
 
 
-      // Vérifier le profil sans bloquer la page
+      // VÉRIFIER LE PROFIL EPIC
 
       async function loadProfile() {
 
@@ -833,26 +1019,39 @@ document.getElementById("rocket-stats-refresh")
           });
 
           if (response.status === 401) {
+
             showDisconnectedProfile();
+
             return;
+
           }
 
           if (!response.ok) {
-            throw new Error("Erreur serveur : " + response.status);
+
+            throw new Error(
+              "Erreur serveur : " + response.status
+            );
+
           }
 
           const data = await response.json();
 
           if (!data.authenticated || !data.profile) {
+
             showDisconnectedProfile();
+
             return;
+
           }
 
           showConnectedProfile(data.profile);
 
         } catch(error) {
 
-          console.error("Chargement du profil :", error.message);
+          console.error(
+            "Chargement du profil :",
+            error.message
+          );
 
           showDisconnectedProfile();
 
@@ -865,13 +1064,14 @@ document.getElementById("rocket-stats-refresh")
       }
 
 
-      // DECONNEXION
+      // DÉCONNEXION
 
       logout.addEventListener("click", async function() {
 
         if (logout.disabled) return;
 
         logout.disabled = true;
+
         logout.textContent = "Déconnexion...";
 
         try {
@@ -885,21 +1085,28 @@ document.getElementById("rocket-stats-refresh")
           const data = await response.json();
 
           if (!response.ok || !data.success) {
+
             throw new Error("Déconnexion impossible.");
+
           }
 
-// Retour automatique à l'accueil après déconnexion
+          // RETOUR AUTOMATIQUE À L'ACCUEIL
 
-window.location.replace("/");
-return;
+          window.location.replace("/");
 
         } catch(error) {
 
-          console.error("Erreur de déconnexion :", error);
+          console.error(
+            "Erreur de déconnexion :",
+            error
+          );
 
-          alert("Impossible de te déconnecter. Réessaie.");
+          alert(
+            "Impossible de te déconnecter. Réessaie."
+          );
 
           logout.disabled = false;
+
           logout.textContent = "Déconnexion";
 
         }
@@ -907,7 +1114,7 @@ return;
       });
 
 
-      // Lancement du chargement du profil
+      // LANCER LE CHARGEMENT DU PROFIL
 
       loadProfile();
 
