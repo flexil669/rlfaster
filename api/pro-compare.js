@@ -17,26 +17,46 @@ module.exports = async (req, res) => {
   const base = "https://zsr.octane.gg";
   const normalize = value => String(value || "").normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  // Limite la pression sur le socket sortant de la fonction serverless.
+  // Octane peut renvoyer EBUSY lorsque trop de requêtes sont ouvertes simultanément.
+  let activeRequests = 0;
+  const requestQueue = [];
+  const acquireRequestSlot = async () => {
+    if (activeRequests < 2) { activeRequests++; return; }
+    await new Promise(resolve => requestQueue.push(resolve));
+    activeRequests++;
+  };
+  const releaseRequestSlot = () => {
+    activeRequests--;
+    const next = requestQueue.shift();
+    if (next) next();
+  };
   const safeJson = async (path, params = {}) => {
     const url = new URL(base + path);
     for (const [key, value] of Object.entries(params)) {
       if (value !== undefined && value !== null && value !== "") url.searchParams.set(key, String(value));
     }
     let lastError;
-    for (let attempt = 0; attempt < 2; attempt++) {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      await acquireRequestSlot();
       try {
         const response = await fetch(url, {
           headers: { Accept: "application/json", "User-Agent": "RLFaster/1.0 (+https://www.rlfaster.fr)" },
-          signal: AbortSignal.timeout(12000)
+          signal: AbortSignal.timeout(10000)
         });
         if (!response.ok) throw new Error("Octane.gg HTTP " + response.status);
         return await response.json();
       } catch (error) {
         lastError = error;
-        // Retry only transient network failures and timeouts, not HTTP/API errors.
         if (error.message && error.message.startsWith("Octane.gg HTTP ")) throw error;
-        if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 350));
+        const code = error && error.cause && error.cause.code;
+        const transient = ["EBUSY", "ECONNRESET", "ECONNREFUSED", "EAI_AGAIN", "ETIMEDOUT", "ENOTFOUND"].includes(code) ||
+          error.name === "TimeoutError" || error.name === "AbortError" || error.message === "fetch failed";
+        if (!transient || attempt === 2) break;
+      } finally {
+        releaseRequestSlot();
       }
+      await new Promise(resolve => setTimeout(resolve, 500 * (attempt + 1)));
     }
     throw lastError;
   };
