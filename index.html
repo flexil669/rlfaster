@@ -2347,6 +2347,17 @@ loadRocketStats();
         statsContent.hidden = true;
         connectorCard.hidden = true;
 
+        ["home-player-rank", "home-player-wins", "home-player-goals", "home-player-best-mode"].forEach(id => {
+          const node = document.getElementById(id);
+          if (node) node.textContent = "—";
+        });
+        ["home-player-rank-detail", "home-player-wins-detail", "home-player-goals-detail", "home-player-best-mode-detail"].forEach(id => {
+          const node = document.getElementById(id);
+          if (node) node.textContent = "Connecte-toi pour afficher tes statistiques.";
+        });
+        const homeSource = document.getElementById("home-career-source");
+        if (homeSource) homeSource.textContent = "Connecte-toi avec Epic Games pour afficher tes statistiques.";
+
         statsRefresh.disabled = true;
 
         statsStatus.textContent =
