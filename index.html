@@ -783,6 +783,15 @@
   }
 }
 
+ .pro-2026-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:20px 0}
+ .pro-2026-controls input,.pro-2026-controls select{flex:1;min-width:180px;max-width:100%;margin:0;padding:12px;border:1px solid #345071;border-radius:8px;background:#101a30;color:white}
+ .pro-2026-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+ .pro-2026-card{margin:0;border-top:3px solid #39baff}
+ .pro-2026-card h2{margin:0 0 8px}
+ .pro-2026-card p{margin:6px 0}
+ .pro-2026-card .pro-2026-team{color:white;font-weight:bold}
+ .pro-2026-card .pro-2026-result{color:#ffad58;font-weight:bold}
+ #pros-page a{color:#55c8ff}
 </style>
 </head>
 
@@ -1210,32 +1219,436 @@
     <!-- JOUEURS PROFESSIONNELS -->
 
     <section id="pros-page" class="page">
-
       <h1>Joueurs professionnels 🏆</h1>
-
-      <p>
-        Quelques joueurs à suivre dans la scène compétitive.
-      </p>
-
-      <div class="grid">
-
-        <div class="card">
-          <h2>Zen</h2>
-          <p>Joueur professionnel français.</p>
-        </div>
-
-        <div class="card">
-          <h2>Vatira</h2>
-          <p>Joueur professionnel français.</p>
-        </div>
-
-        <div class="card">
-          <h2>ApparentlyJack</h2>
-          <p>Joueur professionnel international.</p>
-        </div>
-
+      <p>RLCS 2026 · Les 60 joueurs des 20 équipes du championnat du monde, avec leurs résultats et distinctions.</p>
+      <div class="pro-2026-controls">
+        <input id="pro-2026-search" type="search" placeholder="Rechercher un joueur ou une équipe…" aria-label="Rechercher un joueur ou une équipe">
+        <select id="pro-2026-region" aria-label="Filtrer par région"><option value="all">Toutes les régions</option><option value="EU">Europe</option><option value="NA">Amérique du Nord</option><option value="MENA">Moyen-Orient et Afrique du Nord</option><option value="SAM">Amérique du Sud</option><option value="OCE">Océanie</option><option value="APAC">Asie-Pacifique</option><option value="SSA">Afrique subsaharienne</option></select>
       </div>
-
+      <p id="pro-2026-count" class="status" aria-live="polite">60 joueurs</p>
+      <div class="grid pro-2026-grid">
+        <article class="card pro-2026-card" data-region="MENA" data-search="kiileerrz team falcons arabie saoudite">
+          <h2>Kiileerrz</h2>
+          <p class="pro-2026-team">Team Falcons</p>
+          <p class="status">Arabie saoudite · Moyen-Orient et Afrique du Nord</p>
+          <p class="pro-2026-result">Champions du monde 3v3 2026</p>
+          <p>MVP du championnat du monde 2026.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="MENA" data-search="rw9 team falcons arabie saoudite">
+          <h2>Rw9</h2>
+          <p class="pro-2026-team">Team Falcons</p>
+          <p class="status">Arabie saoudite · Moyen-Orient et Afrique du Nord</p>
+          <p class="pro-2026-result">Champions du monde 3v3 2026</p>
+          <p>MVP de la grande finale mondiale.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="MENA" data-search="dralii team falcons maroc / canada">
+          <h2>dralii</h2>
+          <p class="pro-2026-team">Team Falcons</p>
+          <p class="status">Maroc / Canada · Moyen-Orient et Afrique du Nord</p>
+          <p class="pro-2026-result">Champions du monde 3v3 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="NA" data-search="zach spacestation gaming ">
+          <h2>Zach</h2>
+          <p class="pro-2026-team">Spacestation Gaming</p>
+          <p class="status">Amérique du Nord</p>
+          <p class="pro-2026-result">Vice-champions du monde 2026</p>
+          <p>Note BLAST de 7,37 aux Worlds.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="NA" data-search="reveal spacestation gaming ">
+          <h2>reveal</h2>
+          <p class="pro-2026-team">Spacestation Gaming</p>
+          <p class="status">Amérique du Nord</p>
+          <p class="pro-2026-result">Vice-champions du monde 2026</p>
+          <p>Note BLAST de 7,20 aux Worlds.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="NA" data-search="diaz spacestation gaming ">
+          <h2>diaz</h2>
+          <p class="pro-2026-team">Spacestation Gaming</p>
+          <p class="status">Amérique du Nord</p>
+          <p class="pro-2026-result">Vice-champions du monde 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="EU" data-search="vatira karmine corp france">
+          <h2>Vatira</h2>
+          <p class="pro-2026-team">Karmine Corp</p>
+          <p class="status">France · Europe</p>
+          <p class="pro-2026-result">Demi-finalistes des Worlds 2026</p>
+          <p>Meilleure note BLAST aux Worlds (7,39).</p>
+        </article>
+        <article class="card pro-2026-card" data-region="EU" data-search="atow. karmine corp belgique">
+          <h2>Atow.</h2>
+          <p class="pro-2026-team">Karmine Corp</p>
+          <p class="status">Belgique · Europe</p>
+          <p class="pro-2026-result">Demi-finalistes des Worlds 2026</p>
+          <p>Champion du monde 2v2 avec zen.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="EU" data-search="juicy karmine corp france">
+          <h2>juicy</h2>
+          <p class="pro-2026-team">Karmine Corp</p>
+          <p class="status">France · Europe</p>
+          <p class="pro-2026-result">Demi-finalistes des Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="NA" data-search="cheese fut esports ">
+          <h2>CHEESE</h2>
+          <p class="pro-2026-team">FUT Esports</p>
+          <p class="status">Amérique du Nord</p>
+          <p class="pro-2026-result">Demi-finalistes des Worlds 2026</p>
+          <p>Révélation du championnat du monde.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="NA" data-search="chronic fut esports ">
+          <h2>Chronic</h2>
+          <p class="pro-2026-team">FUT Esports</p>
+          <p class="status">Amérique du Nord</p>
+          <p class="pro-2026-result">Demi-finalistes des Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="NA" data-search="jstn. fut esports ">
+          <h2>jstn.</h2>
+          <p class="pro-2026-team">FUT Esports</p>
+          <p class="status">Amérique du Nord</p>
+          <p class="pro-2026-result">Demi-finalistes des Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="NA" data-search="2piece virtus.pro ">
+          <h2>2Piece</h2>
+          <p class="pro-2026-team">Virtus.pro</p>
+          <p class="status">Amérique du Nord</p>
+          <p class="pro-2026-result">Top 6 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="NA" data-search="tawk virtus.pro ">
+          <h2>Tawk</h2>
+          <p class="pro-2026-team">Virtus.pro</p>
+          <p class="status">Amérique du Nord</p>
+          <p class="pro-2026-result">Top 6 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="NA" data-search="wahvey virtus.pro ">
+          <h2>Wahvey</h2>
+          <p class="pro-2026-team">Virtus.pro</p>
+          <p class="status">Amérique du Nord</p>
+          <p class="pro-2026-result">Top 6 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="NA" data-search="atomic nrg états-unis">
+          <h2>Atomic</h2>
+          <p class="pro-2026-team">NRG</p>
+          <p class="status">États-Unis · Amérique du Nord</p>
+          <p class="pro-2026-result">Top 6 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="NA" data-search="beastmode nrg états-unis">
+          <h2>BeastMode</h2>
+          <p class="pro-2026-team">NRG</p>
+          <p class="status">États-Unis · Amérique du Nord</p>
+          <p class="pro-2026-result">Top 6 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="NA" data-search="daniel nrg états-unis">
+          <h2>Daniel</h2>
+          <p class="pro-2026-team">NRG</p>
+          <p class="status">États-Unis · Amérique du Nord</p>
+          <p class="pro-2026-result">Top 6 Worlds 2026</p>
+          <p>Meilleur passeur par match aux Worlds (0,76).</p>
+        </article>
+        <article class="card pro-2026-card" data-region="NA" data-search="firstkiller shopify rebellion états-unis">
+          <h2>Firstkiller</h2>
+          <p class="pro-2026-team">Shopify Rebellion</p>
+          <p class="status">États-Unis · Amérique du Nord</p>
+          <p class="pro-2026-result">Top 8 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="NA" data-search="lj shopify rebellion ">
+          <h2>Lj</h2>
+          <p class="pro-2026-team">Shopify Rebellion</p>
+          <p class="status">Amérique du Nord</p>
+          <p class="pro-2026-result">Top 8 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="NA" data-search="kofyr shopify rebellion ">
+          <h2>kofyr</h2>
+          <p class="pro-2026-team">Shopify Rebellion</p>
+          <p class="status">Amérique du Nord</p>
+          <p class="pro-2026-result">Top 8 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="EU" data-search="nass gentle mates maroc">
+          <h2>nass</h2>
+          <p class="pro-2026-team">Gentle Mates</p>
+          <p class="status">Maroc · Europe</p>
+          <p class="pro-2026-result">Top 8 Worlds 2026</p>
+          <p>Champion du monde 1v1.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="EU" data-search="archie gentle mates ">
+          <h2>Archie</h2>
+          <p class="pro-2026-team">Gentle Mates</p>
+          <p class="status">Europe</p>
+          <p class="pro-2026-result">Top 8 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="EU" data-search="oski gentle mates ">
+          <h2>Oski</h2>
+          <p class="pro-2026-team">Gentle Mates</p>
+          <p class="status">Europe</p>
+          <p class="pro-2026-result">Top 8 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="EU" data-search="zen team vitality france">
+          <h2>zen</h2>
+          <p class="pro-2026-team">Team Vitality</p>
+          <p class="status">France · Europe</p>
+          <p class="pro-2026-result">Top 12 Worlds 2026</p>
+          <p>Champion du monde 2v2 avec Atow.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="EU" data-search="exotiik team vitality france">
+          <h2>ExoTiiK</h2>
+          <p class="pro-2026-team">Team Vitality</p>
+          <p class="status">France · Europe</p>
+          <p class="pro-2026-result">Top 12 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="EU" data-search="stizzy team vitality ">
+          <h2>Stizzy</h2>
+          <p class="pro-2026-team">Team Vitality</p>
+          <p class="status">Europe</p>
+          <p class="pro-2026-result">Top 12 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="MENA" data-search="nwpo twisted minds ">
+          <h2>Nwpo</h2>
+          <p class="pro-2026-team">Twisted Minds</p>
+          <p class="status">Moyen-Orient et Afrique du Nord</p>
+          <p class="pro-2026-result">Top 12 Worlds 2026</p>
+          <p>Note BLAST de 7,30 aux Worlds.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="MENA" data-search="m0nkey m00n twisted minds france">
+          <h2>M0nkey M00n</h2>
+          <p class="pro-2026-team">Twisted Minds</p>
+          <p class="status">France · Moyen-Orient et Afrique du Nord</p>
+          <p class="pro-2026-result">Top 12 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="MENA" data-search="trk511 twisted minds ">
+          <h2>trk511</h2>
+          <p class="pro-2026-team">Twisted Minds</p>
+          <p class="status">Moyen-Orient et Afrique du Nord</p>
+          <p class="pro-2026-result">Top 12 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="SAM" data-search="lostt furia esports ">
+          <h2>Lostt</h2>
+          <p class="pro-2026-team">FURIA Esports</p>
+          <p class="status">Amérique du Sud</p>
+          <p class="pro-2026-result">Top 12 Worlds 2026</p>
+          <p>Meilleur nombre d’arrêts par match aux Worlds (3,19).</p>
+        </article>
+        <article class="card pro-2026-card" data-region="SAM" data-search="yanxnz furia esports ">
+          <h2>yANXNZ</h2>
+          <p class="pro-2026-team">FURIA Esports</p>
+          <p class="status">Amérique du Sud</p>
+          <p class="pro-2026-result">Top 12 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="SAM" data-search="swiftt furia esports ">
+          <h2>swiftt</h2>
+          <p class="pro-2026-team">FURIA Esports</p>
+          <p class="status">Amérique du Sud</p>
+          <p class="pro-2026-result">Top 12 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="EU" data-search="seikoo manchester city esports france">
+          <h2>Seikoo</h2>
+          <p class="pro-2026-team">Manchester City Esports</p>
+          <p class="status">France · Europe</p>
+          <p class="pro-2026-result">Top 12 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="EU" data-search="accro manchester city esports ">
+          <h2>accro</h2>
+          <p class="pro-2026-team">Manchester City Esports</p>
+          <p class="status">Europe</p>
+          <p class="pro-2026-result">Top 12 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="EU" data-search="ejby manchester city esports ">
+          <h2>ejby</h2>
+          <p class="pro-2026-team">Manchester City Esports</p>
+          <p class="status">Europe</p>
+          <p class="pro-2026-result">Top 12 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="SAM" data-search="aztromick mibr ">
+          <h2>AztromicK</h2>
+          <p class="pro-2026-team">MIBR</p>
+          <p class="status">Amérique du Sud</p>
+          <p class="pro-2026-result">Top 16 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="SAM" data-search="reysbull mibr ">
+          <h2>Reysbull</h2>
+          <p class="pro-2026-team">MIBR</p>
+          <p class="status">Amérique du Sud</p>
+          <p class="pro-2026-result">Top 16 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="SAM" data-search="sad mibr ">
+          <h2>Sad</h2>
+          <p class="pro-2026-team">MIBR</p>
+          <p class="status">Amérique du Sud</p>
+          <p class="pro-2026-result">Top 16 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="EU" data-search="joreuz ninjas in pyjamas ">
+          <h2>Joreuz</h2>
+          <p class="pro-2026-team">Ninjas in Pyjamas</p>
+          <p class="status">Europe</p>
+          <p class="pro-2026-result">Top 16 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="EU" data-search="oaly ninjas in pyjamas ">
+          <h2>oaly</h2>
+          <p class="pro-2026-team">Ninjas in Pyjamas</p>
+          <p class="status">Europe</p>
+          <p class="pro-2026-result">Top 16 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="EU" data-search="crr ninjas in pyjamas ">
+          <h2>crr</h2>
+          <p class="pro-2026-team">Ninjas in Pyjamas</p>
+          <p class="status">Europe</p>
+          <p class="pro-2026-result">Top 16 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="SAM" data-search="drufinho bigodes ">
+          <h2>Drufinho</h2>
+          <p class="pro-2026-team">Bigodes</p>
+          <p class="status">Amérique du Sud</p>
+          <p class="pro-2026-result">Top 16 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="SAM" data-search="bemmz bigodes ">
+          <h2>Bemmz</h2>
+          <p class="pro-2026-team">Bigodes</p>
+          <p class="status">Amérique du Sud</p>
+          <p class="pro-2026-result">Top 16 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="SAM" data-search="nxghtt bigodes ">
+          <h2>nxghtt</h2>
+          <p class="pro-2026-team">Bigodes</p>
+          <p class="status">Amérique du Sud</p>
+          <p class="pro-2026-result">Top 16 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="OCE" data-search="torsos wildcard ">
+          <h2>Torsos</h2>
+          <p class="pro-2026-team">Wildcard</p>
+          <p class="status">Océanie</p>
+          <p class="pro-2026-result">Top 16 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="OCE" data-search="fever wildcard ">
+          <h2>Fever</h2>
+          <p class="pro-2026-team">Wildcard</p>
+          <p class="status">Océanie</p>
+          <p class="pro-2026-result">Top 16 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="OCE" data-search="bananahead wildcard ">
+          <h2>Bananahead</h2>
+          <p class="pro-2026-team">Wildcard</p>
+          <p class="status">Océanie</p>
+          <p class="pro-2026-result">Top 16 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="EU" data-search="dorito mate y tapa ">
+          <h2>Dorito</h2>
+          <p class="pro-2026-team">Mate y Tapa</p>
+          <p class="status">Europe</p>
+          <p class="pro-2026-result">Top 18 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="EU" data-search="atomik mate y tapa ">
+          <h2>AtomiK</h2>
+          <p class="pro-2026-team">Mate y Tapa</p>
+          <p class="status">Europe</p>
+          <p class="pro-2026-result">Top 18 Worlds 2026</p>
+          <p>Meilleur nombre de buts par match aux Worlds (1,10).</p>
+        </article>
+        <article class="card pro-2026-card" data-region="EU" data-search="ajg mate y tapa ">
+          <h2>ajg</h2>
+          <p class="pro-2026-team">Mate y Tapa</p>
+          <p class="status">Europe</p>
+          <p class="pro-2026-result">Top 18 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="MENA" data-search="ghaazi r8 esports ">
+          <h2>Ghaazi</h2>
+          <p class="pro-2026-team">R8 Esports</p>
+          <p class="status">Moyen-Orient et Afrique du Nord</p>
+          <p class="pro-2026-result">Top 18 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="MENA" data-search="m7md r8 esports ">
+          <h2>M7md</h2>
+          <p class="pro-2026-team">R8 Esports</p>
+          <p class="status">Moyen-Orient et Afrique du Nord</p>
+          <p class="pro-2026-result">Top 18 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="MENA" data-search="abdullah r8 esports ">
+          <h2>Abdullah</h2>
+          <p class="pro-2026-team">R8 Esports</p>
+          <p class="status">Moyen-Orient et Afrique du Nord</p>
+          <p class="pro-2026-result">Top 18 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="APAC" data-search="kevin tsm ">
+          <h2>Kevin</h2>
+          <p class="pro-2026-team">TSM</p>
+          <p class="status">Asie-Pacifique</p>
+          <p class="pro-2026-result">Top 20 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="APAC" data-search="sphinx tsm ">
+          <h2>Sphinx</h2>
+          <p class="pro-2026-team">TSM</p>
+          <p class="status">Asie-Pacifique</p>
+          <p class="pro-2026-result">Top 20 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="APAC" data-search="catalysm tsm ">
+          <h2>Catalysm</h2>
+          <p class="pro-2026-team">TSM</p>
+          <p class="status">Asie-Pacifique</p>
+          <p class="pro-2026-result">Top 20 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="SSA" data-search="snowyy five fears ">
+          <h2>Snowyy</h2>
+          <p class="pro-2026-team">Five Fears</p>
+          <p class="status">Afrique subsaharienne</p>
+          <p class="pro-2026-result">Top 20 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="SSA" data-search="gunz five fears ">
+          <h2>Gunz</h2>
+          <p class="pro-2026-team">Five Fears</p>
+          <p class="status">Afrique subsaharienne</p>
+          <p class="pro-2026-result">Top 20 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+        <article class="card pro-2026-card" data-region="SSA" data-search="tehqoz five fears ">
+          <h2>TehQoz</h2>
+          <p class="pro-2026-team">Five Fears</p>
+          <p class="status">Afrique subsaharienne</p>
+          <p class="pro-2026-result">Top 20 Worlds 2026</p>
+          <p>Participant au championnat du monde RLCS 2026 avec son équipe.</p>
+        </article>
+      </div>
+      <p class="status">Résultats de septembre 2026. Sources : <a href="https://www.rocketleague.com/competitive/rlcs-2026-world-championship">RLCS officiel</a>, <a href="https://rocketleague.blast.tv/tournaments/rlcs-world-championship-2026/series?view=stats">BLAST</a>, <a href="https://rlprocards.com/event/worlds-2026">Pro Cards / Liquipedia (CC BY-SA 3.0)</a>. Les équipes correspondent aux Worlds, pas nécessairement aux effectifs actuels.</p>
     </section>
 
     <!-- COMPARATEUR -->
@@ -1319,6 +1732,18 @@
     // ========================================
     // ANNUAIRE COMPLET DES JOUEURS PRO RLCS
     // ========================================
+    document.addEventListener("DOMContentLoaded",()=>{
+      const search=document.getElementById("pro-2026-search"), region=document.getElementById("pro-2026-region");
+      const filter=()=>{
+        let count=0;
+        document.querySelectorAll(".pro-2026-card").forEach(card=>{
+          card.hidden=!(card.dataset.search.includes(search.value.trim().toLowerCase())&&(region.value==="all"||card.dataset.region===region.value));
+          if(!card.hidden)count++;
+        });
+        document.getElementById("pro-2026-count").textContent=count+" joueur(s)";
+      };
+      search.addEventListener("input",filter);region.addEventListener("change",filter);
+    });
     let proDirectory = [];
     let proDirectoryLoaded = false;
     const proText = value => value == null || value === "" ? "—" : String(value);
