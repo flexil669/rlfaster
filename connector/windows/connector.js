@@ -77,7 +77,7 @@ function safeInteger(value) {
   return Number.isInteger(value) && value >= 0 ? value : 0;
 }
 
-async function submitMatch(data) {
+async function submitMatch(data, finalState, startedAt) {
   const matchGuid = data && data.MatchGuid;
   if (typeof matchGuid !== "string" || !/^[a-zA-Z0-9_-]{1,64}$/.test(matchGuid)) {
     log("Match ignoré : identifiant de match absent ou invalide.");
@@ -87,7 +87,7 @@ async function submitMatch(data) {
 
   const state = latestState && latestState.MatchGuid === matchGuid
     ? latestState
-    : null;
+    : (finalState && finalState.MatchGuid === matchGuid ? finalState : null);
   if (!state || !state.Game || !Array.isArray(state.Players)) {
     log("Match terminé, mais les dernières statistiques sont indisponibles.");
     return;
@@ -122,9 +122,7 @@ async function submitMatch(data) {
     saves: safeInteger(player.Saves),
     touches: safeInteger(player.Touches),
     demos: safeInteger(player.Demos),
-    started_at: currentMatch && currentMatch.matchGuid === matchGuid
-      ? currentMatch.startedAt
-      : null,
+    started_at: startedAt || null,
     ended_at: new Date().toISOString()
   };
 
@@ -189,8 +187,13 @@ function handleMessage(raw) {
   }
 
   if (message.Event === "MatchEnded") {
-    // Laisse au jeu le temps d'émettre le dernier UpdateState.
-    setTimeout(() => submitMatch(data), 1200);
+    // Conserve un état de secours avant que MatchDestroyed ne puisse l'effacer.
+    const matchGuid = data.MatchGuid;
+    const finalState = latestState;
+    const startedAt = currentMatch && currentMatch.matchGuid === matchGuid
+      ? currentMatch.startedAt
+      : null;
+    setTimeout(() => submitMatch(data, finalState, startedAt), 1200);
     return;
   }
 
