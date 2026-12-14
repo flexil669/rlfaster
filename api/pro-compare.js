@@ -16,7 +16,8 @@ module.exports = async (req, res) => {
 
   const https = require("https");
   const base = "https://zsr.octane.gg";
-  const upstreamAgent = new https.Agent({ keepAlive: false, maxSockets: 2, maxTotalSockets: 2 });
+  // Connexion IPv4 indépendante par requête : évite les sockets/pools partagés du runtime serverless.
+  const upstreamAgent = false;
   const normalize = value => String(value || "").normalize("NFD")
     .replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
@@ -38,6 +39,7 @@ module.exports = async (req, res) => {
     const request = https.request(url, {
       method: "GET",
       agent: upstreamAgent,
+      family: 4,
       headers: {
         Accept: "application/json",
         "User-Agent": "RLFaster/1.0 (+https://www.rlfaster.fr)",
@@ -219,7 +221,7 @@ module.exports = async (req, res) => {
     });
   } catch (error) {
     console.error("Comparateur pro indisponible:", error.message);
-    const causeCode = error && error.cause && error.cause.code;
+    const causeCode = (error && error.cause && error.cause.code) || (error && error.code);
     const isNetworkFailure = error && error.message === "fetch failed";
     const diagnostic = causeCode ? " (" + String(causeCode).slice(0, 40) + ")" : "";
     res.setHeader("Retry-After", "30");
@@ -230,7 +232,7 @@ module.exports = async (req, res) => {
         : isNetworkFailure
           ? "Connexion au serveur Octane.gg impossible" + diagnostic + ". Le service distant ou sa résolution réseau est indisponible."
           : "Octane.gg est indisponible (" + String(error.message || "erreur réseau").slice(0, 100) + "). Réessaie plus tard.",
-      diagnostic: causeCode || "UPSTREAM_ERROR",
+      diagnostic: causeCode || (error && error.message ? String(error.message).slice(0, 100) : "UPSTREAM_ERROR"),
       retryAfterSeconds: 30
     });
   }
