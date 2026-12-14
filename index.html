@@ -569,6 +569,54 @@
   }
 }
 
+/* Comparateur de joueurs professionnels */
+.compare-input-grid {
+  display: grid;
+  grid-template-columns: 110px minmax(0,1fr);
+  align-items: center;
+  gap: 12px;
+  max-width: 620px;
+  margin: 18px 0;
+}
+.compare-input-grid label { color: #c6d7eb; font-weight: 700; }
+.compare-input-grid input {
+  width: 100%; min-width: 0; padding: 12px 14px;
+  color: #f5fbff; background: rgba(5,15,29,.88);
+  border: 1px solid rgba(93,155,205,.42); border-radius: 9px;
+}
+#compare-results { margin-top: 24px; }
+.compare-player-grid {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px;
+}
+.compare-player-card,.compare-analysis {
+  padding: 16px; border-radius: 13px;
+  background: linear-gradient(145deg,rgba(25,48,78,.95),rgba(9,21,40,.96));
+  border: 1px solid rgba(93,155,205,.3);
+}
+.compare-player-card h3 { margin: 0 0 6px; color: #f5fbff; font-size: 21px; }
+.compare-player-card p { margin: 5px 0; color: #b9cce0; }
+.compare-player-card img { width: 64px; height: 64px; object-fit: contain; float: right; }
+.compare-stat-table { display: grid; gap: 8px; margin: 14px 0 22px; }
+.compare-stat-row {
+  display: grid; grid-template-columns: 1fr minmax(80px,1.3fr) 1fr;
+  align-items: center; gap: 8px; padding: 11px 12px;
+  border-radius: 9px; background: rgba(15,34,57,.88);
+  color: #c6d7eb; text-align: center;
+}
+.compare-stat-row strong:first-child { text-align: right; }
+.compare-stat-row strong:last-child { text-align: left; }
+.compare-stat-row .better { color: #55d69a; }
+.compare-stat-label { color: #8fa9c5; font-size: 12px; }
+.compare-analysis { line-height: 1.65; color: #c6d7eb; }
+.compare-analysis ul { padding-left: 20px; }
+.compare-source-note { color: #8fa9c5; font-size: 12px; }
+@media(max-width:600px) {
+  .compare-input-grid { grid-template-columns: 1fr; gap: 7px; }
+  .compare-player-grid { grid-template-columns: 1fr; }
+  .compare-stat-row { grid-template-columns: 1fr 1.2fr 1fr; font-size: 13px; }
+}
+
+
 /* Forme récente : graphique léger, sans bibliothèque externe */
 #rocket-form-panel {
   margin: 18px 0 24px;
@@ -1035,38 +1083,31 @@
 
     <section id="compare-page" class="page">
 
-      <h1>Comparateur ⚡</h1>
+      <h1>Comparateur de joueurs pros ⚡</h1>
+      <p>Compare les performances de deux joueurs de la scène Rocket League compétitive.</p>
 
-      <p>
-        Compare les noms de deux joueurs.
-      </p>
-
-      <div class="card">
-
-        <h2>Choisis tes joueurs</h2>
-
-        <input
-          type="text"
-          id="p1"
-          placeholder="Premier joueur">
-
-        <input
-          type="text"
-          id="p2"
-          placeholder="Deuxième joueur">
-
-        <br><br>
-
-        <button type="button" onclick="comparePlayers()">
-          Comparer
-        </button>
-
-        <p id="result">
-          Entre deux noms de joueurs.
-        </p>
-
+      <div class="card" id="pro-compare-card">
+        <h2>Choisis tes deux joueurs</h2>
+        <div class="compare-input-grid">
+          <label for="p1">Joueur 1</label>
+          <input type="search" id="p1" placeholder="Ex. Zen" autocomplete="off" maxlength="60">
+          <label for="p2">Joueur 2</label>
+          <input type="search" id="p2" placeholder="Ex. Vatira" autocomplete="off" maxlength="60">
+        </div>
+        <button type="button" id="compare-submit" onclick="comparePlayers()">Comparer les joueurs</button>
+        <p id="result" class="status" role="status" aria-live="polite">Entre deux pseudos de joueurs professionnels.</p>
+        <div id="compare-results" hidden>
+          <div class="compare-player-grid">
+            <article class="compare-player-card" id="compare-player-one"></article>
+            <article class="compare-player-card" id="compare-player-two"></article>
+          </div>
+          <h2>Comparaison des statistiques</h2>
+          <div id="compare-stat-table" class="compare-stat-table"></div>
+          <h2>Analyse RLFaster</h2>
+          <div id="compare-analysis" class="compare-analysis"></div>
+          <p id="compare-source-note" class="compare-source-note"></p>
+        </div>
       </div>
-
     </section>
 
     <!-- CLASSEMENTS -->
@@ -1134,16 +1175,136 @@
     // COMPARATEUR
     // ========================================
 
-    window.comparePlayers = function() {
+    window.comparePlayers = async function() {
+      const first = document.getElementById("p1").value.trim();
+      const second = document.getElementById("p2").value.trim();
+      const status = document.getElementById("result");
+      const button = document.getElementById("compare-submit");
+      const results = document.getElementById("compare-results");
 
-      const a = document.getElementById("p1").value.trim();
-      const b = document.getElementById("p2").value.trim();
+      results.hidden = true;
+      if (!first || !second) {
+        status.textContent = "Renseigne les deux pseudos pour lancer la comparaison.";
+        return;
+      }
+      if (first.toLowerCase() === second.toLowerCase()) {
+        status.textContent = "Choisis deux joueurs différents.";
+        return;
+      }
 
-      document.getElementById("result").textContent =
-        a && b
-          ? "Comparaison demandée : " + a + " / " + b
-          : "Entre deux noms de joueurs.";
+      button.disabled = true;
+      status.textContent = "Recherche des joueurs et récupération des statistiques compétitives…";
 
+      try {
+        const response = await fetch(
+          "/api/pro-compare?player1=" + encodeURIComponent(first) +
+          "&player2=" + encodeURIComponent(second),
+          { headers: { Accept: "application/json" }, cache: "no-store" }
+        );
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok || !payload.success) {
+          throw new Error(payload.error || "Comparaison indisponible.");
+        }
+
+        const players = payload.players || [];
+        if (players.length !== 2) throw new Error("Les profils demandés n'ont pas pu être identifiés.");
+
+        const renderPlayer = (containerId, player) => {
+          const container = document.getElementById(containerId);
+          container.replaceChildren();
+          if (player.image) {
+            const img = document.createElement("img");
+            img.src = player.image;
+            img.alt = "";
+            img.loading = "lazy";
+            img.onerror = () => img.remove();
+            container.appendChild(img);
+          }
+          const title = document.createElement("h3");
+          title.textContent = player.name || player.tag || "Joueur";
+          const team = document.createElement("p");
+          team.textContent = player.team || "Équipe non renseignée";
+          const country = document.createElement("p");
+          country.textContent = player.country || "Pays non renseigné";
+          const activity = document.createElement("p");
+          activity.textContent = player.active === false ? "Statut : inactif" : "Joueur professionnel référencé";
+          container.append(title, team, country, activity);
+        };
+        renderPlayer("compare-player-one", players[0]);
+        renderPlayer("compare-player-two", players[1]);
+
+        const metrics = [
+          ["Matchs", "games"], ["Victoires", "wins"], ["Buts", "goals"],
+          ["Passes décisives", "assists"], ["Arrêts", "saves"], ["Tirs", "shots"],
+          ["Score", "score"]
+        ];
+        const table = document.getElementById("compare-stat-table");
+        table.replaceChildren();
+        const available = [];
+        metrics.forEach(([label,key]) => {
+          const a = Number(players[0].stats?.[key]);
+          const b = Number(players[1].stats?.[key]);
+          const hasA = Number.isFinite(a) && players[0].stats?.[key] != null;
+          const hasB = Number.isFinite(b) && players[1].stats?.[key] != null;
+          if (!hasA && !hasB) return;
+          const row = document.createElement("div");
+          row.className = "compare-stat-row";
+          const left = document.createElement("strong");
+          const middle = document.createElement("span");
+          middle.className = "compare-stat-label";
+          const right = document.createElement("strong");
+          left.textContent = hasA ? a.toLocaleString("fr-FR") : "—";
+          right.textContent = hasB ? b.toLocaleString("fr-FR") : "—";
+          middle.textContent = label;
+          if (hasA && hasB && a !== b) {
+            (a > b ? left : right).classList.add("better");
+          }
+          row.append(left,middle,right);
+          table.appendChild(row);
+          if (hasA && hasB && a !== b) {
+            available.push({label,a,b,winner:a>b?players[0].name:players[1].name});
+          }
+        });
+
+        const analysis = document.getElementById("compare-analysis");
+        analysis.replaceChildren();
+        const intro = document.createElement("p");
+        if (available.length) {
+          const winsByPlayer = {};
+          available.forEach(item => winsByPlayer[item.winner] = (winsByPlayer[item.winner] || 0) + 1);
+          const ranked = Object.entries(winsByPlayer).sort((a,b)=>b[1]-a[1]);
+          intro.textContent = ranked.length && ranked[0][1] > available.length/2
+            ? ranked[0][0] + " domine davantage les indicateurs chiffrés disponibles (" + ranked[0][1] + " avantage(s) sur " + available.length + ")."
+            : "Les indicateurs sont partagés : aucun joueur ne domine clairement toutes les statistiques disponibles.";
+        } else {
+          intro.textContent = "Les statistiques comparables sont insuffisantes pour désigner un avantage objectif.";
+        }
+        analysis.appendChild(intro);
+
+        const list = document.createElement("ul");
+        available.forEach(item => {
+          const li = document.createElement("li");
+          const diff = Math.abs(item.a-item.b);
+          li.textContent = item.winner + " a l'avantage en " + item.label.toLowerCase() +
+            " (" + diff.toLocaleString("fr-FR") + " de plus dans les données disponibles).";
+          list.appendChild(li);
+        });
+        if (available.length) analysis.appendChild(list);
+
+        const caveat = document.createElement("p");
+        caveat.textContent = "Le meilleur choix dépend aussi du rôle, du style de jeu, de la régularité et du niveau des compétitions. Les totaux bruts ne suffisent pas à mesurer à eux seuls le niveau d'un joueur.";
+        analysis.appendChild(caveat);
+
+        document.getElementById("compare-source-note").textContent =
+          "Source : base compétitive Octane.gg. Les statistiques absentes ne sont pas estimées. " +
+          (payload.updatedAt ? "Données consultées le " + new Date(payload.updatedAt).toLocaleDateString("fr-FR") + "." : "");
+        results.hidden = false;
+        status.textContent = "Comparaison terminée.";
+      } catch (error) {
+        status.textContent = error.message || "Impossible de comparer ces joueurs pour le moment.";
+      } finally {
+        button.disabled = false;
+      }
     };
 
 
