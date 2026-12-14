@@ -75,7 +75,8 @@ module.exports = async (req, res) => {
           season: latestYear,
           active: Boolean(latest && latest.live) || latestYear === String(new Date().getFullYear()),
           rank: latest && Number.isFinite(Number(latest.rank)) ? Number(latest.rank) : null,
-          cards: years.length
+          cards: years.length,
+          seasons: years
         };
       }).filter(item => item.name);
       entries.sort((a,b) => (b.rating ?? -1) - (a.rating ?? -1) || a.name.localeCompare(b.name));
@@ -183,6 +184,9 @@ module.exports = async (req, res) => {
         ratingSeason: season,
         ratingOffense: card && Number.isFinite(Number(card.off)) ? Number(card.off) : null,
         ratingDefense: card && Number.isFinite(Number(card.def)) ? Number(card.def) : null,
+        card: card || null,
+        attributes: (profile.attributes || {})[season] || {},
+        replayStats: raw,
         stats: {
           season,
           games: validGames,
