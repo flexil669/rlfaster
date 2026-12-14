@@ -8,7 +8,7 @@ module.exports = async (req, res) => {
     return send(405, { success: false, error: "Méthode non autorisée." });
   }
 
-  const clean = value => String(value || "").trim().replace(/\\s+/g, " ").slice(0, 60);
+  const clean = value => String(value || "").trim().replace(/\s+/g, " ").slice(0, 60);
   const names = [clean(req.query?.player1), clean(req.query?.player2)];
   if (!names[0] || !names[1] || names[0].toLowerCase() === names[1].toLowerCase()) {
     return send(400, { success: false, error: "Indique deux pseudos différents." });
@@ -16,7 +16,7 @@ module.exports = async (req, res) => {
 
   const base = "https://zsr.octane.gg";
   const normalize = value => String(value || "").normalize("NFD")
-    .replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    .replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
   const safeJson = async (path, params = {}) => {
     const url = new URL(base + path);
     for (const [key, value] of Object.entries(params)) {
