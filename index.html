@@ -792,6 +792,7 @@
  .pro-2026-card .pro-2026-team{color:white;font-weight:bold}
  .pro-2026-card .pro-2026-result{color:#ffad58;font-weight:bold}
  #pros-page a{color:#55c8ff}
+.pro-2026-ranking{font-weight:800;color:#55c8ff;font-size:15px}
 </style>
 </head>
 
@@ -1225,6 +1226,7 @@
         <input id="pro-2026-search" type="search" placeholder="Rechercher un joueur ou une équipe…" aria-label="Rechercher un joueur ou une équipe">
         <select id="pro-2026-region" aria-label="Filtrer par région"><option value="all">Toutes les régions</option><option value="EU">Europe</option><option value="NA">Amérique du Nord</option><option value="MENA">Moyen-Orient et Afrique du Nord</option><option value="SAM">Amérique du Sud</option><option value="OCE">Océanie</option><option value="APAC">Asie-Pacifique</option><option value="SSA">Afrique subsaharienne</option></select>
       </div>
+      <p id="pro-2026-ranking-status" class="status" role="status">Chargement du classement individuel RLCS 2026…</p>
       <p id="pro-2026-count" class="status" aria-live="polite">60 joueurs</p>
       <div class="grid pro-2026-grid">
         <article class="card pro-2026-card" data-region="MENA" data-search="kiileerrz team falcons arabie saoudite">
@@ -1743,6 +1745,29 @@
         document.getElementById("pro-2026-count").textContent=count+" joueur(s)";
       };
       search.addEventListener("input",filter);region.addEventListener("change",filter);
+      const grid=document.querySelector(".pro-2026-grid");
+      const status=document.getElementById("pro-2026-ranking-status");
+      const normalizeName=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+      async function rankPlayers(){
+        try{
+          const response=await fetch("/api/pro-compare?mode=directory&season=2026");
+          const data=await response.json();
+          if(!response.ok||!data.success)throw Error("Classement indisponible");
+          const players=new Map((data.players||[]).filter(p=>p.season==="2026"&&p.rating!=null&&Number.isFinite(Number(p.rating))).map(p=>[normalizeName(p.name),p]));
+          const cards=Array.from(grid.querySelectorAll(".pro-2026-card")).map((card,index)=>({card,index,player:players.get(normalizeName(card.querySelector("h2").textContent))}));
+          cards.sort((a,b)=>(b.player?.rating??-Infinity)-(a.player?.rating??-Infinity)||(a.player?.rank??Infinity)-(b.player?.rank??Infinity)||a.index-b.index);
+          let ranked=0;
+          cards.forEach(({card,player})=>{
+            const label=document.createElement("p");
+            label.className="pro-2026-ranking";
+            label.textContent=player?"#"+(++ranked)+" · Note RLCS 2026 : "+Number(player.rating).toLocaleString("fr-FR"):"Non classé · note 2026 indisponible";
+            card.prepend(label);grid.appendChild(card);
+          });
+          status.textContent=ranked+" joueurs classés par note individuelle Pro Cards 2026. Les joueurs sans note sont placés à la fin, sans rang.";
+          filter();
+        }catch(error){status.textContent="Notes individuelles indisponibles pour le moment. Affichage par résultat d’équipe aux Worlds.";}
+      }
+      rankPlayers();
     });
     let proDirectory = [];
     let proDirectoryLoaded = false;
