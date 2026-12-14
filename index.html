@@ -1321,7 +1321,15 @@
           explanation.appendChild(proEl("p",null,"Échelle Pro Cards : 80 correspond à la moyenne des professionnels de la saison. Ces attributs sont des indicateurs de profil, pas une preuve isolée de supériorité."));
           content.appendChild(explanation);
         }
+        if (card.top_result) content.appendChild(proEl("p","pro-detail-panel","Meilleur résultat de la saison : "+card.top_result));
         if (Array.isArray(card.awards) && card.awards.length) content.appendChild(proEl("p","pro-detail-panel","Distinctions : "+card.awards.join(" · ")));
+        const extraStats = Object.entries(stats).filter(([key]) => !["games","win_rate","goals_per_game","assists_per_game","saves_per_game","shots_per_game","shooting_pct","score_per_game","demos_per_game","game_mvps","team"].includes(key));
+        if (extraStats.length) {
+          const extra = proEl("div","pro-detail-panel");
+          extra.appendChild(proEl("h4",null,"Autres statistiques de replay"));
+          extraStats.forEach(([key,value])=>extra.appendChild(proEl("div","pro-detail-row",key.replace(/_/g," ")+" : "+proText(value))));
+          content.appendChild(extra);
+        }
         const results=(profile.results||[]).filter(item=>String(item.season)===String(year));
         if(results.length){
           content.appendChild(proEl("h3",null,"Résultats en compétition"));
@@ -1338,9 +1346,25 @@
         const panel=proEl("div","pro-detail-panel");panel.append(proEl("div",null,label),proEl("strong",null,proText(value)));career.appendChild(panel);
       });
       root.append(proEl("h3",null,"Palmarès carrière"),career);
+      const h2h=profile.head_to_head_all_time||{};
+      if (h2h.wins != null || h2h.losses != null) {
+        root.appendChild(proEl("p","pro-detail-panel","Face-à-face carrière : "+proText(h2h.wins)+" victoires · "+proText(h2h.losses)+" défaites"+(h2h.rank?" · rang #"+h2h.rank+" sur "+proText(h2h.of):"")+"."));
+      }
       const awards=profile.season_awards||{};
       const awardLines=Object.entries(awards).filter(([,count])=>Number(count)>0).map(([name,count])=>name+" × "+count);
       if(awardLines.length)root.appendChild(proEl("p","pro-detail-panel","Distinctions carrière : "+awardLines.join(" · ")));
+      const rosterHistory = Array.isArray(profile.rosters) ? profile.rosters : [];
+      if (rosterHistory.length) {
+        root.appendChild(proEl("h3",null,"Historique des équipes"));
+        const rosterBox=proEl("div","pro-detail-panel");
+        rosterHistory.slice().reverse().forEach(item=>{
+          const link=proEl("a",null,"Saison "+proText(item.season)+" · "+(item.team || "Équipe"));
+          if(item.url){link.href=item.url;link.target="_blank";link.rel="noopener noreferrer";}
+          rosterBox.appendChild(link);
+          rosterBox.appendChild(proEl("div",null," "));
+        });
+        root.appendChild(rosterBox);
+      }
       if(profile.url){const link=proEl("a",null,"Ouvrir le profil Pro Cards complet");link.href=profile.url;link.target="_blank";link.rel="noopener noreferrer";root.appendChild(link);}
     }
     document.addEventListener("DOMContentLoaded",()=>{
