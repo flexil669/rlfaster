@@ -170,12 +170,26 @@ module.exports = async (req, res) => {
       order: "mmr.desc"
     });
 
-    // Charger les trois sources
-    const [matchResult, careerRows, ranks] = await Promise.all([
+    // Ne jamais renvoyer le jeton ni son empreinte. La lecture de son
+    // état est facultative et ne doit pas bloquer les autres statistiques.
+    const connectorParams = new URLSearchParams({
+      select: "expires_at,last_used_at",
+      epic_account_id: `eq.${accountId}`,
+      limit: "1"
+    });
+    const [matchResult, careerRows, ranks, connectorRows] = await Promise.all([
       getPagedRows("rocket_league_matches", matchParams),
       getRows("rocket_league_profile_snapshots", careerParams),
-      getRows("rocket_league_rank_snapshots", rankParams)
+      getRows("rocket_league_rank_snapshots", rankParams),
+      getRows("rocket_league_connector_tokens", connectorParams).catch(() => null)
     ]);
+    const connectorRow = connectorRows && connectorRows[0];
+    const connector = connectorRows === null ? { status: "unavailable" } :
+      connectorRow ? {
+        status: Date.parse(connectorRow.expires_at) > Date.now() ? "active" : "expired",
+        expires_at: connectorRow.expires_at,
+        last_used_at: connectorRow.last_used_at
+      } : { status: "not_configured" };
 
     const allMatches = matchResult.rows;
     const matches = allMatches.slice(0, 100);
@@ -212,7 +226,8 @@ module.exports = async (req, res) => {
 
       career,
       ranks,
-      matches
+      matches,
+      connector
     });
 
   } catch (error) {

@@ -103,7 +103,7 @@ module.exports = async (req, res) => {
       success: true,
       connector_token: connectorToken,
       expires_at: expiresAt,
-      message: "Copie ce jeton dans le connecteur. Il ne sera plus affiché."
+      message: "Copie ce jeton dans le connecteur. Il ne sera plus affiché. Sa validité est prolongée de 90 jours après chaque match enregistré."
     });
   } catch (error) {
     console.error("Erreur jeton connecteur :", error.message);

@@ -1,4 +1,5 @@
 const crypto = require("crypto");
+const TOKEN_DURATION_MS = 90 * 24 * 60 * 60 * 1000;
 
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
@@ -37,7 +38,7 @@ module.exports = async (req, res) => {
 
     const tokenHash = crypto.createHash("sha256").update(connectorToken).digest("hex");
     const tokenParams = new URLSearchParams({
-      select: "epic_account_id",
+      select: "epic_account_id,expires_at",
       token_hash: `eq.${tokenHash}`,
       expires_at: `gt.${new Date().toISOString()}`,
       limit: "1"
@@ -154,18 +155,38 @@ module.exports = async (req, res) => {
       return res.status(502).json({ error: "Impossible d'enregistrer le match." });
     }
 
-    // Mise à jour indicative de la dernière utilisation du jeton.
-    const updateResponse = await fetch(
-      `${databaseUrl}/rest/v1/rocket_league_connector_tokens?epic_account_id=eq.${encodeURIComponent(accountId)}`,
-      {
-        method: "PATCH",
-        headers: { ...headers, Prefer: "return=minimal" },
-        body: JSON.stringify({ last_used_at: new Date().toISOString() })
-      }
-    );
+    // Prolonger la validité de 90 jours après un match accepté, sans
+    // modifier le secret conservé sur le PC. Un jeton remplacé ou expiré
+    // entre-temps ne peut pas être renouvelé par cette requête.
+    const usedAt = new Date();
+    const usedAtIso = usedAt.toISOString();
+    const expiresAt = new Date(Math.max(
+      usedAt.getTime() + TOKEN_DURATION_MS,
+      Date.parse(tokenRows[0].expires_at) || 0
+    )).toISOString();
+    const renewParams = new URLSearchParams({
+      epic_account_id: `eq.${accountId}`,
+      token_hash: `eq.${tokenHash}`,
+      expires_at: `gt.${usedAtIso}`,
+      or: `(last_used_at.is.null,last_used_at.lt.${usedAtIso})`
+    });
 
-    if (!updateResponse.ok) {
-      console.error("Impossible de mettre à jour last_used_at :", updateResponse.status);
+    try {
+      const updateResponse = await fetch(
+        `${databaseUrl}/rest/v1/rocket_league_connector_tokens?${renewParams}`,
+        {
+          method: "PATCH",
+          headers: { ...headers, Prefer: "return=minimal" },
+          body: JSON.stringify({ last_used_at: usedAtIso, expires_at: expiresAt })
+        }
+      );
+      if (!updateResponse.ok) {
+        console.error("Impossible de prolonger le jeton :", updateResponse.status);
+      }
+    } catch (error) {
+      // Un échec du renouvellement ne doit pas faire croire au connecteur
+      // que le match, déjà enregistré, a échoué.
+      console.error("Renouvellement du jeton impossible :", error.message);
     }
 
     return res.status(200).json({

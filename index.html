@@ -949,7 +949,7 @@
         <p>RLFaster ne vend pas tes données personnelles et ne les utilise pas pour te discriminer. Les données ne doivent être accessibles qu'aux personnes et prestataires qui en ont besoin pour faire fonctionner et sécuriser le service.</p>
 
         <h3>Connexion Epic Games et sécurité</h3>
-        <p>La connexion passe par le mécanisme d'authentification Epic Games. RLFaster ne te demande pas ton mot de passe Epic Games. Une session de connexion est matérialisée par un cookie de session sécurisé, prévu pour expirer après 30 jours. Le jeton du connecteur Windows est conçu pour expirer après 90 jours ; le serveur en conserve une empreinte cryptographique plutôt que le jeton en clair. Ne communique jamais ce jeton à une autre personne.</p>
+        <p>La connexion passe par le mécanisme d'authentification Epic Games. RLFaster ne te demande pas ton mot de passe Epic Games. Une session de connexion est matérialisée par un cookie de session sécurisé, prévu pour expirer après 30 jours. La validité du jeton du connecteur Windows est prolongée de 90 jours après chaque match enregistré ; il expire après 90 jours sans utilisation. Le serveur en conserve une empreinte cryptographique plutôt que le jeton en clair. Ne communique jamais ce jeton à une autre personne.</p>
         <p>Des mesures techniques sont mises en place pour limiter l'accès aux données et protéger les sessions. Aucun service en ligne ne pouvant garantir une sécurité absolue, évite de transmettre des informations sensibles qui ne sont pas nécessaires.</p>
 
         <h3>Hébergement et services tiers</h3>
@@ -957,7 +957,7 @@
         <p>RLFaster est un projet indépendant et n'est ni affilié, ni approuvé, ni sponsorisé par Psyonix ou Epic Games. Rocket League, Epic Games et les éléments associés restent la propriété de leurs détenteurs respectifs.</p>
 
         <h3>Durée de conservation</h3>
-        <p>Les cookies de session expirent au plus tard après 30 jours et les jetons du connecteur après 90 jours. Les statistiques et l'historique transmis peuvent être conservés tant qu'ils sont nécessaires à l'affichage et au fonctionnement du compte. Une durée de conservation définitive et une procédure automatisée de suppression du compte ne sont pas encore garanties par l'interface actuelle ; évite donc de transmettre des données qui ne sont pas nécessaires.</p>
+        <p>Les cookies de session expirent au plus tard après 30 jours. Les jetons du connecteur expirent après 90 jours sans utilisation et sont invalidés si un nouveau jeton est généré. Les statistiques et l'historique transmis peuvent être conservés tant qu'ils sont nécessaires à l'affichage et au fonctionnement du compte. Une durée de conservation définitive et une procédure automatisée de suppression du compte ne sont pas encore garanties par l'interface actuelle ; évite donc de transmettre des données qui ne sont pas nécessaires.</p>
 
         <h3>Tes droits et tes choix</h3>
         <p>Selon la réglementation applicable, notamment le RGPD si tu résides dans l'Union européenne, tu peux demander l'accès à tes données, leur rectification, leur effacement, la limitation de leur traitement, t'opposer à certains traitements et demander la portabilité lorsque ce droit s'applique. Tu peux aussi retirer ton autorisation de connexion en cessant d'utiliser la connexion Epic Games et en te déconnectant. Pour exercer tes droits, contacte l'éditeur du site par les coordonnées qui doivent être indiquées dans les mentions légales. Tu peux également adresser une réclamation à la CNIL en France.</p>
@@ -1210,6 +1210,8 @@
           <div class="card" id="rocket-connector-card" hidden>
             <h2>Connecteur Windows (expérimental)</h2>
             <p>Le connecteur facultatif récupère les statistiques détaillées des matchs depuis Rocket League sur ton PC Windows.</p>
+            <p>La validité du jeton est prolongée automatiquement de 90 jours après chaque match enregistré. Aucun changement de jeton sur ton PC n’est nécessaire tant qu’il reste actif.</p>
+            <p class="status" id="rocket-connector-validity" aria-live="polite">Vérification du jeton…</p>
             <button type="button" id="rocket-connector-token-create">Générer le jeton du connecteur</button>
             <p class="status" id="rocket-connector-token-status" aria-live="polite">Le jeton sera affiché une seule fois.</p>
             <div id="rocket-connector-token-result" hidden>
@@ -2285,6 +2287,34 @@
     let statsAuthenticated = false;
     let statsInFlight = false;
     let statsLastAttempt = 0;
+    let connectorHealth = null;
+    let connectorStatusVersion = 0;
+
+    function displayConnectorHealth(info) {
+      connectorHealth = info || null;
+      const node = document.getElementById("rocket-connector-validity");
+      const button = document.getElementById("rocket-connector-token-create");
+      if (!node || !button) return;
+      const formatDate = value => {
+        const date = new Date(value);
+        return value && Number.isFinite(date.getTime())
+          ? date.toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" })
+          : "—";
+      };
+      if (info?.status === "active") {
+        node.textContent = "Jeton actif · Valide jusqu’au " + formatDate(info.expires_at) +
+          " · Dernier match transmis : " + formatDate(info.last_used_at);
+      } else if (info?.status === "expired") {
+        node.textContent = "Jeton expiré. Génère un nouveau jeton et installe-le sur ton PC.";
+      } else if (info?.status === "not_configured") {
+        node.textContent = "Aucun jeton configuré.";
+      } else {
+        node.textContent = "État du jeton indisponible.";
+      }
+      if (!button.disabled) {
+        button.textContent = info?.status === "active" ? "Remplacer le jeton" : "Générer le jeton du connecteur";
+      }
+    }
     async function loadRocketStats() {
       if (!statsAuthenticated || statsInFlight) return;
 
@@ -2298,6 +2328,7 @@
       }
 
       statsInFlight = true;
+      const connectorVersionAtStart = connectorStatusVersion;
       statsLastAttempt = Date.now();
       status.textContent = content.hidden ? "Chargement des statistiques..." : "Actualisation des statistiques…";
       refreshButton.disabled = true;
@@ -2342,6 +2373,11 @@
         }
 
         if (!statsAuthenticated) return;
+        // Ignorer une réponse lancée avant la création d'un nouveau jeton.
+        if (connectorVersionAtStart === connectorStatusVersion &&
+            !document.getElementById("rocket-connector-token-create").disabled) {
+          displayConnectorHealth(data.connector);
+        }
         const stats = data.stats;
 
         const values = {
@@ -3040,6 +3076,10 @@ loadRocketStats();
 
         statsContent.hidden = true;
         connectorCard.hidden = true;
+        connectorTokenResult.hidden = true;
+        connectorTokenInput.value = "";
+        connectorStatusVersion++;
+        displayConnectorHealth(null);
 
         ["home-player-rank", "home-player-wins", "home-player-goals", "home-player-best-mode"].forEach(id => {
           const node = document.getElementById(id);
@@ -3139,6 +3179,9 @@ loadRocketStats();
 
       connectorTokenCreate.addEventListener("click", async function() {
 
+        if (connectorHealth?.status !== "not_configured" &&
+            !window.confirm("Créer un nouveau jeton désactive l’ancien. Si ton connecteur fonctionne déjà, tu n’as pas besoin de le remplacer. Continuer ?")) return;
+        connectorStatusVersion++;
         connectorTokenCreate.disabled = true;
         connectorTokenCreate.textContent = "Création...";
         connectorTokenStatus.textContent = "Création du jeton sécurisé...";
@@ -3161,7 +3204,8 @@ loadRocketStats();
           connectorTokenResult.hidden = false;
           connectorTokenStatus.textContent =
             "Jeton créé. Il ne sera plus réaffiché après avoir quitté cette page.";
-          connectorTokenCreate.textContent = "Renouveler le jeton";
+          displayConnectorHealth({ status: "active", expires_at: data.expires_at, last_used_at: null });
+          connectorTokenCreate.textContent = "Remplacer le jeton";
         } catch (error) {
           connectorTokenStatus.textContent = error.message;
           connectorTokenCreate.textContent = "Réessayer";

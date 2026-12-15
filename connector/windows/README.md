@@ -16,7 +16,7 @@ L'API Stats locale fournit ces statistiques en direct. Elle ne fournit pas le MM
 4. Laisser temporairement `playerPrimaryId` et `playerName` vides pour le premier lancement.
 5. Ouvrir PowerShell dans ce dossier et exécuter `npm install`, puis `npm start`. Lors du premier match, le connecteur affiche les noms et identifiants de plateforme détectés. Arrêter le programme, copier l'identifiant correspondant à ton joueur dans `playerPrimaryId` de `config.json`, puis relancer `npm start`. Le nom exact peut aussi être utilisé dans `playerName`, mais l'identifiant est préférable.
 
-Le jeton est conservé uniquement dans le fichier local `config.json`, ignoré par Git. Ne le partage pas.
+Le jeton est conservé uniquement dans le fichier local `config.json`, ignoré par Git. Ne le partage pas. Après chaque match enregistré, RLFaster prolonge sa validité de 90 jours sans changer le jeton sur le PC. Après 90 jours sans match enregistré, ou si tu génères un nouveau jeton, tu dois configurer le nouveau jeton manuellement.
 
 ## Activer l'API Stats de Rocket League
 
