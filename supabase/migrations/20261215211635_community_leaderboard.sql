@@ -19,7 +19,7 @@ create or replace function public.rlfaster_community_leaderboard(
   p_limit integer default 25
 )
 returns table (
-  position bigint, display_name text, matches bigint, wins bigint,
+  "position" bigint, display_name text, matches bigint, wins bigint,
   goals bigint, shots bigint, assists bigint, saves bigint, win_rate numeric,
   total_players bigint
 )
@@ -60,15 +60,15 @@ as $$
             when 'win_rate' then a.win_rate
           end desc,
           a.wins desc, a.matches desc, a.display_name asc, a.epic_account_id asc
-      ) as position,
+      ) as "position",
       a.display_name, a.matches, a.wins, a.goals, a.shots,
       a.assists, a.saves, a.win_rate, count(*) over () as total_players
     from aggregates a
   )
-  select r.position, r.display_name, r.matches, r.wins, r.goals,
+  select r."position", r.display_name, r.matches, r.wins, r.goals,
     r.shots, r.assists, r.saves, r.win_rate, r.total_players
   from ranked r
-  order by r.position
+  order by r."position"
   limit greatest(1, least(coalesce(p_limit, 25), 100))
   offset greatest(0, least(coalesce(p_offset, 0), 100000));
 $$;
