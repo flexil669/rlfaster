@@ -1033,7 +1033,7 @@
 
         <h2>Politique de confidentialité</h2>
         <h3>Données susceptibles d'être traitées</h3>
-        <p>Lorsque tu te connectes avec Epic Games, RLFaster traite les informations nécessaires à l'authentification, notamment ton identifiant de compte Epic et ton pseudonyme. Si tu utilises les fonctions de statistiques et le connecteur, le site peut également recevoir les données de matchs que tu lui transmets : résultats, rangs, MMR, playlist et statistiques de partie. Les données techniques indispensables au fonctionnement et à la sécurité du service peuvent aussi être traitées par l'hébergeur.</p>
+        <p>Lorsque tu te connectes avec Epic Games, RLFaster traite les informations nécessaires à l'authentification, notamment ton identifiant de compte Epic et ton pseudonyme. Si tu utilises les fonctions de statistiques et le connecteur, le site peut également recevoir les données de matchs que tu lui transmets : résultats, rangs, MMR, playlist et statistiques de partie. Le module de rang facultatif lit le journal de jeu sur ton PC et transmet uniquement le palier, le MMR, le mode, la date du relevé et une empreinte de ton identifiant Epic pour vérifier le compte ; il ne transmet pas le journal complet. Les données techniques indispensables au fonctionnement et à la sécurité du service peuvent aussi être traitées par l'hébergeur.</p>
         <h3>Pourquoi ces données sont-elles utilisées ?</h3>
         <ul>
           <li>Authentifier ta session et afficher ton profil connecté.</li>
@@ -1281,9 +1281,7 @@
 <!-- MMR -->
 <h2>Mes rangs et MMR 🎯</h2>
 
-<p class="status">
-  Classements par playlist.
-</p>
+<p class="status" id="rank-sync-status" role="status">En attente du suivi automatique des rangs.</p>
 
 <div id="rocket-ranks" class="stats-grid"></div>
 
@@ -1308,6 +1306,10 @@
             <p>Le connecteur facultatif récupère les statistiques détaillées de tes matchs sur Windows et démarre automatiquement en arrière-plan.</p>
             <a class="connector-download-link" href="https://github.com/flexil669/rlfaster/releases/download/connector-v1.0.0/RLFaster-Connecteur.exe">Télécharger le connecteur Windows (64 bits)</a>
             <p class="status">Windows 10/11 · Version bêta non signée. Si ton connecteur fonctionne déjà, conserve-le.</p>
+            <h3>Suivi automatique des rangs (bêta)</h3>
+            <p>Pour l'ancien connecteur Node.js sur PC Windows, installe ce module facultatif : il lit les valeurs de rang et de MMR inscrites par Rocket League dans son journal local. Aucun journal complet ni capture d'écran n'est envoyé.</p>
+            <a class="connector-download-link" href="/downloads/installer-rangs.cmd" download>Installer le suivi des rangs (Node.js)</a>
+            <p class="status">Redémarre le connecteur après l'installation, puis lance une recherche classée seul dans un seul mode à la fois. Les informations sont actualisées à la prochaine recherche valide. La division exacte n'est pas fournie par le journal. Ce module ne remplace pas ton connecteur de matchs.</p>
             <ol class="connector-install-steps">
               <li>Génère ton jeton personnel ci-dessous et copie-le.</li>
               <li>Ferme Rocket League, ouvre l'installateur téléchargé et colle ton jeton. Pour Steam, renseigne également ton SteamID64.</li>
@@ -2928,7 +2930,13 @@ if (ranksContainer) {
   };
   const rankSource = rank => {
     const date = snapshotDate(rank);
-    return [date ? "Synchronisé le " + date : "Date de synchronisation inconnue", rank.season_name].filter(Boolean).join(" · ");
+    if (rank.rank_source === "game_log") {
+      const observed = new Date(rank.observed_at);
+      return Number.isFinite(observed.getTime())
+        ? "Lu dans le jeu le " + observed.toLocaleString("fr-FR", {dateStyle:"short",timeStyle:"short"})
+        : "Rang issu du journal du jeu";
+    }
+    return ["Ancien relevé non actualisé", date, rank.season_name].filter(Boolean).join(" · ");
   };
   const validDivision = value => {
     const number = Number(value);
@@ -2978,7 +2986,8 @@ if (ranksContainer) {
   // Le meilleur rang se compare par palier et division, pas par MMR brut
   // (les seuils des modes Solo, Duos et Trio ne sont pas identiques).
   const careerProfile = data.career || {};
-  const rankedPlaylists = Array.from(latestRanks.values())
+  const syncedRanks = Array.from(latestRanks.values()).filter(rank => rank.rank_source === "game_log");
+  const rankedPlaylists = syncedRanks
     .filter(rank => rankInfo(rank).tier > 0)
     .sort((a, b) => {
       const first = rankInfo(a), second = rankInfo(b);
@@ -2999,10 +3008,10 @@ if (ranksContainer) {
     ? displayPlaylistLabel(bestPlaylist) +
       (knownMMR(bestPlaylist.mmr) ? " · " + formatHomeNumber(bestPlaylist.mmr) + " MMR" : "") +
       " · " + rankSource(bestPlaylist)
-    : "Aucun rang par mode synchronisé pour le moment.");
+    : syncedRanks.length ? "Aucun rang compétitif classé dans les modes synchronisés." : "En attente du suivi automatique des rangs (Mon profil).");
   const homeCareerRank = document.getElementById("home-player-career-rank");
   homeCareerRank.hidden = !validRankName(careerProfile.career_highest_rank);
-  homeCareerRank.textContent = homeCareerRank.hidden ? "" : "Meilleur rang de carrière : " + careerProfile.career_highest_rank;
+  homeCareerRank.textContent = homeCareerRank.hidden ? "" : "Record de carrière enregistré (ancien relevé) : " + careerProfile.career_highest_rank;
 
   // Les totaux de carrière sont des instantanés distincts et peuvent être anciens.
   // Les compteurs de l'accueil suivent les mêmes matchs que « Mes statistiques ».
@@ -3020,12 +3029,21 @@ if (ranksContainer) {
     bestPlaylist
       ? displayRank(bestPlaylist) +
         (knownMMR(bestPlaylist.mmr) ? " · " + formatHomeNumber(bestPlaylist.mmr) + " MMR" : "")
-      : "Aucun meilleur mode synchronisé pour le moment.");
+      : "En attente d’un vrai rang lu dans le jeu.");
 
   const homeSource = document.getElementById("home-career-source");
   if (homeSource) {
-    homeSource.textContent = "Même source que Mon profil : matchs enregistrés et derniers rangs synchronisés. Les rangs ne changent que lorsqu’une nouvelle donnée de rang est disponible.";
+    homeSource.textContent = syncedRanks.length
+      ? "Rangs lus dans Rocket League lors de la recherche classée : " + syncedRanks.length + "/3 modes synchronisés. Division exacte non disponible dans ce journal."
+      : "Matchs enregistrés en direct. Pour afficher tes vrais rangs, active le module de suivi automatique dans Mon profil.";
   }
+
+  const rankStatus = document.getElementById("rank-sync-status");
+  if (rankStatus) rankStatus.textContent = data.rankSyncAvailable === false
+    ? "Service des rangs temporairement indisponible."
+    : syncedRanks.length
+      ? syncedRanks.length + "/3 modes lus dans le journal Rocket League. Le palier et le MMR sont mis à jour à chaque recherche individuelle validée ; la division n’est pas devinée."
+      : "Aucun rang lu dans le jeu pour le moment. Active le module de suivi ci-dessous ; les anciens relevés ne sont pas des rangs actuels.";
 
   if (latestRanks.size === 0) {
 
@@ -3101,9 +3119,12 @@ latestRanks.forEach(rank => {
 
       const rankTitle = document.createElement("div");
       rankTitle.className = "rank-mmr";
-      rankTitle.textContent = displayRank(rank);
+      rankTitle.textContent = rank.rank_source === "game_log" ? displayRank(rank) : displayRank(rank) + " (ancien)";
       const rankDate = document.createElement("small");
       rankDate.textContent = rankSource(rank);
+      if (rank.rank_source === "game_log" && rankInfo(rank).tier > 0 && rankInfo(rank).tier < 22) {
+        rankDate.textContent += " · Division non disponible";
+      }
 
       const mmr = document.createElement("p");
       mmr.textContent =
@@ -3111,15 +3132,17 @@ latestRanks.forEach(rank => {
           ? "MMR indisponible"
           : formatHomeNumber(rank.mmr) + " MMR";
 
-      const games = document.createElement("p");
-      games.textContent =
-        (rank.games_played ?? "—") + " parties jouées";
-
-      const streak = document.createElement("p");
-      streak.textContent =
-        "Série : " + (rank.win_streak ?? "—");
-
-      details.append(title, rankTitle, mmr, rankDate, games, streak);
+      details.append(title, rankTitle, mmr, rankDate);
+      if (rank.games_played != null) {
+        const games = document.createElement("p");
+        games.textContent = rank.games_played + " parties jouées";
+        details.append(games);
+      }
+      if (rank.win_streak != null) {
+        const streak = document.createElement("p");
+        streak.textContent = "Série : " + rank.win_streak;
+        details.append(streak);
+      }
       card.append(icon, details);
       ranksContainer.appendChild(card);
     });          

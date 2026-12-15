@@ -177,12 +177,31 @@ module.exports = async (req, res) => {
       epic_account_id: `eq.${accountId}`,
       limit: "1"
     });
-    const [matchResult, careerRows, ranks, connectorRows] = await Promise.all([
+    const liveRankParams = new URLSearchParams({
+      select: "playlist_code,rank_tier,rank_name,mmr,observed_at",
+      epic_account_id: `eq.${accountId}`,
+      order: "observed_at.desc"
+    });
+    const [matchResult, careerRows, archivedRanks, connectorRows, liveRanks] = await Promise.all([
       getPagedRows("rocket_league_matches", matchParams),
       getRows("rocket_league_profile_snapshots", careerParams),
       getRows("rocket_league_rank_snapshots", rankParams),
-      getRows("rocket_league_connector_tokens", connectorParams).catch(() => null)
+      getRows("rocket_league_connector_tokens", connectorParams).catch(() => null),
+      getRows("rlfaster_live_ranks", liveRankParams).catch(() => null)
     ]);
+    const liveModes = new Set((liveRanks || []).map(rank => rank.playlist_code));
+    const knownMode = rank => {
+      const code = String(rank.playlist_code || "").toLowerCase();
+      return ({10:"1v1",11:"2v2",13:"3v3",1:"1v1",2:"2v2",3:"3v3"})[code] || code;
+    };
+    const modeNames = {"1v1":"Solo","2v2":"Duos","3v3":"Trio"};
+    const ranks = (liveRanks || []).map(rank => ({
+      ...rank, playlist_label: modeNames[rank.playlist_code],
+      division: null, snapshot_date: rank.observed_at,
+      season_name: null, rank_source: "game_log"
+    })).concat(archivedRanks.filter(rank => !liveModes.has(knownMode(rank))).map(rank => ({
+      ...rank, rank_source: "archive"
+    })));
     const connectorRow = connectorRows && connectorRows[0];
     const connector = connectorRows === null ? { status: "unavailable" } :
       connectorRow ? {
@@ -226,6 +245,7 @@ module.exports = async (req, res) => {
 
       career,
       ranks,
+      rankSyncAvailable: liveRanks !== null,
       matches,
       connector
     });

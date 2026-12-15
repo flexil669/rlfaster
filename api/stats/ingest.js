@@ -73,6 +73,43 @@ module.exports = async (req, res) => {
       });
     }
 
+    // Rank observations are separate from match results. Use the same
+    // personal token, but verify the local Epic account fingerprint too.
+    if (body.kind === "rank_observation") {
+      const fields = new Set(["kind","playlist_id","rank_tier","mmr","observed_at","account_fingerprint"]);
+      const playlist = { 10: "1v1", 11: "2v2", 13: "3v3" }[body.playlist_id];
+      const names = ["Unranked", ...["Bronze","Silver","Gold","Platinum","Diamond","Champion","Grand Champion"].flatMap(t => ["I","II","III"].map(n => t + " " + n)), "Supersonic Legend"];
+      const at = Date.parse(body.observed_at);
+      const now = Date.now();
+      if (Object.keys(body).some(k => !fields.has(k)) || !Number.isInteger(body.playlist_id) || !playlist ||
+          !Number.isInteger(body.rank_tier) || body.rank_tier < 0 || body.rank_tier > 22 ||
+          !Number.isInteger(body.mmr) || body.mmr < 0 || body.mmr > 5000 ||
+          typeof body.observed_at !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(body.observed_at) ||
+          !Number.isFinite(at) || at > now + 5 * 60000 || at < now - 30 * 86400000 ||
+          typeof body.account_fingerprint !== "string" || !/^[a-f0-9]{64}$/i.test(body.account_fingerprint)) {
+        return res.status(400).json({ error: "Observation de rang invalide." });
+      }
+      const expected = crypto.createHash("sha256").update(String(accountId).toLowerCase()).digest();
+      if (!crypto.timingSafeEqual(expected, Buffer.from(body.account_fingerprint, "hex"))) {
+        return res.status(403).json({ error: "Le compte Epic du jeu ne correspond pas au jeton RLFaster." });
+      }
+      const saved = await fetch(databaseUrl + "/rest/v1/rpc/rlfaster_store_rank_observation", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          p_account: accountId, p_playlist: playlist, p_tier: body.rank_tier,
+          p_rank_name: names[body.rank_tier], p_mmr: body.mmr,
+          p_observed_at: new Date(at).toISOString()
+        }),
+        signal: AbortSignal.timeout(8000)
+      });
+      if (!saved.ok) {
+        console.error("Erreur enregistrement rang :", saved.status);
+        return res.status(502).json({ error: "Impossible de synchroniser le rang." });
+      }
+      return res.status(200).json({ success: true, updated: await saved.json() === true });
+    }
+
     const {
       match_guid,
       playlist_id,
