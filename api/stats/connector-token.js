@@ -8,8 +8,8 @@ module.exports = async (req, res) => {
 
   const send = (status, data) => res.status(status).json(data);
 
-  if (req.method !== "POST") {
-    res.setHeader("Allow", "POST");
+  if (!["GET", "POST"].includes(req.method)) {
+    res.setHeader("Allow", "GET, POST");
     return send(405, { error: "Méthode non autorisée." });
   }
 
@@ -18,6 +18,33 @@ module.exports = async (req, res) => {
 
   if (!supabaseUrl || !supabaseSecret) {
     return send(500, { error: "Configuration serveur manquante." });
+  }
+
+  // Le programme d'installation vérifie son propre jeton, sans le renouveler
+  // ni accepter un identifiant Epic fourni par le client.
+  if (req.method === "GET") {
+    const authorization = req.headers.authorization || "";
+    const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
+    if (!/^[a-f0-9]{64}$/i.test(token)) return send(401, { error: "Jeton invalide." });
+    try {
+      const hash = crypto.createHash("sha256").update(token).digest("hex");
+      const params = new URLSearchParams({
+        select: "epic_account_id,expires_at",
+        token_hash: `eq.${hash}`,
+        expires_at: `gt.${new Date().toISOString()}`,
+        limit: "1"
+      });
+      const response = await fetch(`${supabaseUrl.replace(/\/+$/, "")}/rest/v1/rocket_league_connector_tokens?${params}`, {
+        headers: { apikey: supabaseSecret, Accept: "application/json" }
+      });
+      if (!response.ok) return send(502, { error: "Impossible de vérifier le jeton." });
+      const rows = await response.json();
+      if (!Array.isArray(rows) || !rows.length) return send(401, { error: "Jeton expiré ou révoqué." });
+      return send(200, { success: true, epic_account_id: rows[0].epic_account_id, expires_at: rows[0].expires_at });
+    } catch (error) {
+      console.error("Erreur vérification jeton installateur :", error.message);
+      return send(500, { error: "Erreur interne." });
+    }
   }
 
   const cookies = Object.fromEntries(
