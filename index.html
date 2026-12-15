@@ -413,11 +413,23 @@
       border-radius: 0 8px 8px 0;
     }
 
+    .home-stats-toolbar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin: 8px 0 16px;
+    }
+
+    .home-stats-toolbar .status { margin: 0; }
+
+    #home-stats-refresh,
     #rocket-stats-refresh {
       background: linear-gradient(100deg, #087fc4, #159ce9);
       box-shadow: 0 6px 18px rgba(21, 156, 233, .22);
     }
 
+    #home-stats-refresh:hover,
     #rocket-stats-refresh:hover {
       background: linear-gradient(100deg, #0b91dc, #28b4ff);
     }
@@ -977,13 +989,13 @@
         <div class="card home-career-card">
           <h2>🥇 Victoires</h2>
           <div class="stat" id="home-player-wins">—</div>
-          <p id="home-player-wins-detail">Total de carrière Rocket League.</p>
+          <p id="home-player-wins-detail">Matchs suivis par RLFaster.</p>
         </div>
 
         <div class="card home-career-card">
           <h2>⚽ Buts</h2>
           <div class="stat" id="home-player-goals">—</div>
-          <p id="home-player-goals-detail">Total de carrière Rocket League.</p>
+          <p id="home-player-goals-detail">Matchs suivis par RLFaster.</p>
         </div>
 
         <div class="card home-career-card">
@@ -994,6 +1006,10 @@
 
       </div>
       <p id="home-career-source" class="status">Connecte-toi avec Epic Games pour afficher tes statistiques.</p>
+      <div class="home-stats-toolbar">
+        <button id="home-stats-refresh" type="button" disabled>Actualiser mes statistiques</button>
+        <p id="home-stats-status" class="status" role="status" aria-live="polite"></p>
+      </div>
 
       <section class="card home-legal" aria-labelledby="rlfaster-purpose-title">
         <h2 id="rlfaster-purpose-title">À propos de RLFaster et engagement de confiance</h2>
@@ -2346,7 +2362,7 @@
       }
 
       if (
-        id === "profile-page" &&
+        (id === "profile-page" || id === "home") &&
         typeof window.loadRocketStats === "function"
       ) {
         window.loadRocketStats();
@@ -2634,6 +2650,23 @@
     let statsAuthenticated = false;
     let statsInFlight = false;
     let statsLastAttempt = 0;
+    let statsLastSuccess = 0;
+    const homeStatsRefresh = document.getElementById("home-stats-refresh");
+    const homeStatsStatus = document.getElementById("home-stats-status");
+
+    function resetHomeStats(message = "Connecte-toi avec Epic Games pour afficher tes statistiques.") {
+      ["home-player-rank", "home-player-wins", "home-player-goals", "home-player-best-mode"].forEach(id => {
+        document.getElementById(id).textContent = "—";
+      });
+      ["home-player-rank-detail", "home-player-wins-detail", "home-player-goals-detail", "home-player-best-mode-detail"].forEach(id => {
+        document.getElementById(id).textContent = "Connecte-toi pour afficher tes statistiques.";
+      });
+      document.getElementById("home-career-source").textContent = message;
+      homeStatsStatus.textContent = "";
+      homeStatsRefresh.disabled = true;
+      statsLastSuccess = 0;
+    }
+
     let connectorHealth = null;
     let connectorStatusVersion = 0;
 
@@ -2679,6 +2712,10 @@
       statsLastAttempt = Date.now();
       status.textContent = content.hidden ? "Chargement des statistiques..." : "Actualisation des statistiques…";
       refreshButton.disabled = true;
+      homeStatsRefresh.disabled = true;
+      homeStatsStatus.textContent = statsLastSuccess
+        ? "Actualisation des statistiques…"
+        : "Chargement des statistiques…";
 
       const controller = new AbortController();
 
@@ -2706,6 +2743,7 @@
           content.hidden = true;
           status.textContent =
             "Ta session Epic a expiré. Reconnecte-toi.";
+          resetHomeStats("Ta session Epic a expiré. Reconnecte-toi pour afficher tes statistiques.");
           return;
         }
 
@@ -2920,7 +2958,7 @@ if (ranksContainer) {
   const getExactRank = rank => {
     const playlist = getRankPlaylist(rank);
     const mmr = Number(rank.mmr);
-    if (!playlist || !Number.isFinite(mmr)) return null;
+    if (!playlist || rank.mmr == null || rank.mmr === "" || !Number.isFinite(mmr)) return null;
     const rows = rankCutoffs[playlist];
     let found = null;
     rows.forEach(([name, divisions]) => {
@@ -2933,17 +2971,19 @@ if (ranksContainer) {
     return found;
   };
 
-  // TABLEAU DE BORD D'ACCUEIL : carrière, rang et meilleure playlist.
+  // TABLEAU DE BORD D'ACCUEIL : mêmes matchs et rangs que Mon profil.
+  const validRankName = value => value != null && String(value).trim() !== "" && !/^(nan|null|undefined)$/i.test(String(value).trim());
+  const knownMMR = value => value != null && value !== "" && Number.isFinite(Number(value));
   const careerProfile = data.career || {};
   const rankedPlaylists = Array.from(latestRanks.values())
-    .filter(rank => rank && (rank.rank_name || rank.mmr != null))
-    .sort((a, b) => Number(b.mmr || 0) - Number(a.mmr || 0));
+    .filter(rank => rank && (validRankName(rank.rank_name) || knownMMR(rank.mmr)))
+    .sort((a, b) => (knownMMR(b.mmr) ? Number(b.mmr) : -Infinity) - (knownMMR(a.mmr) ? Number(a.mmr) : -Infinity));
   const bestPlaylist = rankedPlaylists[0] || null;
   const displayRank = rank => {
     const exact = getExactRank(rank);
     return exact
       ? exact.name + " · Division " + exact.division
-      : (rank.rank_name || "Rang indisponible") +
+      : (validRankName(rank.rank_name) ? rank.rank_name : "Rang indisponible") +
         (rank.division ? " · Division " + rank.division : "");
   };
 
@@ -2952,41 +2992,40 @@ if (ranksContainer) {
     if (node) node.textContent = value == null || value === "" ? "—" : String(value);
   };
   const formatHomeNumber = value =>
-    value == null ? "—" : Number(value).toLocaleString("fr-FR");
+    value == null || value === "" || !Number.isFinite(Number(value)) ? "—" : Number(value).toLocaleString("fr-FR");
 
   setHomeValue("home-player-rank",
     bestPlaylist ? displayRank(bestPlaylist) :
-    (careerProfile.career_highest_rank || "—"));
+    (validRankName(careerProfile.career_highest_rank) ? careerProfile.career_highest_rank : "—"));
   setHomeValue("home-player-rank-detail",
     bestPlaylist
       ? displayPlaylistLabel(bestPlaylist) +
-        (bestPlaylist.mmr != null ? " · " + Number(bestPlaylist.mmr).toLocaleString("fr-FR") + " MMR" : "")
-      : "Aucun rang synchronisé pour le moment.");
+        (knownMMR(bestPlaylist.mmr) ? " · " + formatHomeNumber(bestPlaylist.mmr) + " MMR" : "")
+      : validRankName(careerProfile.career_highest_rank)
+        ? "Meilleur rang de carrière enregistré."
+        : "Aucun rang synchronisé pour le moment.");
 
-  const hasCareerWins = careerProfile.career_wins != null;
-  const hasCareerGoals = careerProfile.career_goals != null;
-  setHomeValue("home-player-wins",
-    formatHomeNumber(hasCareerWins ? careerProfile.career_wins : stats.wins));
-  setHomeValue("home-player-goals",
-    formatHomeNumber(hasCareerGoals ? careerProfile.career_goals : stats.goals));
-  setHomeValue("home-player-wins-detail",
-    hasCareerWins ? "Depuis le début de ta carrière." : "Matchs suivis par RLFaster uniquement.");
-  setHomeValue("home-player-goals-detail",
-    hasCareerGoals ? "Depuis le début de ta carrière." : "Matchs suivis par RLFaster uniquement.");
+  // Les totaux de carrière sont des instantanés distincts et peuvent être anciens.
+  // Les compteurs de l'accueil suivent les mêmes matchs que « Mes statistiques ».
+  setHomeValue("home-player-wins", formatHomeNumber(stats.wins));
+  setHomeValue("home-player-goals", formatHomeNumber(stats.goals));
+  const matchDetail = stats.historyComplete === false
+    ? "Matchs suivis par RLFaster (historique partiel)."
+    : "Matchs suivis par RLFaster.";
+  setHomeValue("home-player-wins-detail", matchDetail);
+  setHomeValue("home-player-goals-detail", matchDetail);
 
   setHomeValue("home-player-best-mode",
     bestPlaylist ? (bestPlaylist.playlist_label || bestPlaylist.playlist_code) : "—");
   setHomeValue("home-player-best-mode-detail",
     bestPlaylist
       ? displayRank(bestPlaylist) +
-        (bestPlaylist.mmr != null ? " · " + Number(bestPlaylist.mmr).toLocaleString("fr-FR") + " MMR" : "")
+        (knownMMR(bestPlaylist.mmr) ? " · " + formatHomeNumber(bestPlaylist.mmr) + " MMR" : "")
       : "Joue et synchronise tes rangs pour le découvrir.");
 
   const homeSource = document.getElementById("home-career-source");
   if (homeSource) {
-    homeSource.textContent = (hasCareerWins && hasCareerGoals)
-      ? "Statistiques de carrière fournies par ton profil Rocket League."
-      : "Les totaux affichés commencent au suivi RLFaster tant que les statistiques officielles de carrière ne sont pas disponibles.";
+    homeSource.textContent = "Même source que Mon profil : matchs enregistrés et derniers rangs synchronisés. Les statistiques de carrière restent disponibles dans Mon profil.";
   }
 
   if (latestRanks.size === 0) {
@@ -3231,9 +3270,12 @@ latestRanks.forEach(rank => {
           ? " · historique partiel (limite de sécurité atteinte)"
           : "";
 
+        statsLastSuccess = Date.now();
+        const lastRead = new Date(statsLastSuccess).toLocaleTimeString("fr-FR");
         status.textContent =
           analyzedCount + " match(s) analysé(s) · " +
-          Math.min(displayedCount, 10) + " affiché(s)" + completeness + " · Dernière lecture : " + new Date().toLocaleTimeString("fr-FR") + ".";
+          Math.min(displayedCount, 10) + " affiché(s)" + completeness + " · Dernière lecture : " + lastRead + ".";
+        homeStatsStatus.textContent = "Dernière actualisation : " + lastRead + " · Automatique toutes les minutes.";
 
       } catch (error) {
 
@@ -3244,6 +3286,9 @@ latestRanks.forEach(rank => {
             ? "Le chargement a pris trop de temps. Réessaie."
             : "Impossible de charger les statistiques : " +
               error.message;
+        homeStatsStatus.textContent = statsLastSuccess
+          ? "Actualisation indisponible. Dernière lecture : " + new Date(statsLastSuccess).toLocaleTimeString("fr-FR") + ". Nouvel essai automatique."
+          : "Impossible de charger les statistiques. Réessaie.";
 
       } finally {
 
@@ -3251,23 +3296,29 @@ latestRanks.forEach(rank => {
 
         statsInFlight = false;
         refreshButton.disabled = !statsAuthenticated;
+        homeStatsRefresh.disabled = !statsAuthenticated;
 
       }
 
     }
 
-    // Refresh only while signed in and the tab is visible.
-    function refreshStatsIfDue() {
-      if (statsAuthenticated && !document.hidden && Date.now() - statsLastAttempt >= 60000) loadRocketStats();
+    // Une seule requête partagée entre Accueil et Mon profil, toutes les minutes.
+    function refreshVisibleStats() {
+      if (statsAuthenticated && !document.hidden) loadRocketStats();
     }
-    setInterval(refreshStatsIfDue, 60000);
-    document.addEventListener("visibilitychange", refreshStatsIfDue);
-    window.addEventListener("focus", refreshStatsIfDue);
+    function refreshOnReturn() {
+      // focus et visibilitychange peuvent se déclencher ensemble.
+      if (Date.now() - statsLastAttempt >= 5000) refreshVisibleStats();
+    }
+    setInterval(refreshVisibleStats, 60000);
+    document.addEventListener("visibilitychange", refreshOnReturn);
+    window.addEventListener("focus", refreshOnReturn);
 
     window.loadRocketStats = loadRocketStats;
 
     document.getElementById("rocket-stats-refresh")
       .addEventListener("click", loadRocketStats);
+    homeStatsRefresh.addEventListener("click", loadRocketStats);
 
 
     // ========================================
@@ -3428,16 +3479,7 @@ loadRocketStats();
         connectorStatusVersion++;
         displayConnectorHealth(null);
 
-        ["home-player-rank", "home-player-wins", "home-player-goals", "home-player-best-mode"].forEach(id => {
-          const node = document.getElementById(id);
-          if (node) node.textContent = "—";
-        });
-        ["home-player-rank-detail", "home-player-wins-detail", "home-player-goals-detail", "home-player-best-mode-detail"].forEach(id => {
-          const node = document.getElementById(id);
-          if (node) node.textContent = "Connecte-toi pour afficher tes statistiques.";
-        });
-        const homeSource = document.getElementById("home-career-source");
-        if (homeSource) homeSource.textContent = "Connecte-toi avec Epic Games pour afficher tes statistiques.";
+        resetHomeStats();
 
         statsRefresh.disabled = true;
 
