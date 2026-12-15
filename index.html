@@ -206,6 +206,69 @@
       margin-top: 12px;
     }
 
+
+/* Classement de la communauté */
+.rank-view-switch { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; }
+.rank-view-switch button { background:#203a59; }
+.rank-view-switch button.active { background:#159ce9; }
+.rank-pro-table { min-width:540px; }
+.rank-pro-table td:nth-child(3),.rank-pro-table th:nth-child(3) { text-align:left; }
+#rank-pro-view[hidden],#rank-community-view[hidden] { display:none !important; }
+#rank-pro-view a { color:#57c7ff; }
+#rankings-page .rank-intro { margin: -4px 0 24px; }
+.rank-toolbar { display:flex; flex-wrap:wrap; align-items:end; gap:14px; margin-bottom:18px; }
+.rank-control { display:grid; gap:6px; flex:1 1 190px; min-width:0; }
+.rank-control label { font-size:12px; color:#aebbd0; font-weight:700; letter-spacing:.03em; }
+.rank-control select { width:100%; min-height:42px; margin:0; background:#101a30; border:1px solid #34516e; border-radius:8px; color:#edf5ff; padding:10px 12px; font-size:14px; }
+.rank-control select:focus-visible { outline:2px solid #39baff; outline-offset:2px; }
+.rank-podium { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:18px 0; align-items:stretch; }
+.rank-podium[hidden] { display:none; }
+.rank-podium-entry { background:linear-gradient(145deg,#172e4a,#0d1b31); border:1px solid #355477; padding:17px 18px; border-radius:13px; min-width:0; position:relative; overflow:hidden; }
+.rank-podium-entry[data-position="1"] { border-color:#daa84d; background:linear-gradient(145deg,#302b2d,#17263b); }
+.rank-podium-entry[data-position="2"] { border-color:#829ab8; }
+.rank-podium-entry[data-position="3"] { border-color:#b77e56; }
+.rank-podium-position { font-size:13px; font-weight:700; color:#b5cbe4; }
+.rank-podium-entry[data-position="1"] .rank-podium-position { color:#ffd27c; }
+.rank-podium-name { overflow-wrap:anywhere; font-size:19px; font-weight:800; margin:11px 0 6px; }
+.rank-podium-value { font-size:30px; color:#43baff; font-weight:800; }
+.rank-podium-entry[data-position="1"] .rank-podium-value { color:#ffbd66; }
+.rank-podium-caption { font-size:12px; color:#aebbd0; }
+.rank-table-wrap { overflow:auto; border:1px solid #304763; border-radius:12px; }
+.rank-table { width:100%; min-width:780px; border-collapse:collapse; text-align:right; font-size:14px; font-variant-numeric:tabular-nums; }
+.rank-table thead th { background:#172a44; color:#9cb7d4; font-weight:700; font-size:12px; padding:13px 10px; white-space:nowrap; }
+.rank-table tbody td { border-top:1px solid #253b56; padding:14px 10px; color:#e4edfa; }
+.rank-table tbody tr:nth-child(even) { background:rgba(38,63,94,.20); }
+.rank-table th:first-child,.rank-table td:first-child { text-align:center; width:60px; }
+.rank-table th:nth-child(2),.rank-table td:nth-child(2) { text-align:left; min-width:145px; overflow-wrap:anywhere; max-width:245px; }
+.rank-table td:nth-child(2) { font-weight:700; }
+.rank-table .rank-selected { color:#57c7ff; font-weight:800; background:rgba(57,186,255,.07); }
+.rank-number { color:#93acc8; font-weight:800; }
+.rank-number[data-place="1"] { color:#ffd27c; }
+.rank-number[data-place="2"] { color:#c7d7e9; }
+.rank-number[data-place="3"] { color:#dfa87d; }
+.rank-pagination { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding-top:16px; }
+.rank-pagination[hidden],.rank-empty[hidden],.rank-table-wrap[hidden] { display:none !important; }
+.rank-pagination button { background:#203a59; }
+.rank-pagination button:hover:not(:disabled) { background:#2e5274; }
+.rank-join { display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap; }
+.rank-join h2 { margin:0 0 6px; font-size:20px; }
+.rank-join p { margin:0; max-width:720px; }
+.rank-join button { flex-shrink:0; }
+.rank-note { font-size:12px; color:#9cb3ce; margin-bottom:0; }
+.rank-empty { text-align:center; padding:36px 15px; color:#b5cbe4; border:1px dashed #34516e; border-radius:12px; background:rgba(16,26,48,.5); }
+@media(max-width:620px) {
+  #rankings-page .card { padding:15px; }
+  .rank-toolbar { gap:8px; }
+  .rank-control { flex-basis:135px; }
+  .rank-podium { gap:7px; }
+  .rank-podium-entry { padding:12px 9px; }
+  .rank-podium-name { font-size:13px; }
+  .rank-podium-value { font-size:22px; }
+  .rank-podium-caption { font-size:11px; }
+  .rank-pagination { justify-content:center; }
+  .rank-join button { width:100%; }
+}
+
     .page {
       display: none;
     }
@@ -959,6 +1022,7 @@
           <li>Authentifier ta session et afficher ton profil connecté.</li>
           <li>Associer les statistiques et les matchs à ton propre compte.</li>
           <li>Afficher ton historique, tes rangs, tes victoires, tes buts et tes performances.</li>
+          <li>Si tu choisis de participer au classement public, afficher ton pseudonyme Epic et tes statistiques de matchs cumulées. Tu peux te retirer à tout moment depuis l'onglet Classements. Les identifiants de compte, jetons et détails des matchs restent privés.</li>
           <li>Protéger le service, détecter les abus et résoudre les erreurs techniques.</li>
         </ul>
         <p>RLFaster ne vend pas tes données personnelles et ne les utilise pas pour te discriminer. Les données ne doivent être accessibles qu'aux personnes et prestataires qui en ont besoin pour faire fonctionner et sécuriser le service.</p>
@@ -982,7 +1046,7 @@
 
         <h3>Mise à jour de cette politique</h3>
         <p>Cette page peut être modifiée pour refléter les évolutions du site, de ses fonctionnalités ou de la réglementation. La version affichée ici est celle qui s'applique à ta visite. En continuant à utiliser RLFaster, tu t'engages à respecter les règles d'utilisation ci-dessus ; cela ne retire aucun des droits que la loi te reconnaît.</p>
-        <p class="status">Dernière mise à jour : 14 décembre 2026. RLFaster est un projet indépendant ; cette information générale ne remplace pas des mentions légales complètes ni un avis juridique.</p>
+        <p class="status">Dernière mise à jour : 15 décembre 2026. RLFaster est un projet indépendant ; cette information générale ne remplace pas des mentions légales complètes ni un avis juridique.</p>
       </section>
 
     </section>
@@ -1739,20 +1803,76 @@
     <!-- CLASSEMENTS -->
 
     <section id="rankings-page" class="page">
-
       <h1>Classements 🏆</h1>
+      <p class="rank-intro">Compare les performances de la communauté RLFaster à partir des matchs réellement enregistrés.</p>
 
-      <div class="card">
-
-        <h2>Classement des joueurs</h2>
-
-        <p>
-          Les classements seront alimentés lorsque
-          les données des joueurs seront disponibles.
-        </p>
-
+      <div class="rank-view-switch" role="group" aria-label="Type de classement">
+        <button type="button" class="active" id="rank-community-tab" aria-pressed="true">Communauté RLFaster</button>
+        <button type="button" id="rank-pro-tab" aria-pressed="false">Joueurs pros RLCS</button>
+      </div>
+      <div id="rank-community-view">
+      <div class="card rank-join">
+        <div>
+          <h2>Participer au classement</h2>
+          <p id="rank-participation-status">Connecte-toi avec Epic Games pour choisir de rendre ton pseudo et tes statistiques cumulées visibles dans le classement.</p>
+        </div>
+        <button type="button" id="rank-participation-button" disabled>Vérification…</button>
       </div>
 
+      <div class="card" id="rank-community-card">
+        <h2>Classement de la communauté</h2>
+        <div class="rank-toolbar">
+          <div class="rank-control">
+            <label for="rank-metric">Classer par</label>
+            <select id="rank-metric">
+              <option value="wins">Victoires</option>
+              <option value="win_rate">Taux de victoire</option>
+              <option value="goals">Buts</option>
+              <option value="shots">Tirs</option>
+              <option value="assists">Passes décisives</option>
+              <option value="saves">Arrêts</option>
+              <option value="matches">Matchs joués</option>
+            </select>
+          </div>
+          <div class="rank-control">
+            <label for="rank-period">Période</label>
+            <select id="rank-period">
+              <option value="all">Depuis le début</option>
+              <option value="30d">30 derniers jours</option>
+              <option value="7d">7 derniers jours</option>
+            </select>
+          </div>
+          <button type="button" id="rank-refresh">Actualiser</button>
+        </div>
+        <p id="rank-status" class="status" role="status" aria-live="polite">Chargement du classement…</p>
+        <div id="rank-podium" class="rank-podium" aria-label="Les trois meilleurs joueurs" hidden></div>
+        <div id="rank-empty" class="rank-empty" hidden></div>
+        <div id="rank-table-wrap" class="rank-table-wrap" tabindex="0" role="region" aria-label="Tableau des joueurs classés" hidden>
+          <table class="rank-table">
+            <thead>
+              <tr><th scope="col">Rang</th><th scope="col">Joueur</th><th scope="col" data-metric="matches">Matchs</th><th scope="col" data-metric="wins">Victoires</th><th scope="col" data-metric="win_rate">% victoires</th><th scope="col" data-metric="goals">Buts</th><th scope="col" data-metric="shots">Tirs</th><th scope="col" data-metric="assists">Passes</th><th scope="col" data-metric="saves">Arrêts</th></tr>
+            </thead>
+            <tbody id="rank-rows"></tbody>
+          </table>
+        </div>
+        <div class="rank-pagination" id="rank-pagination" hidden>
+          <button type="button" id="rank-prev">Précédent</button><span id="rank-page-info" class="status" aria-live="polite"></span><button type="button" id="rank-next">Suivant</button>
+        </div>
+        <p class="rank-note" id="rank-source">Source : matchs enregistrés par le connecteur RLFaster. Ce classement communautaire ne correspond pas au classement MMR officiel de Rocket League. Le taux de victoire exige au moins 5 matchs sur la période choisie.</p>
+      </div>
+      </div>
+      <div class="card" id="rank-pro-view" hidden>
+        <h2>Classement des joueurs pros RLCS 2026</h2>
+        <div class="rank-toolbar">
+          <div class="rank-control"><label for="rank-pro-region">Région</label><select id="rank-pro-region"><option value="all">Toutes les régions</option><option value="EU">Europe</option><option value="NA">Amérique du Nord</option><option value="MENA">Moyen-Orient et Afrique du Nord</option><option value="SAM">Amérique du Sud</option><option value="OCE">Océanie</option><option value="APAC">Asie-Pacifique</option><option value="SSA">Afrique subsaharienne</option></select></div>
+          <button type="button" id="rank-pro-refresh">Actualiser</button>
+        </div>
+        <p id="rank-pro-status" class="status" role="status" aria-live="polite">Chargement du classement professionnel…</p>
+        <div id="rank-pro-table-wrap" class="rank-table-wrap" role="region" aria-label="Classement professionnel" tabindex="0" hidden>
+          <table class="rank-table rank-pro-table"><thead><tr><th scope="col">Rang par note</th><th scope="col">Joueur</th><th scope="col">Équipe actuelle</th><th scope="col">Région</th><th scope="col" class="rank-selected" aria-sort="descending">Note 2026</th></tr></thead><tbody id="rank-pro-rows"></tbody></table>
+        </div>
+        <p class="rank-note">Source : <a href="https://rlprocards.com" target="_blank" rel="noopener noreferrer">Pro Cards</a>, licence CC BY-SA 3.0. Notes de performance indépendantes basées sur les résultats et replays publics, pas un classement officiel RLCS.</p>
+      </div>
     </section>
 
   </main>
@@ -1763,6 +1883,208 @@
 
   <script>
 
+
+
+    // Classement communautaire : aucune donnée de démonstration ni identifiant Epic.
+    (function() {
+      const byId = id => document.getElementById(id);
+      const section = byId("rankings-page"), metric = byId("rank-metric"), period = byId("rank-period");
+      const status = byId("rank-status"), refresh = byId("rank-refresh"), podium = byId("rank-podium");
+      const empty = byId("rank-empty"), wrap = byId("rank-table-wrap"), rows = byId("rank-rows");
+      const pagination = byId("rank-pagination"), prev = byId("rank-prev"), next = byId("rank-next"), pageInfo = byId("rank-page-info");
+      const participantStatus = byId("rank-participation-status"), participant = byId("rank-participation-button");
+      const labels = {wins:"victoires", win_rate:"de victoires", goals:"buts", shots:"tirs", assists:"passes décisives", saves:"arrêts", matches:"matchs joués"};
+      const columns = ["matches","wins","win_rate","goals","shots","assists","saves"];
+      let page = 1, total = 0, pageSize = 25, request = null, version = 0, saving = false, participation = null, available = false;
+      const number = new Intl.NumberFormat("fr-FR");
+      const percentage = new Intl.NumberFormat("fr-FR", {maximumFractionDigits:1});
+      function format(key, value) {
+        const numeric = Number(value);
+        if (!Number.isFinite(numeric)) return "—";
+        return key === "win_rate" ? percentage.format(numeric) + " %" : number.format(numeric);
+      }
+      function setParticipation(value, isAvailable) {
+        participation = typeof value === "boolean" ? value : null;
+        available = isAvailable;
+        participant.disabled = saving || !available;
+        if (!available) {
+          participantStatus.textContent = "Le service de classement est momentanément indisponible.";
+          participant.textContent = "Indisponible";
+        } else if (participation === null) {
+          participantStatus.textContent = "Connecte-toi avec Epic Games pour choisir de rendre ton pseudo et tes statistiques cumulées visibles dans le classement.";
+          participant.textContent = "Se connecter avec Epic Games";
+        } else if (participation) {
+          participantStatus.textContent = "Tu participes au classement public. Ton pseudo et tes statistiques cumulées sont visibles par les visiteurs.";
+          participant.textContent = "Quitter le classement";
+        } else {
+          participantStatus.textContent = "Ton profil reste privé. En participant, tu autorises l’affichage public de ton pseudo et de tes statistiques cumulées.";
+          participant.textContent = "Participer au classement";
+        }
+      }
+      function clearResults(message) {
+        rows.replaceChildren(); podium.replaceChildren(); podium.hidden = true; wrap.hidden = true;
+        pagination.hidden = true; empty.textContent = message; empty.hidden = false;
+      }
+      function render(data) {
+        const entries = Array.isArray(data.entries) ? data.entries : [];
+        total = Number(data.total) || 0; pageSize = Number(data.pageSize) || 25;
+        if (!entries.length && page > 1) { page = 1; load(); return; }
+        if (!entries.length) {
+          clearResults(metric.value === "win_rate"
+            ? "Aucun participant n’a encore enregistré 5 matchs sur cette période."
+            : "Aucun joueur classé pour cette période. Participe au classement et enregistre tes premiers matchs !");
+          status.textContent = "0 joueur classé";
+          return;
+        }
+        empty.hidden = true;
+        const selected = metric.value;
+        section.querySelectorAll(".rank-table thead th[data-metric]").forEach(th => {
+          th.classList.toggle("rank-selected", th.dataset.metric === selected);
+          if (th.dataset.metric === selected) th.setAttribute("aria-sort","descending");
+          else th.removeAttribute("aria-sort");
+        });
+        podium.replaceChildren();
+        const top = entries.filter(entry => entry.position <= 3);
+        podium.hidden = top.length === 0;
+        for (const entry of top) {
+          const card = document.createElement("article");
+          card.className = "rank-podium-entry"; card.dataset.position = entry.position;
+          const position = document.createElement("div"); position.className = "rank-podium-position"; position.textContent = "#" + entry.position;
+          const name = document.createElement("div"); name.className = "rank-podium-name"; name.textContent = entry.display_name;
+          const value = document.createElement("div"); value.className = "rank-podium-value"; value.textContent = format(selected, entry[selected]);
+          const label = document.createElement("div"); label.className = "rank-podium-caption"; label.textContent = labels[selected];
+          card.append(position,name,value,label); podium.append(card);
+        }
+        const fragment = document.createDocumentFragment();
+        for (const entry of entries) {
+          const row = document.createElement("tr");
+          const rank = document.createElement("td");
+          const rankText = document.createElement("span"); rankText.className = "rank-number"; rankText.dataset.place = entry.position; rankText.textContent = "#" + entry.position; rank.append(rankText);
+          const name = document.createElement("td"); name.textContent = entry.display_name;
+          row.append(rank,name);
+          for (const key of columns) {
+            const td = document.createElement("td"); td.textContent = format(key,entry[key]);
+            if (key === selected) td.classList.add("rank-selected");
+            row.append(td);
+          }
+          fragment.append(row);
+        }
+        rows.replaceChildren(fragment); wrap.hidden = false;
+        pagination.hidden = total <= pageSize;
+        prev.disabled = page <= 1; next.disabled = page * pageSize >= total;
+        pageInfo.textContent = "Page " + page + " / " + Math.max(1,Math.ceil(total/pageSize));
+        const last = new Date(data.updatedAt);
+        status.textContent = number.format(total) + " joueur(s) classé(s) · Actualisé à " + (Number.isFinite(last.getTime()) ? last.toLocaleTimeString("fr-FR", {hour:"2-digit",minute:"2-digit"}) : "l'instant");
+      }
+      async function load() {
+        if (saving) return;
+        const current = ++version;
+        request?.abort();
+        const controller = new AbortController();
+        request = controller;
+        refresh.disabled = true;
+        status.textContent = "Actualisation du classement…";
+        const timeout = setTimeout(()=>controller.abort(), 12000);
+        const params = new URLSearchParams({metric:metric.value,period:period.value,page:String(page)});
+        try {
+          const response = await fetch("/api/stats/leaderboard?" + params, {credentials:"same-origin",cache:"no-store",signal:controller.signal});
+          const data = await response.json().catch(()=>({}));
+          if (current !== version) return;
+          if (!response.ok || !data.success) {
+            setParticipation(null,false);
+            clearResults(data.pending ? "Le classement est en cours d’activation. Les statistiques personnelles restent accessibles dans ton profil." : "Impossible de charger le classement. Réessaie dans quelques instants.");
+            status.textContent = "Classement indisponible";
+            return;
+          }
+          setParticipation(data.participation,true);
+          render(data);
+        } catch(error) {
+          if (current !== version) return;
+          setParticipation(null,false); clearResults("Impossible de charger le classement. Réessaie dans quelques instants.");
+          status.textContent = "Connexion indisponible";
+        } finally {
+          clearTimeout(timeout);
+          if (current === version) refresh.disabled = false;
+        }
+      }
+      participant.addEventListener("click", async () => {
+        if (!available || saving) return;
+        if (participation === null) { window.location.assign("/api/auth/epic"); return; }
+        const desired = !participation;
+        if (desired && !window.confirm("Ton pseudo Epic et tes statistiques cumulées de matchs seront visibles publiquement dans le classement. Tu pourras te retirer à tout moment. Participer ?")) return;
+        saving = true; participant.disabled = true; refresh.disabled = true; request?.abort(); version++;
+        try {
+          const response = await fetch("/api/stats/leaderboard", {
+            method:"POST", credentials:"same-origin", cache:"no-store",
+            headers:{"Content-Type":"application/json"}, body:JSON.stringify({visible:desired}), signal:AbortSignal.timeout(12000)
+          });
+          const data = await response.json().catch(()=>({}));
+          if (!response.ok || !data.success) throw new Error(data.error || "Choix impossible à enregistrer.");
+          participation = data.participation;
+          setParticipation(participation,true);
+          page = 1;
+        } catch(error) {
+          participantStatus.textContent = error.message || "Impossible d’enregistrer ton choix.";
+          return;
+        } finally {
+          saving = false; participant.disabled = false; refresh.disabled = false;
+        }
+        await load();
+      });
+      const reset = () => { page = 1; load(); };
+      metric.addEventListener("change",reset); period.addEventListener("change",reset);
+      refresh.addEventListener("click",load);
+      prev.addEventListener("click",()=>{ if (page>1) {page--;load();} });
+      next.addEventListener("click",()=>{ if (page*pageSize<total) {page++;load();} });
+      const communityTab = byId("rank-community-tab"), proTab = byId("rank-pro-tab"), communityView = byId("rank-community-view"), proView = byId("rank-pro-view");
+      const proRegion = byId("rank-pro-region"), proStatus = byId("rank-pro-status"), proRows = byId("rank-pro-rows"), proTable = byId("rank-pro-table-wrap"), proRefresh = byId("rank-pro-refresh");
+      let pros = null, proInFlight = false, proLast = 0, selectedView = "community";
+      function renderPros() {
+        const filtered = (pros || []).filter(player => proRegion.value === "all" || player.region === proRegion.value);
+        const fragment = document.createDocumentFragment();
+        filtered.forEach(player => {
+          const tr = document.createElement("tr");
+          for (const [i,value] of [("#"+player.position),player.name,player.team||"—",player.region||"—",format("rating",player.rating)].entries()) {
+            const td = document.createElement("td"); td.textContent = value;
+            if (i===0) td.classList.add("rank-number");
+            if (i===4) td.classList.add("rank-selected");
+            tr.append(td);
+          }
+          fragment.append(tr);
+        });
+        proRows.replaceChildren(fragment); proTable.hidden = !filtered.length;
+        proStatus.textContent = filtered.length ? number.format(filtered.length) + " joueur(s) classé(s) selon leur note Pro Cards 2026" : "Aucune note disponible pour cette région.";
+      }
+      async function loadPros(force=false) {
+        if (proInFlight) return;
+        if (!force && pros && Date.now() - proLast < 900000) { renderPros(); return; }
+        proInFlight = true; proRefresh.disabled = true; proStatus.textContent = "Actualisation du classement professionnel…";
+        try {
+          const response = await fetch("/api/pro-compare?mode=directory&season=2026",{signal:AbortSignal.timeout(15000)});
+          const data = await response.json();
+          if (!response.ok || !data.success || !Array.isArray(data.players)) throw new Error("Source indisponible");
+          pros = data.players.filter(p => p.season === "2026" && p.rating != null && Number.isFinite(Number(p.rating)))
+            .sort((a,b)=>Number(b.rating)-Number(a.rating)||(a.rank??Infinity)-(b.rank??Infinity)||String(a.name).localeCompare(String(b.name)))
+            .map((p,i)=>({...p,position:i+1}));
+          proLast=Date.now(); renderPros();
+        } catch { proStatus.textContent = "Classement professionnel indisponible. Réessaie plus tard."; proTable.hidden = !pros?.length; }
+        finally { proInFlight = false; proRefresh.disabled = false; }
+      }
+      function switchView(view) {
+        selectedView = view;
+        communityView.hidden = view !== "community"; proView.hidden = view !== "pro";
+        communityTab.classList.toggle("active",view==="community"); communityTab.setAttribute("aria-pressed",String(view==="community"));
+        proTab.classList.toggle("active",view==="pro"); proTab.setAttribute("aria-pressed",String(view==="pro"));
+        if (view === "community") load(); else loadPros();
+      }
+      communityTab.addEventListener("click",()=>switchView("community"));
+      proTab.addEventListener("click",()=>switchView("pro"));
+      proRegion.addEventListener("change",renderPros); proRefresh.addEventListener("click",()=>loadPros(true));
+      function refreshVisible() { if (section.classList.contains("active") && !document.hidden) { if (selectedView === "community") load(); else loadPros(); } }
+      setInterval(refreshVisible,60000);
+      window.addEventListener("focus",refreshVisible);
+      window.loadCommunityRanking = () => selectedView === "community" ? load() : loadPros();
+    })();
 
     // ========================================
     // ANNUAIRE COMPLET DES JOUEURS PRO RLCS
@@ -2028,6 +2350,9 @@
         typeof window.loadRocketStats === "function"
       ) {
         window.loadRocketStats();
+      }
+      if (id === "rankings-page" && typeof window.loadCommunityRanking === "function") {
+        window.loadCommunityRanking();
       }
 
     };
