@@ -60,29 +60,38 @@ module.exports = async (req, res) => {
   if (mode === "directory") {
     try {
       const index = await requestJson(HOST + "/players.json");
+      // Pro Cards publishes a compact index (n, t, rg, c); retain support for its long-form schema.
+      const regionCodes = { AF: "SSA", AP: "APAC", ME: "MENA", OC: "OCE", SA: "SAM" };
       const entries = Object.entries(index || {}).map(([slug, item]) => {
-        const cards = item && item.cards && typeof item.cards === "object" ? item.cards : {};
-        const years = Object.keys(cards).sort((a,b) => Number(b) - Number(a));
+        if (!item || typeof item !== "object") return null;
+        const cards = item.cards && typeof item.cards === "object" ? item.cards :
+          item.c && typeof item.c === "object" ? item.c : {};
+        const years = Object.keys(cards).filter(year => /^20\d{2}$/.test(year)).sort((a,b) => Number(b) - Number(a));
         const requestedSeason = clean(req.query?.season);
         const latestYear = requestedSeason && /^20\d{2}$/.test(requestedSeason) ? (years.includes(requestedSeason) ? requestedSeason : null) : (years[0] || null);
-        const latest = latestYear ? cards[latestYear] : {};
+        const latest = latestYear ? cards[latestYear] : null;
+        // Compact cards use [season label, overall rating, team, achievement, ...].
+        const compact = Array.isArray(latest);
+        const rating = compact ? latest[1] : latest?.rating;
+        const team = compact ? latest[2] : latest?.team;
+        const region = item.region || item.rg || null;
         return {
           slug,
-          name: item.name || item.tag || slug,
-          country: item.country || null,
-          region: item.region || null,
-          team: item.current_team || (latest && latest.team) || null,
-          rating: latest && latest.rating != null && Number.isFinite(Number(latest.rating)) ? Number(latest.rating) : null,
+          name: item.name || item.tag || item.n || slug,
+          country: item.country || item.cn || item.cc || null,
+          region: regionCodes[region] || region,
+          team: item.current_team || item.t || team || null,
+          rating: rating != null && rating !== "" && Number.isFinite(Number(rating)) ? Number(rating) : null,
           season: latestYear,
-          active: Boolean(latest && latest.live) || latestYear === String(new Date().getFullYear()),
-          rank: latest && latest.rank != null && Number.isFinite(Number(latest.rank)) ? Number(latest.rank) : null,
+          active: Boolean(latest?.live) || latestYear === String(new Date().getFullYear()),
+          rank: !compact && latest?.rank != null && Number.isFinite(Number(latest.rank)) ? Number(latest.rank) : null,
           cards: years.length,
           seasons: years
         };
-      }).filter(item => item.name);
+      }).filter(item => item && item.name);
       entries.sort((a,b) => (b.rating ?? -1) - (a.rating ?? -1) || a.name.localeCompare(b.name));
       res.setHeader("Cache-Control", "s-maxage=900, stale-while-revalidate=3600");
-      return send(200, { success: true, count: entries.length, players: entries, seasons: [...new Set(entries.flatMap(item => Object.keys((index[item.slug] && index[item.slug].cards) || {})))].sort((a,b) => Number(b)-Number(a)), source: "Pro Cards", licence: "CC BY-SA 3.0", updatedAt: new Date().toISOString() });
+      return send(200, { success: true, count: entries.length, players: entries, seasons: [...new Set(entries.flatMap(item => item.seasons))].sort((a,b) => Number(b)-Number(a)), source: "Pro Cards", licence: "CC BY-SA 3.0", updatedAt: new Date().toISOString() });
     } catch (error) {
       console.error("Annuaire RLCS indisponible:", error.message);
       return send(502, { success: false, error: "Impossible de charger l'annuaire professionnel (" + String(error.code || error.message).slice(0,60) + ")." });
