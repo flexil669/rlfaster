@@ -413,6 +413,53 @@
       border-radius: 0 8px 8px 0;
     }
 
+    .home-rank-modes {
+      display: grid;
+      gap: 7px;
+      margin-top: 12px;
+    }
+
+    .home-rank-mode {
+      display: grid;
+      grid-template-columns: 39px minmax(0, 1fr);
+      gap: 8px;
+      align-items: center;
+      padding: 8px 9px;
+      background: rgba(25, 46, 75, .72);
+      border: 1px solid rgba(74, 145, 202, .28);
+      border-radius: 9px;
+      min-width: 0;
+    }
+
+    .home-rank-mode-label {
+      color: #43baff;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .home-rank-mode-value {
+      display: block;
+      color: #ff9b37;
+      font-size: 14px;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    .home-rank-mode-mmr {
+      display: block;
+      color: #aebbd0;
+      font-size: 12px;
+      line-height: 1.35;
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #home-player-rank-detail, #home-player-career-rank {
+      font-size: 12px;
+      line-height: 1.45;
+      margin-bottom: 0;
+    }
+
     .home-stats-toolbar {
       display: flex;
       align-items: center;
@@ -982,8 +1029,30 @@
 
         <div class="card home-career-card">
           <h2>🏆 Mon rang</h2>
-          <div class="stat" id="home-player-rank">—</div>
-          <p id="home-player-rank-detail">Connecte-toi pour afficher ton rang.</p>
+          <div class="home-rank-modes" aria-label="Rangs compétitifs par mode">
+            <div class="home-rank-mode">
+              <span class="home-rank-mode-label">1v1</span>
+              <div>
+                <strong class="home-rank-mode-value" id="home-player-rank-1v1">—</strong>
+                <span class="home-rank-mode-mmr" id="home-player-mmr-1v1">MMR —</span>
+              </div>
+            </div>
+            <div class="home-rank-mode">
+              <span class="home-rank-mode-label">2v2</span>
+              <div>
+                <strong class="home-rank-mode-value" id="home-player-rank-2v2">—</strong>
+                <span class="home-rank-mode-mmr" id="home-player-mmr-2v2">MMR —</span>
+              </div>
+            </div>
+            <div class="home-rank-mode">
+              <span class="home-rank-mode-label">3v3</span>
+              <div>
+                <strong class="home-rank-mode-value" id="home-player-rank-3v3">—</strong>
+                <span class="home-rank-mode-mmr" id="home-player-mmr-3v3">MMR —</span>
+              </div>
+            </div>
+          </div>
+          <p id="home-player-rank-detail">Connecte-toi pour afficher tes rangs.</p>
           <p id="home-player-career-rank" hidden></p>
         </div>
 
@@ -2658,7 +2727,11 @@
     const homeStatsStatus = document.getElementById("home-stats-status");
 
     function resetHomeStats(message = "Connecte-toi avec Epic Games pour afficher tes statistiques.") {
-      ["home-player-rank", "home-player-wins", "home-player-goals", "home-player-best-mode"].forEach(id => {
+      ["1v1", "2v2", "3v3"].forEach(mode => {
+        document.getElementById("home-player-rank-" + mode).textContent = "—";
+        document.getElementById("home-player-mmr-" + mode).textContent = "MMR —";
+      });
+      ["home-player-wins", "home-player-goals", "home-player-best-mode"].forEach(id => {
         document.getElementById(id).textContent = "—";
       });
       ["home-player-rank-detail", "home-player-wins-detail", "home-player-goals-detail", "home-player-best-mode-detail"].forEach(id => {
@@ -3003,12 +3076,19 @@ if (ranksContainer) {
   };
   const formatHomeNumber = value =>
     value == null || value === "" || !Number.isFinite(Number(value)) ? "—" : Number(value).toLocaleString("fr-FR");
-  setHomeValue("home-player-rank", bestPlaylist ? displayRank(bestPlaylist) : "—");
-  setHomeValue("home-player-rank-detail", bestPlaylist
-    ? displayPlaylistLabel(bestPlaylist) +
-      (knownMMR(bestPlaylist.mmr) ? " · " + formatHomeNumber(bestPlaylist.mmr) + " MMR" : "") +
-      " · " + rankSource(bestPlaylist)
-    : syncedRanks.length ? "Aucun rang compétitif classé dans les modes synchronisés." : "En attente du suivi automatique des rangs (Mon profil).");
+  // Afficher les trois modes indépendamment, sans substituer un ancien relevé.
+  const homeModes = ["1v1", "2v2", "3v3"];
+  const liveHomeRanks = new Map(syncedRanks.map(rank => [getRankPlaylist(rank), rank]));
+  homeModes.forEach(mode => {
+    const rank = liveHomeRanks.get(mode);
+    setHomeValue("home-player-rank-" + mode, rank ? displayRank(rank) : "En attente");
+    setHomeValue("home-player-mmr-" + mode, rank && knownMMR(rank.mmr) ? formatHomeNumber(rank.mmr) + " MMR" : "MMR —");
+  });
+  const syncedModeCount = homeModes.filter(mode => liveHomeRanks.has(mode)).length;
+  setHomeValue("home-player-rank-detail", data.rankSyncAvailable === false
+    ? "Synchronisation temporairement indisponible."
+    : syncedModeCount === 3 ? "Rangs synchronisés avec Rocket League."
+    : syncedModeCount + "/3 modes synchronisés. Lance une recherche classée dans les modes manquants.");
   const homeCareerRank = document.getElementById("home-player-career-rank");
   homeCareerRank.hidden = !validRankName(careerProfile.career_highest_rank);
   homeCareerRank.textContent = homeCareerRank.hidden ? "" : "Record de carrière enregistré (ancien relevé) : " + careerProfile.career_highest_rank;
