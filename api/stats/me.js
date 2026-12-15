@@ -167,7 +167,7 @@ module.exports = async (req, res) => {
         "snapshot_date"
       ].join(","),
       epic_account_id: `eq.${accountId}`,
-      order: "mmr.desc"
+      order: "snapshot_date.desc.nullslast,id.desc"
     });
 
     // Ne jamais renvoyer le jeton ni son empreinte. La lecture de son
