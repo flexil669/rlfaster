@@ -2794,9 +2794,11 @@
       } else {
         node.textContent = "État du jeton indisponible.";
       }
-      if (!button.disabled) {
-        button.textContent = info?.status === "active" ? "Remplacer le jeton" : "Générer le jeton du connecteur";
-      }
+      button.disabled = info?.status === "active";
+      button.textContent = info?.status === "active" ? "Remplacer le jeton" : "Générer le jeton du connecteur";
+      button.title = button.disabled ? "Le remplacement du jeton actif est désactivé." : "";
+      button.style.opacity = button.disabled ? "0.5" : "";
+      button.style.cursor = button.disabled ? "not-allowed" : "";
     }
     async function loadRocketStats() {
       if (!statsAuthenticated || statsInFlight) return;
@@ -3702,6 +3704,7 @@ loadRocketStats();
       // CRÉER UN JETON PERSONNEL POUR LE CONNECTEUR WINDOWS
 
       connectorTokenCreate.addEventListener("click", async function() {
+        if (connectorTokenCreate.disabled || connectorHealth?.status === "active") return;
 
         if (connectorHealth?.status !== "not_configured" &&
             !window.confirm("Créer un nouveau jeton désactive l’ancien. Si ton connecteur fonctionne déjà, tu n’as pas besoin de le remplacer. Continuer ?")) return;
@@ -3734,7 +3737,7 @@ loadRocketStats();
           connectorTokenStatus.textContent = error.message;
           connectorTokenCreate.textContent = "Réessayer";
         } finally {
-          connectorTokenCreate.disabled = false;
+          connectorTokenCreate.disabled = connectorHealth?.status === "active";
         }
 
       });
