@@ -1,0 +1,2 @@
+alter table public.rlfaster_live_ranks add column if not exists player_confirmed_unranked_at timestamptz;
+comment on column public.rlfaster_live_ranks.player_confirmed_unranked_at is 'The player confirmed that placement is incomplete. Keep separate from automatic log observations; a server-side correction can be lifted when real ranked status is verified.';

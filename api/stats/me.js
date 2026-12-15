@@ -178,7 +178,7 @@ module.exports = async (req, res) => {
       limit: "1"
     });
     const liveRankParams = new URLSearchParams({
-      select: "playlist_code,rank_tier,rank_name,mmr,observed_at",
+      select: "playlist_code,rank_tier,rank_name,mmr,observed_at,player_confirmed_unranked_at",
       epic_account_id: `eq.${accountId}`,
       order: "observed_at.desc"
     });
@@ -197,6 +197,9 @@ module.exports = async (req, res) => {
     const modeNames = {"1v1":"Solo","2v2":"Duos","3v3":"Trio"};
     const ranks = (liveRanks || []).map(rank => ({
       ...rank, playlist_label: modeNames[rank.playlist_code],
+      rank_tier: rank.player_confirmed_unranked_at ? 0 : rank.rank_tier,
+      rank_name: rank.player_confirmed_unranked_at ? "Non classé" : rank.rank_name,
+      rank_confirmation: rank.player_confirmed_unranked_at ? "player" : "game_log",
       division: null, snapshot_date: rank.observed_at,
       season_name: null, rank_source: "game_log"
     })).concat(archivedRanks.filter(rank => !liveModes.has(knownMode(rank))).map(rank => ({

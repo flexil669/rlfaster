@@ -1049,7 +1049,10 @@
             <div class="home-rank-mode">
               <span class="home-rank-mode-label">1v1</span>
               <div>
-                <strong class="home-rank-mode-value" id="home-player-rank-1v1">—</strong>
+                <div class="home-rank-mode-heading">
+                  <img class="home-rank-mode-icon" id="home-unranked-icon-1v1" src="https://trackercdn.com/cdn/tracker.gg/rocket-league/ranks/s4-0.png" width="25" height="25" alt="" hidden>
+                  <strong class="home-rank-mode-value" id="home-player-rank-1v1">—</strong>
+                </div>
                 <span class="home-rank-mode-mmr" id="home-player-mmr-1v1">MMR —</span>
               </div>
             </div>
@@ -2750,6 +2753,7 @@
         document.getElementById("home-player-rank-" + mode).textContent = "—";
         document.getElementById("home-player-mmr-" + mode).textContent = "MMR —";
       });
+      document.getElementById("home-unranked-icon-1v1").hidden = true;
       document.getElementById("home-unranked-icon-3v3").hidden = true;
       ["home-player-wins", "home-player-goals", "home-player-best-mode"].forEach(id => {
         document.getElementById(id).textContent = "—";
@@ -3023,6 +3027,9 @@ if (ranksContainer) {
   };
   const rankSource = rank => {
     const date = snapshotDate(rank);
+    if (rank.rank_confirmation === "player") {
+      return "Non classé confirmé par le joueur · MMR synchronisé ; palier automatique non fiable";
+    }
     if (rank.rank_source === "game_log") {
       const observed = new Date(rank.observed_at);
       return Number.isFinite(observed.getTime())
@@ -3040,6 +3047,7 @@ if (ranksContainer) {
     const raw = String(rank.rank_name).trim();
     const clean = raw.replace(/\s*[·–-]?\s*(?:division|div\.?)[\s:]+(?:[1-4]|iv|iii|ii|i)\s*$/i, "").trim();
     const name = normalizeRankText(clean);
+    if (/^(unranked|non classe)$/.test(name) || rank.rank_tier === 0) return { name: "Non classé", division: null, tier: 0 };
     const tiers = ["bronze","silver","gold","platinum","diamond","champion","grand champion"];
     const levels = { i: 1, ii: 2, iii: 3, 1: 1, 2: 2, 3: 3 };
     const roman = ["","I","II","III"];
@@ -3104,8 +3112,10 @@ if (ranksContainer) {
     const awaitingTrio = mode === "3v3" && !rank;
     const unranked = awaitingTrio || (rank && (rank.rank_tier === 0 || /^(unranked|non class[eé])$/i.test(String(rank.rank_name || "").trim())));
     setHomeValue("home-player-rank-" + mode, unranked ? "Non classé" : rank ? displayRank(rank) : "En attente");
-    setHomeValue("home-player-mmr-" + mode, awaitingTrio ? "MMR — · Non synchronisé" : rank && knownMMR(rank.mmr) ? formatHomeNumber(rank.mmr) + " MMR" : "MMR —");
-    if (mode === "3v3") document.getElementById("home-unranked-icon-3v3").hidden = !unranked;
+    const mmrLabel = awaitingTrio ? "MMR — · Non synchronisé" : rank && knownMMR(rank.mmr) ? formatHomeNumber(rank.mmr) + " MMR" : "MMR —";
+    setHomeValue("home-player-mmr-" + mode, mmrLabel + (rank?.rank_confirmation === "player" ? " · Rang confirmé" : ""));
+    const icon = document.getElementById("home-unranked-icon-" + mode);
+    if (icon) icon.hidden = !unranked;
   });
   const syncedModeCount = homeModes.filter(mode => liveHomeRanks.has(mode)).length;
   setHomeValue("home-player-rank-detail", data.rankSyncAvailable === false
@@ -3145,7 +3155,7 @@ if (ranksContainer) {
   if (rankStatus) rankStatus.textContent = data.rankSyncAvailable === false
     ? "Service des rangs temporairement indisponible."
     : syncedRanks.length
-      ? syncedRanks.length + "/3 modes lus dans le journal Rocket League. Le palier et le MMR sont mis à jour à chaque recherche individuelle validée ; la division n’est pas devinée."
+      ? syncedRanks.length + "/3 modes lus dans le journal Rocket League. Le MMR est mis à jour à chaque recherche individuelle validée ; la division n’est pas devinée." + (syncedRanks.some(rank => rank.rank_confirmation === "player") ? " Un rang non classé confirmé par le joueur reste affiché tant que son palier réel n’a pas été vérifié." : " Le palier transmis par le journal est expérimental.")
       : "Aucun rang lu dans le jeu pour le moment. Active le module de suivi ci-dessous ; les anciens relevés ne sont pas des rangs actuels.";
 
   if (latestRanks.size === 0) {
@@ -3180,7 +3190,9 @@ latestRanks.forEach(rank => {
         /^(bronze|silver|gold|platinum|diamond|champion|grand champion)(?:\s+(i{1,3}))?$/
       );
 
-      if (normalizedRank === "supersonic legend") {
+      if (rankInfo(rank).tier === 0) {
+        rankImageUrl = "https://trackercdn.com/cdn/tracker.gg/rocket-league/ranks/s4-0.png";
+      } else if (normalizedRank === "supersonic legend") {
         rankImageUrl =
           "https://trackercdn.com/cdn/tracker.gg/rocket-league/ranks/s4-22.png";
       } else if (tierMatch) {
