@@ -1,0 +1,23 @@
+name: Build Windows connector
+on:
+  push:
+    branches: [main, connector-installer]
+    paths:
+      - 'connector/installer/**'
+      - '.github/workflows/windows-connector.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: dotnet --info
+      - run: dotnet publish connector/installer/RLFaster.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o dist
+      - run: ./dist/RLFaster-Connecteur.exe --self-test
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: RLFaster-Windows
+          path: dist/RLFaster-Connecteur.exe
+          if-no-files-found: error
