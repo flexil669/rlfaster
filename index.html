@@ -579,6 +579,21 @@
   border-color: rgba(255,146,46,.38);
   background: linear-gradient(135deg, rgba(39,35,39,.97), rgba(16,28,47,.97));
 }
+.connector-download-link {
+  display: inline-block;
+  max-width: 100%;
+  padding: 12px 18px;
+  background: #159ce9;
+  color: #fff;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 14px;
+}
+.connector-download-link:hover { background: #087bc0; }
+.connector-download-link:focus-visible { outline: 2px solid #ff922e; outline-offset: 3px; }
+.connector-install-steps { padding-left: 22px; color: #c6d3e6; line-height: 1.65; }
+.connector-install-steps li { padding: 3px 0; }
 @media (max-width: 600px) {
   #rocket-stats { padding: 17px; }
   #rocket-stats .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -1209,7 +1224,14 @@
 
           <div class="card" id="rocket-connector-card" hidden>
             <h2>Connecteur Windows (expérimental)</h2>
-            <p>Le connecteur facultatif récupère les statistiques détaillées des matchs depuis Rocket League sur ton PC Windows.</p>
+            <p>Le connecteur facultatif récupère les statistiques détaillées de tes matchs sur Windows et démarre automatiquement en arrière-plan.</p>
+            <a class="connector-download-link" href="https://github.com/flexil669/rlfaster/releases/download/connector-v1.0.0/RLFaster-Connecteur.exe">Télécharger le connecteur Windows (64 bits)</a>
+            <p class="status">Windows 10/11 · Version bêta non signée. Si ton connecteur fonctionne déjà, conserve-le.</p>
+            <ol class="connector-install-steps">
+              <li>Génère ton jeton personnel ci-dessous et copie-le.</li>
+              <li>Ferme Rocket League, ouvre l'installateur téléchargé et colle ton jeton. Pour Steam, renseigne également ton SteamID64.</li>
+              <li>Clique sur « Installer et démarrer », puis relance Rocket League. Tes prochains matchs terminés seront synchronisés.</li>
+            </ol>
             <p>La validité du jeton est prolongée automatiquement de 90 jours après chaque match enregistré. Aucun changement de jeton sur ton PC n’est nécessaire tant qu’il reste actif.</p>
             <p class="status" id="rocket-connector-validity" aria-live="polite">Vérification du jeton…</p>
             <button type="button" id="rocket-connector-token-create">Générer le jeton du connecteur</button>
@@ -1218,7 +1240,7 @@
               <label for="rocket-connector-token">Jeton personnel</label>
               <input id="rocket-connector-token" type="text" readonly autocomplete="off">
               <button type="button" id="rocket-connector-token-copy">Copier le jeton</button>
-              <p>Colle ce jeton dans le fichier local config.json du connecteur. Ne le partage jamais.</p>
+              <p>Colle ce jeton dans l'installateur RLFaster (ou dans la configuration de ton ancien connecteur). Ne le partage jamais.</p>
             </div>
           </div>
 
