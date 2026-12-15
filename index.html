@@ -3679,6 +3679,7 @@ loadRocketStats();
           }
 
           showConnectedProfile(data.profile);
+          if (typeof window.startRLFasterTour === "function") window.startRLFasterTour(data.profile);
 
         } catch(error) {
 
@@ -3806,6 +3807,34 @@ loadRocketStats();
     })();
 
   </script>
+
+
+<style>
+#rl-tour{position:fixed;inset:auto 0 0;margin:0 auto 18px;width:min(560px,calc(100% - 24px));max-height:85dvh;overflow:auto;background:#101a30;color:white;border:1px solid #39baff;border-radius:20px;padding:22px;box-shadow:0 12px 70px #000b;z-index:99999}
+#rl-tour::backdrop{background:#050b19b8}#rl-tour h2{margin:8px 0}#rl-tour ol{padding-left:22px;line-height:1.55;color:#dbe8fa}#rl-tour .tour-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}#rl-tour .tour-art{width:100%;height:100px;background:#080e1d;border-radius:12px}#rl-tour .tour-muted{background:#263653}#rl-tour progress{width:100%;accent-color:#39baff}
+</style>
+<dialog id="rl-tour" aria-labelledby="rl-tour-title">
+<div id="rl-tour-count" class="status"></div><progress id="rl-tour-progress" max="5" value="1"></progress>
+<h2 id="rl-tour-title"></h2><div id="rl-tour-art"></div><p id="rl-tour-desc"></p><ol id="rl-tour-steps"></ol>
+<div class="tour-actions"><button type="button" class="tour-muted" id="rl-tour-skip">Passer</button><button type="button" class="tour-muted" id="rl-tour-prev">Précédent</button><button type="button" id="rl-tour-next">Suivant</button></div>
+</dialog>
+<script>
+(function(){
+const pages=[
+['home','Bienvenue sur RLFaster !','Ton tableau de bord Rocket League.','MMR','1v1 • 2v2 • 3v3',['Consulte tes rangs, tes victoires et tes buts.','Connecte ton compte Epic pour accéder à tes données personnelles.','Les statistiques détaillées nécessitent des matchs synchronisés ; un rang non vérifié peut rester non classé.']],
+['profile-page','Mon profil','Configure ton suivi de matchs.','PC → RL','Jeton personnel',['Dans Connecteur Windows, télécharge le connecteur facultatif Windows 10/11.','Génère et copie ton jeton personnel. Ne le partage jamais.','Ferme Rocket League, ouvre l’installateur, colle le jeton (et ton SteamID64 si nécessaire), puis clique sur Installer et démarrer.','Relance Rocket League et termine un match. Pour le module de rangs Node.js facultatif, suis les instructions spécifiques de la page.']],
+['pros-page','Joueurs pros','Découvre les joueurs et équipes RLCS.','RLCS','Recherche • Région',['Saisis le pseudo d’un joueur ou le nom d’une équipe.','Filtre par région pour affiner les résultats.','Consulte les résultats et distinctions affichés. Aucun connecteur nécessaire.']],
+['compare-page','Comparateur','Compare les performances de deux pros.','VS','Zen • Vatira',['Entre deux pseudos différents, par exemple Zen et Vatira.','Clique sur Comparer les joueurs pour afficher les statistiques et l’analyse.','Explore aussi l’annuaire et ses filtres par saison ou région.']],
+['rankings-page','Classements','Découvre les classements de la communauté et des pros.','1  2  3','Podium • Filtres',['Pour participer à la communauté, active volontairement la participation et synchronise tes matchs avec le connecteur.','Choisis une statistique et une période, puis actualise.','Utilise l’onglet des pros pour consulter le classement RLCS. Le classement communautaire n’est pas le classement MMR officiel.']]
+];
+const d=document.getElementById('rl-tour');let index=0;
+const el=id=>document.getElementById('rl-tour-'+id);
+function render(){const p=pages[index];const btn=document.querySelector('nav button[onclick*="'+p[0]+'"]');window.showPage(p[0],btn);window.scrollTo(0,0);el('count').textContent='Découverte de RLFaster · '+(index+1)+' / '+pages.length;el('progress').value=index+1;el('title').textContent=p[1];el('desc').textContent=p[2];el('steps').replaceChildren(...p[5].map(t=>{const li=document.createElement('li');li.textContent=t;return li}));el('art').innerHTML='<svg class="tour-art" viewBox="0 0 480 100" role="img" aria-label="Illustration du tutoriel"><rect x="12" y="12" width="160" height="76" rx="12" fill="#172c48" stroke="#39baff"/><text x="92" y="58" text-anchor="middle" fill="#39baff" font-size="25" font-weight="bold">'+p[3]+'</text><path d="M185 50h40m-10 -10 10 10 -10 10" stroke="#ff922e" stroke-width="3" fill="none"/><rect x="238" y="12" width="230" height="76" rx="12" fill="#172c48"/><text x="353" y="55" text-anchor="middle" fill="white" font-size="16">'+p[4]+'</text></svg>';el('prev').disabled=index===0;el('next').textContent=index===pages.length-1?'Terminer':'Suivant';d.scrollTop=0;}
+function finish(){d.close();window.showPage('home',document.querySelector('nav button[onclick*="home"]'));window.scrollTo(0,0);}
+el('next').onclick=()=>{if(index===pages.length-1)finish();else{index++;render();}};el('prev').onclick=()=>{if(index>0){index--;render();}};el('skip').onclick=finish;d.addEventListener('cancel',e=>{e.preventDefault();finish();});
+window.startRLFasterTour=function(player){const created=Date.parse(player.createdAt);if(!Number.isFinite(created)||created<Date.parse('2026-12-15T23:21:38.317Z')||Date.now()-created>86400000||!player.epicAccountId)return;try{const key='rlfaster-tour-v1:'+player.epicAccountId;if(localStorage.getItem(key))return;localStorage.setItem(key,'seen');}catch(e){return;}index=0;render();d.showModal();};
+})();
+</script>
 
 </body>
 </html>
