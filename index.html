@@ -445,6 +445,22 @@
       overflow-wrap: anywhere;
     }
 
+    .home-rank-mode-heading {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .home-rank-mode-icon {
+      width: 25px;
+      height: 25px;
+      object-fit: contain;
+      flex: 0 0 25px;
+    }
+
+    .home-rank-mode-icon[hidden] { display: none; }
+
     .home-rank-mode-mmr {
       display: block;
       color: #aebbd0;
@@ -1047,7 +1063,10 @@
             <div class="home-rank-mode">
               <span class="home-rank-mode-label">3v3</span>
               <div>
-                <strong class="home-rank-mode-value" id="home-player-rank-3v3">—</strong>
+                <div class="home-rank-mode-heading">
+                  <img class="home-rank-mode-icon" id="home-unranked-icon-3v3" src="https://trackercdn.com/cdn/tracker.gg/rocket-league/ranks/s4-0.png" width="25" height="25" alt="" hidden>
+                  <strong class="home-rank-mode-value" id="home-player-rank-3v3">—</strong>
+                </div>
                 <span class="home-rank-mode-mmr" id="home-player-mmr-3v3">MMR —</span>
               </div>
             </div>
@@ -2731,6 +2750,7 @@
         document.getElementById("home-player-rank-" + mode).textContent = "—";
         document.getElementById("home-player-mmr-" + mode).textContent = "MMR —";
       });
+      document.getElementById("home-unranked-icon-3v3").hidden = true;
       ["home-player-wins", "home-player-goals", "home-player-best-mode"].forEach(id => {
         document.getElementById(id).textContent = "—";
       });
@@ -3081,8 +3101,11 @@ if (ranksContainer) {
   const liveHomeRanks = new Map(syncedRanks.map(rank => [getRankPlaylist(rank), rank]));
   homeModes.forEach(mode => {
     const rank = liveHomeRanks.get(mode);
-    setHomeValue("home-player-rank-" + mode, rank ? displayRank(rank) : "En attente");
-    setHomeValue("home-player-mmr-" + mode, rank && knownMMR(rank.mmr) ? formatHomeNumber(rank.mmr) + " MMR" : "MMR —");
+    const awaitingTrio = mode === "3v3" && !rank;
+    const unranked = awaitingTrio || (rank && (rank.rank_tier === 0 || /^(unranked|non class[eé])$/i.test(String(rank.rank_name || "").trim())));
+    setHomeValue("home-player-rank-" + mode, unranked ? "Non classé" : rank ? displayRank(rank) : "En attente");
+    setHomeValue("home-player-mmr-" + mode, awaitingTrio ? "MMR — · Non synchronisé" : rank && knownMMR(rank.mmr) ? formatHomeNumber(rank.mmr) + " MMR" : "MMR —");
+    if (mode === "3v3") document.getElementById("home-unranked-icon-3v3").hidden = !unranked;
   });
   const syncedModeCount = homeModes.filter(mode => liveHomeRanks.has(mode)).length;
   setHomeValue("home-player-rank-detail", data.rankSyncAvailable === false
