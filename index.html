@@ -971,6 +971,16 @@
   overflow-wrap: anywhere;
   word-break: normal;
 }
+
+#connector-setup-offer, #connector-pairing { margin: 0 0 18px; border: 1px solid #33789c; }
+#connector-setup-offer[hidden], #connector-pairing[hidden], #connector-setup-download[hidden], #connector-pair-replace[hidden], #connector-pair-login[hidden], #connector-pair-approve[hidden], #connector-pair-cancel[hidden], #connector-pair-code[hidden] { display: none !important; }
+#connector-setup-offer h2, #connector-pairing h2 { margin-top: 0; }
+#connector-pair-code { display: inline-block; font: 800 24px/1.2 monospace; color: #43baff; letter-spacing: .12em; padding: 8px 14px; background: #101c30; border: 1px solid #3c5975; border-radius: 8px; }
+.connector-pair-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+#connector-pair-replace { display: flex; align-items: start; gap: 8px; margin: 12px 0; }
+#connector-pair-replace input { width: 18px; height: 18px; flex: 0 0 18px; margin-top: 4px; }
+#connector-advanced summary { cursor: pointer; color: #43baff; font-weight: 700; }
+@media (max-width: 520px) { #connector-setup-download, .connector-pair-actions button { width: 100%; text-align: center; box-sizing: border-box; } }
 </style>
 <link rel="stylesheet" href="/cookies.css">
   <script defer src="/cookies.js"></script>
@@ -1049,6 +1059,26 @@
   </nav>
 
   <main>
+    <section class="card" id="connector-pairing" aria-labelledby="connector-pair-title" hidden>
+      <h2 id="connector-pair-title">Associer le connecteur RLFaster</h2>
+      <p>Ne confirme que si tu viens d’ouvrir l’installateur sur ton PC et si le code affiché dans sa fenêtre correspond exactement à celui-ci.</p>
+      <p><strong id="connector-pair-code"></strong></p>
+      <p id="connector-pair-account" class="status"></p>
+      <label id="connector-pair-replace" hidden><input id="connector-pair-replace-check" type="checkbox"> Je souhaite remplacer mon connecteur actuel. L’ancien jeton sera révoqué ; je devrai reconfigurer l’ancien programme si je veux l’utiliser de nouveau.</label>
+      <div class="connector-pair-actions">
+        <button id="connector-pair-login" type="button" hidden>Se connecter avec Epic Games</button>
+        <button id="connector-pair-approve" type="button" hidden>Associer ce PC</button>
+        <button id="connector-pair-cancel" type="button">Annuler</button>
+      </div>
+      <p id="connector-pair-feedback" class="status" role="status" aria-live="polite"></p>
+    </section>
+    <section class="card" id="connector-setup-offer" aria-labelledby="connector-setup-title" hidden>
+      <h2 id="connector-setup-title">Active le suivi automatique de Rocket League</h2>
+      <p id="connector-setup-message">Installe les matchs et le suivi des rangs en un seul programme.</p>
+      <a id="connector-setup-download" class="connector-download-link" href="https://github.com/flexil669/rlfaster/releases/download/connector-v1.1.0/RLFaster-Connecteur.exe" hidden>Télécharger et installer les deux outils</a>
+      <p id="connector-setup-note" class="status"></p>
+    </section>
+
 
     <!-- ACCUEIL -->
 
@@ -1427,19 +1457,20 @@
         </div>
 
           <div class="card" id="rocket-connector-card" hidden>
-            <h2>Connecteur Windows (expérimental)</h2>
-            <p>Le connecteur facultatif récupère les statistiques détaillées de tes matchs sur Windows et démarre automatiquement en arrière-plan.</p>
-            <a class="connector-download-link" href="https://github.com/flexil669/rlfaster/releases/download/connector-v1.0.0/RLFaster-Connecteur.exe">Télécharger le connecteur Windows (64 bits)</a>
-            <p class="status">Windows 10/11 · Version bêta non signée. Si ton connecteur fonctionne déjà, conserve-le.</p>
-            <h3>Suivi automatique des rangs (bêta)</h3>
-            <p>Pour l'ancien connecteur Node.js sur PC Windows, installe ce module facultatif : il lit les valeurs de rang et de MMR inscrites par Rocket League dans son journal local. Aucun journal complet ni capture d'écran n'est envoyé.</p>
-            <a class="connector-download-link" href="/downloads/installer-rangs.cmd" download>Installer le suivi des rangs (Node.js)</a>
-            <p class="status">Redémarre le connecteur après l'installation, puis lance une recherche classée seul dans un seul mode à la fois. Les informations sont actualisées à la prochaine recherche valide. La division exacte n'est pas fournie par le journal. Ce module ne remplace pas ton connecteur de matchs.</p>
+            <h2>Connecteur Windows et suivi des rangs</h2>
+            <p>Un seul installateur facultatif configure le suivi des matchs et les rangs Epic. Le programme démarrera en arrière-plan à l’ouverture de Windows.</p>
+            <a class="connector-download-link" href="https://github.com/flexil669/rlfaster/releases/download/connector-v1.1.0/RLFaster-Connecteur.exe">Télécharger les deux outils (Windows 10/11 x64)</a>
+            <p class="status">Version bêta non signée : Windows peut refuser son exécution. Ne désactive pas tes protections. Aucun installateur automatique pour console, téléphone, macOS ou Linux.</p>
             <ol class="connector-install-steps">
-              <li>Génère ton jeton personnel ci-dessous et copie-le.</li>
-              <li>Ferme Rocket League, ouvre l'installateur téléchargé et colle ton jeton. Pour Steam, renseigne également ton SteamID64.</li>
-              <li>Clique sur « Installer et démarrer », puis relance Rocket League. Tes prochains matchs terminés seront synchronisés.</li>
+              <li>Ferme Rocket League et ouvre le programme téléchargé.</li>
+              <li>Clique sur « Associer mon compte Epic », vérifie le code sur RLFaster et confirme. Aucun jeton à recopier.</li>
+              <li>Vérifie le dossier du jeu puis clique sur « Installer et démarrer ». Pour Steam, renseigne ton SteamID64 ; le suivi des rangs ne peut confirmer que les recherches individuelles d’un compte Epic.</li>
+              <li>Relance Rocket League. Joue un match complet et lance une recherche classée individuelle dans un seul mode à la fois.</li>
             </ol>
+            <p class="status">Le suivi des rangs est expérimental, il ne déduit pas la division exacte et n’envoie pas le journal du jeu. Si tu as déjà un ancien connecteur fonctionnel, garde-le ou désactive-le avant d’installer celui-ci.</p>
+            <details id="connector-advanced"><summary>Ancien connecteur Node.js / configuration manuelle</summary>
+            <p>Pour conserver l’ancien connecteur, tu peux utiliser son module de rang séparé :</p>
+            <a class="connector-download-link" href="/downloads/installer-rangs.cmd" download>Installer le suivi des rangs (Node.js)</a>
             <p>La validité du jeton est prolongée automatiquement de 90 jours après chaque match enregistré. Aucun changement de jeton sur ton PC n’est nécessaire tant qu’il reste actif.</p>
             <p class="status" id="rocket-connector-validity" aria-live="polite">Vérification du jeton…</p>
             <button type="button" id="rocket-connector-token-create">Générer le jeton du connecteur</button>
@@ -1450,6 +1481,7 @@
               <button type="button" id="rocket-connector-token-copy">Copier le jeton</button>
               <p>Colle ce jeton dans l'installateur RLFaster (ou dans la configuration de ton ancien connecteur). Ne le partage jamais.</p>
             </div>
+            </details>
           </div>
 
       </div>
@@ -2819,9 +2851,127 @@
 
     let connectorHealth = null;
     let connectorStatusVersion = 0;
+    let connectorTokenBusy = false;
+
+    // Installation is always optional; a browser cannot execute a downloaded
+    // app or change the device's startup settings without the player's consent.
+    const setupOffer = document.getElementById("connector-setup-offer");
+    const setupDownload = document.getElementById("connector-setup-download");
+    const setupWindows = /windows|^win/i.test(navigator.userAgentData?.platform || navigator.platform || "") && !/Windows Phone/i.test(navigator.userAgent || "");
+    let setupPlayer = null;
+    let pendingPair = null, pairBusy = false, pairSucceeded = false, pairNeedsReplacement = false;
+    const pairCard = document.getElementById("connector-pairing");
+    const pairCode = document.getElementById("connector-pair-code");
+    const pairAccount = document.getElementById("connector-pair-account");
+    const pairFeedback = document.getElementById("connector-pair-feedback");
+    const pairLogin = document.getElementById("connector-pair-login");
+    const pairApprove = document.getElementById("connector-pair-approve");
+    const pairCancel = document.getElementById("connector-pair-cancel");
+    const pairReplace = document.getElementById("connector-pair-replace");
+    const pairCheck = document.getElementById("connector-pair-replace-check");
+    const PAIR_KEY = "rlfaster_connector_pair_v1";
+    function clearPairRequest() {
+      pendingPair = null;
+      pairNeedsReplacement = false;
+      pairCheck.checked = false;
+      try { sessionStorage.removeItem(PAIR_KEY); } catch {}
+    }
+    function retrievePairRequest() {
+      const match = /^#connector-pair=([a-f0-9]{64})$/.exec(location.hash);
+      if (match) {
+        pendingPair = { hash:match[1], until: Date.now()+600000 };
+        pairSucceeded = false;
+        pairNeedsReplacement = false;
+        pairCheck.checked = false;
+        pairFeedback.textContent = "";
+        try {
+          sessionStorage.setItem(PAIR_KEY, JSON.stringify(pendingPair));
+        } catch {}
+        // The actual token is never received by the browser. Remove the hash
+        // from the visible address once this tab has captured its request.
+        try { history.replaceState(history.state, "", location.pathname + location.search + "#profile-page"); } catch {}
+      } else if (!pendingPair && !pairSucceeded) {
+        try {
+          const saved = JSON.parse(sessionStorage.getItem(PAIR_KEY) || "null");
+          if (saved && /^[a-f0-9]{64}$/.test(saved.hash) && Number.isFinite(saved.until) && saved.until > Date.now()) pendingPair = saved;
+        } catch {}
+      }
+      if (pendingPair && pendingPair.until <= Date.now()) clearPairRequest();
+    }
+    function renderPairing() {
+      if (pendingPair && pendingPair.until <= Date.now() && !pairBusy) clearPairRequest();
+      pairCard.hidden = !pendingPair && !pairSucceeded;
+      pairCode.hidden = !pendingPair;
+      if (pendingPair) pairCode.textContent = pendingPair.hash.slice(0,8).toUpperCase();
+      pairLogin.hidden = !pendingPair || !!setupPlayer;
+      pairApprove.hidden = !pendingPair || !setupPlayer;
+      pairApprove.disabled = pairBusy || (pairNeedsReplacement && !pairCheck.checked);
+      pairApprove.textContent = pairNeedsReplacement ? "Remplacer et associer" : "Associer ce PC";
+      pairCancel.hidden = pairSucceeded;
+      pairCancel.disabled = pairBusy;
+      pairReplace.hidden = !pendingPair || !pairNeedsReplacement || !setupPlayer;
+      pairAccount.textContent = pairSucceeded ? "Association confirmée." : setupPlayer
+        ? "Compte Epic sélectionné : " + setupPlayer.displayName + ". Vérifie qu’il s’agit de ton compte."
+        : "Connecte-toi au compte Epic que tu souhaites associer.";
+    }
+    function renderSetupOffer(info) {
+      setupOffer.hidden = !setupPlayer || !info || !!pendingPair || pairSucceeded || info.status === "active";
+      setupDownload.hidden = !setupWindows;
+      document.getElementById("connector-setup-message").textContent = setupWindows
+        ? "Un seul installateur configure les matchs et les rangs. Ouvre le fichier, associe ton compte et valide l’installation une seule fois."
+        : "Le connecteur est disponible pour PC Windows. Si tu joues sur un PC Windows, ouvre RLFaster sur ce même ordinateur pour l’installer.";
+      document.getElementById("connector-setup-note").textContent = setupWindows
+        ? "Windows 10/11 x64 · Bêta non signée, validation Windows nécessaire. Si un ancien connecteur fonctionne déjà, conserve-le."
+        : "Aucune installation n’est effectuée sur console, téléphone, macOS ou Linux.";
+    }
+    retrievePairRequest();
+    renderPairing();
+    window.addEventListener("hashchange", () => {
+      if (!location.hash.startsWith("#connector-pair=")) return;
+      retrievePairRequest(); renderPairing(); renderSetupOffer(connectorHealth); window.scrollTo(0,0);
+    });
+    pairLogin.addEventListener("click", () => window.location.assign("/api/auth/epic"));
+    pairCancel.addEventListener("click", () => {
+      if (pairBusy) return;
+      clearPairRequest(); pairFeedback.textContent = ""; renderPairing(); renderSetupOffer(connectorHealth);
+    });
+    pairCheck.addEventListener("change", renderPairing);
+    pairApprove.addEventListener("click", async () => {
+      if (pairBusy || !pendingPair || !setupPlayer || (pairNeedsReplacement && !pairCheck.checked)) return;
+      if (pendingPair.until <= Date.now()) { clearPairRequest(); renderPairing(); renderSetupOffer(connectorHealth); return; }
+      const user = setupPlayer.epicAccountId;
+      pairBusy = true; renderPairing();
+      pairFeedback.textContent = "Association sécurisée en cours…";
+      try {
+        const response = await fetch("/api/stats/connector-pair", {
+          method:"POST", credentials:"same-origin", cache:"no-store",
+          headers:{"Content-Type":"application/json",Accept:"application/json"},
+          body:JSON.stringify({pairing_hash:pendingPair.hash,replace_existing:pairNeedsReplacement && pairCheck.checked}),
+          signal:AbortSignal.timeout(12000)
+        });
+        const data = await response.json().catch(() => ({}));
+        if (setupPlayer?.epicAccountId !== user) return;
+        if (response.status === 409 && data.active_connector) {
+          pairNeedsReplacement = true; pairCheck.checked = false;
+          pairFeedback.textContent = data.error || "Un connecteur est déjà lié à ton compte.";
+          return;
+        }
+        if (!response.ok || !data.success) throw new Error(data.error || "Association impossible.");
+        connectorStatusVersion++;
+        clearPairRequest(); pairSucceeded = true;
+        displayConnectorHealth({status:"active",expires_at:data.expires_at,last_used_at:data.last_used_at});
+        pairFeedback.textContent = "Association réussie ! Retourne dans l’installateur et clique sur « Installer et démarrer ». Aucun téléchargement ou lancement supplémentaire n’est nécessaire.";
+      } catch (error) {
+        pairFeedback.textContent = error.message || "Réessaie.";
+      } finally {
+        pairBusy = false; renderPairing(); renderSetupOffer(connectorHealth);
+      }
+    });
+
 
     function displayConnectorHealth(info) {
       connectorHealth = info || null;
+      renderSetupOffer(connectorHealth);
       const node = document.getElementById("rocket-connector-validity");
       const button = document.getElementById("rocket-connector-token-create");
       if (!node || !button) return;
@@ -2892,6 +3042,7 @@
 
         if (response.status === 401) {
           statsAuthenticated = false;
+          setupPlayer = null; pairSucceeded = false; renderPairing(); renderSetupOffer(null);
           content.hidden = true;
           status.textContent =
             "Ta session Epic a expiré. Reconnecte-toi.";
@@ -2911,8 +3062,7 @@
 
         if (!statsAuthenticated) return;
         // Ignorer une réponse lancée avant la création d'un nouveau jeton.
-        if (connectorVersionAtStart === connectorStatusVersion &&
-            !document.getElementById("rocket-connector-token-create").disabled) {
+        if (connectorVersionAtStart === connectorStatusVersion && !pairBusy && !connectorTokenBusy) {
           displayConnectorHealth(data.connector);
         }
         const stats = data.stats;
@@ -3603,6 +3753,10 @@ latestRanks.forEach(rank => {
 
       function showConnectedProfile(player) {
         statsAuthenticated = true;
+        if (setupPlayer?.epicAccountId !== player.epicAccountId) connectorHealth = null;
+        setupPlayer = player;
+        retrievePairRequest(); renderPairing(); renderSetupOffer(connectorHealth);
+        if (pendingPair) window.scrollTo(0,0);
 
         login.hidden = true;
 
@@ -3639,6 +3793,7 @@ loadRocketStats();
 
       function showDisconnectedProfile() {
         statsAuthenticated = false;
+        setupPlayer = null; pairSucceeded = false; renderPairing(); renderSetupOffer(null);
 
         login.hidden = false;
 
@@ -3728,7 +3883,7 @@ loadRocketStats();
           }
 
           showConnectedProfile(data.profile);
-          if (typeof window.startRLFasterTour === "function") window.startRLFasterTour(data.profile);
+          if (!pendingPair && typeof window.startRLFasterTour === "function") window.startRLFasterTour(data.profile);
 
         } catch(error) {
 
@@ -3756,6 +3911,7 @@ loadRocketStats();
         if (connectorHealth?.status !== "not_configured" &&
             !window.confirm("Créer un nouveau jeton désactive l’ancien. Si ton connecteur fonctionne déjà, tu n’as pas besoin de le remplacer. Continuer ?")) return;
         connectorStatusVersion++;
+        connectorTokenBusy = true;
         connectorTokenCreate.disabled = true;
         connectorTokenCreate.textContent = "Création...";
         connectorTokenStatus.textContent = "Création du jeton sécurisé...";
@@ -3784,6 +3940,7 @@ loadRocketStats();
           connectorTokenStatus.textContent = error.message;
           connectorTokenCreate.textContent = "Réessayer";
         } finally {
+          connectorTokenBusy = false;
           connectorTokenCreate.disabled = connectorHealth?.status === "active";
         }
 
@@ -3872,7 +4029,7 @@ loadRocketStats();
 (function(){
 const pages=[
 ['home','Bienvenue sur RLFaster !','Ton tableau de bord Rocket League.','MMR','1v1 • 2v2 • 3v3',['Consulte tes rangs, tes victoires et tes buts.','Connecte ton compte Epic pour accéder à tes données personnelles.','Pour activer le suivi complet, télécharge le connecteur Windows ET le suivi de rang dans Mon profil.']],
-['profile-page','Mon profil','Pour activer le suivi complet, tu dois télécharger les deux outils : le connecteur Windows ET le suivi de rang.','Connecteur Windows','Suivi de rang',['Connecte-toi avec ton compte Epic Games.','Télécharge et installe le connecteur Windows depuis Mon profil.','Télécharge aussi le suivi de rang et configure-le en suivant les instructions de la page. Les deux téléchargements sont nécessaires pour le suivi complet.','Aucun jeton personnel à générer ou à saisir. Lance Rocket League et joue pour actualiser tes données.']],
+['profile-page','Mon profil','Installe le connecteur Windows unique pour activer le suivi des matchs et des rangs.','Connecteur Windows','Suivi de rang',['Connecte-toi avec ton compte Epic Games.','Télécharge l’installateur unique depuis l’accueil ou Mon profil.','Ouvre le programme, associe ton compte Epic en confirmant le code sur RLFaster puis valide l’installation.','Lance Rocket League et joue pour suivre tes matchs. Pour les rangs, lance une recherche classée individuelle dans un seul mode.']],
 ['pros-page','Joueurs pros','Découvre les joueurs et équipes RLCS.','RLCS','Recherche • Région',['Saisis le pseudo d’un joueur ou le nom d’une équipe.','Filtre par région pour affiner les résultats.','Consulte les résultats et distinctions affichés. Aucun connecteur nécessaire.']],
 ['compare-page','Comparateur','Compare les performances de deux pros.','VS','Zen • Vatira',['Entre deux pseudos différents, par exemple Zen et Vatira.','Clique sur Comparer les joueurs pour afficher les statistiques et l’analyse.','Explore aussi l’annuaire et ses filtres par saison ou région.']],
 ['rankings-page','Classements','Découvre les classements de la communauté et des pros.','1  2  3','Podium • Filtres',['Pour participer au classement communautaire, active volontairement la participation. Les résultats dépendent des matchs synchronisés.','Choisis une statistique et une période, puis actualise.','Utilise l’onglet des pros pour consulter le classement RLCS. Le classement communautaire n’est pas le classement MMR officiel.']]
