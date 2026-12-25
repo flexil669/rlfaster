@@ -1,0 +1,46 @@
+/* RLFaster privacy controls; scoped to avoid changing the existing interface. */
+#rlf-cookie-panel[hidden], #rlf-cookie-details[hidden], #rlf-cookie-google[hidden] { display:none !important; }
+#rlf-cookie-panel {
+  position:fixed; z-index:10000; right:22px; bottom:22px;
+  width:min(680px, calc(100vw - 44px)); max-height:calc(100vh - 44px);
+  max-height:calc(100dvh - 44px); overflow:auto;
+  padding:22px; box-sizing:border-box; color:#e7f0ff; font:14px/1.5 Arial,sans-serif;
+  background:linear-gradient(145deg,#172b44,#0b172a 75%);
+  border:1px solid #42688f; border-radius:17px;
+  box-shadow:0 12px 45px rgba(0,0,0,.52); text-align:left;
+}
+#rlf-cookie-panel *, #rlf-cookie-panel *::before, #rlf-cookie-panel *::after { box-sizing:border-box; }
+#rlf-cookie-panel .rlf-cookie-head { display:flex; align-items:center; gap:11px; margin-bottom:9px; }
+#rlf-cookie-panel .rlf-cookie-icon { display:grid; place-items:center; flex:0 0 38px; width:38px; height:38px; background:#183b59; border:1px solid #39678a; border-radius:12px; font-size:21px; }
+#rlf-cookie-panel h2 { font-size:20px; color:#f0f6ff; line-height:1.2; margin:0; border:0; padding:0; font-weight:750; text-align:left; }
+#rlf-cookie-panel p { margin:0 0 12px; color:#c2d0e3; text-align:left; font-size:14px; }
+#rlf-cookie-panel a { color:#7dd1ff; text-decoration:underline; text-underline-offset:2px; }
+#rlf-cookie-panel .rlf-cookie-links { display:flex; flex-wrap:wrap; gap:7px 15px; font-size:12px; align-items:center; margin-bottom:15px; }
+#rlf-cookie-panel .rlf-cookie-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+#rlf-cookie-panel .rlf-cookie-actions button, #rlf-cookie-panel .rlf-cookie-save {
+  appearance:none; cursor:pointer; padding:11px 9px; min-height:44px;
+  border:1px solid #5486b0; color:#ecf6ff; background:#193b5b;
+  border-radius:9px; margin:0; font:700 13px/1.25 Arial,sans-serif; text-align:center;
+}
+#rlf-cookie-panel .rlf-cookie-actions button:hover, #rlf-cookie-panel .rlf-cookie-save:hover { background:#255475; border-color:#84bde8; }
+#rlf-cookie-panel button:focus-visible, #rlf-cookie-panel a:focus-visible, #rlf-cookie-panel input:focus-visible, button.rlf-cookie-footer:focus-visible { outline:2px solid #8ce2ff; outline-offset:3px; }
+#rlf-cookie-panel .rlf-cookie-choice { margin:12px 0 0; border:1px solid #304f73; border-radius:10px; padding:12px; background:#101f33; }
+#rlf-cookie-panel .rlf-cookie-option { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin:0; }
+#rlf-cookie-panel .rlf-cookie-option strong { color:#e7f0ff; font-size:14px; }
+#rlf-cookie-panel .rlf-cookie-option span small { font-size:12px; color:#b9c9de; display:block; line-height:1.4; margin-top:3px; }
+#rlf-cookie-panel .rlf-cookie-always { color:#a3dcbd; font-size:12px; white-space:nowrap; }
+#rlf-cookie-panel .rlf-cookie-toggle { width:21px; height:21px; margin:2px 0; flex:0 0 21px; accent-color:#338ddb; cursor:pointer; }
+#rlf-cookie-panel .rlf-cookie-save { width:100%; margin-top:12px; }
+#rlf-cookie-panel .rlf-cookie-google { margin-top:10px; padding:0; border:0; color:#7dd1ff; text-decoration:underline; background:none; cursor:pointer; font:inherit; }
+#rlf-cookie-panel .rlf-cookie-status { color:#ffda8b; margin:10px 0 0; font-size:12px; min-height:0; }
+#rlf-cookie-panel .rlf-cookie-status:empty { display:none; }
+button.rlf-cookie-footer { appearance:none; display:inline; width:auto; min-width:0; padding:0; margin:0; border:0; background:none; color:inherit; font:inherit; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+button.rlf-cookie-footer:hover { color:#68caff; background:none; }
+@media(max-width:600px) {
+  #rlf-cookie-panel { right:9px; bottom:9px; width:calc(100vw - 18px); padding:16px; max-height:calc(100dvh - 18px); border-radius:13px; }
+  #rlf-cookie-panel h2 { font-size:18px; }
+  #rlf-cookie-panel .rlf-cookie-head { gap:8px; }
+  #rlf-cookie-panel .rlf-cookie-actions { grid-template-columns:1fr 1fr; }
+  #rlf-cookie-panel .rlf-cookie-actions button:last-child { grid-column:1/-1; }
+  #rlf-cookie-panel p { font-size:13px; }
+}
