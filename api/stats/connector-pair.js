@@ -1,4 +1,5 @@
 const crypto = require("node:crypto");
+const steam = require("../../lib/steam-link");
 
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "private, no-store");
@@ -21,9 +22,9 @@ module.exports = async (req, res) => {
   try { body = typeof req.body === "string" ? JSON.parse(req.body) : req.body; }
   catch { return send(400, { error: "Données invalides." }); }
   if (!body || typeof body !== "object" || Array.isArray(body) ||
-      Object.keys(body).some(k => !["pairing_hash", "replace_existing"].includes(k)) ||
+      Object.keys(body).some(k => !["pairing_hash", "replace_existing", "platform"].includes(k)) ||
       typeof body.pairing_hash !== "string" || !/^[a-f0-9]{64}$/.test(body.pairing_hash) ||
-      typeof body.replace_existing !== "boolean") {
+      typeof body.replace_existing !== "boolean" || (body.platform !== undefined && !["steam","epic"].includes(body.platform))) {
     return send(400, { error: "Demande d’association invalide." });
   }
   const session = (req.headers.cookie || "").match(/(?:^|;\s*)rlfaster_session=([a-f0-9]{64})(?=;|$)/i);
@@ -36,7 +37,7 @@ module.exports = async (req, res) => {
     const response = await fetch(url + "/rest/v1/" + table + "?" + params, {
       ...init, headers: { ...headers, ...(init.headers || {}) }, signal: AbortSignal.timeout(8000)
     });
-    if (!response.ok) throw new Error("Base de données : " + response.status);
+    if (!response.ok) { const error = new Error("Base de données : " + response.status); error.status = response.status; throw error; }
     const text = await response.text();
     return text ? JSON.parse(text) : [];
   }
@@ -49,12 +50,14 @@ module.exports = async (req, res) => {
     }));
     if (!Array.isArray(sessions) || !sessions.length) return send(401, { error: "Session expirée. Reconnecte-toi." });
     const accountId = sessions[0].epic_account_id;
+    const steamId = body.platform === "steam" ? steam.readProof(req, body.pairing_hash, steam.session(req)) : null;
+    if (body.platform === "steam" && !steamId) return send(403,{error:"Valide d’abord ton compte Steam via le bouton de connexion Steam."});
     const tokens = await db("rocket_league_connector_tokens", new URLSearchParams({
-      select: "token_hash,expires_at,last_used_at", epic_account_id: "eq." + accountId, limit: "1"
+      select: "token_hash,expires_at,last_used_at,verified_steam_id", epic_account_id: "eq." + accountId, limit: "1"
     }));
     const current = tokens[0];
     const active = current && Date.parse(current.expires_at) > now.getTime();
-    if (active && current.token_hash === body.pairing_hash) {
+    if (active && current.token_hash === body.pairing_hash && (current.verified_steam_id || null) === steamId) {
       // Retrying the same consent does not rotate or renew a token.
       return send(200, { success: true, expires_at: current.expires_at, last_used_at: current.last_used_at });
     }
@@ -63,6 +66,7 @@ module.exports = async (req, res) => {
     }
     const record = {
       token_hash: body.pairing_hash,
+      verified_steam_id: steamId,
       expires_at: new Date(now.getTime() + 90 * 86400000).toISOString(),
       created_at: now.toISOString(),
       last_used_at: null
@@ -93,6 +97,7 @@ module.exports = async (req, res) => {
     // Never return the bearer token; only the native installer has it.
     return send(200, { success: true, expires_at: record.expires_at, last_used_at: null });
   } catch (error) {
+    if (error.status === 409) return send(409, {error:"Ce compte Steam est déjà associé à un autre compte RLFaster. Utilise le compte Epic correspondant ou contacte l’assistance."});
     console.error("Association connecteur :", error.message);
     return send(502, { error: "Impossible d’associer le connecteur pour le moment." });
   }

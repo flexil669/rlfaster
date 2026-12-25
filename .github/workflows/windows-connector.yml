@@ -15,6 +15,8 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Tests de vérification des comptes Steam et Epic
+        run: node --test tests/steam-connector.cjs
       - run: dotnet --info
       - run: dotnet publish connector/installer/RLFaster.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o dist
       - name: Test du connecteur
@@ -33,10 +35,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $tag = "connector-v1.1.0"
+          $tag = "connector-v1.2.0"
           gh release view $tag --repo "${{ github.repository }}" 2>$null
           if ($LASTEXITCODE -eq 0) { Write-Host "Version déjà publiée"; exit 0 }
           $hash = (Get-FileHash dist/RLFaster-Connecteur.exe -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  RLFaster-Connecteur.exe" | Set-Content dist/SHA256.txt -Encoding ascii
-          gh release create $tag dist/RLFaster-Connecteur.exe dist/SHA256.txt --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "Connecteur RLFaster Windows 1.1.0 (bêta)" --notes "Windows 10/11 x64. Installateur expérimental non signé. Tests automatisés réussis ; validation en partie réelle requise. Connecteur de matchs et suivi des rangs Epic intégrés. Association au compte depuis le navigateur, sans recopier de jeton. Ne remplace pas un connecteur déjà fonctionnel." --prerelease
+          gh release create $tag dist/RLFaster-Connecteur.exe dist/SHA256.txt --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "Connecteur RLFaster Windows 1.2.0 (bêta)" --notes "Windows 10/11 x64. Installateur expérimental non signé. Tests automatisés réussis ; validation en partie réelle requise. Connecteur de matchs et suivi des rangs Epic et Steam intégrés. Association au compte depuis le navigateur, sans recopier de jeton ni saisir un SteamID. Ne remplace pas un connecteur déjà fonctionnel." --prerelease
           if ($LASTEXITCODE -ne 0) { throw "Échec de la publication." }

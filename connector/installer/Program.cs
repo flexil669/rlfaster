@@ -53,7 +53,8 @@ static class Program
 
     internal static void OpenSite() => Process.Start(new ProcessStartInfo(Site) { UseShellExecute = true });
 
-    internal static async Task<string?> TryVerifyToken(string token, CancellationToken cancellationToken = default)
+    internal sealed record VerifiedAccount(string Epic, string? Steam);
+    internal static async Task<VerifiedAccount?> TryVerifyToken(string token, CancellationToken cancellationToken = default)
     {
         if (!Regex.IsMatch(token, @"\A[a-fA-F0-9]{64}\z")) throw new Exception("Le jeton doit contenir 64 caractères.");
         using var request = new HttpRequestMessage(HttpMethod.Get, Site + "/api/stats/connector-token");
@@ -64,10 +65,12 @@ static class Program
         using var data = JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancellationToken));
         var id = data.RootElement.GetProperty("epic_account_id").GetString();
         if (id == null || !Regex.IsMatch(id, @"\A[A-Za-z0-9_-]{1,128}\z")) throw new Exception("Impossible d'identifier le compte Epic.");
-        return id;
+        string? steam = data.RootElement.TryGetProperty("verified_steam_id", out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+        if (steam != null && !Regex.IsMatch(steam, @"\A[0-9]{17}\z")) throw new Exception("Identifiant Steam invalide.");
+        return new VerifiedAccount(id, steam);
     }
 
-    internal static async Task<string> VerifyToken(string token) =>
+    internal static async Task<VerifiedAccount> VerifyToken(string token) =>
         await TryVerifyToken(token) ?? throw new Exception("Jeton expiré ou invalide. Vérifie ton profil RLFaster.");
 
     // Generate the secret locally. Only its SHA-256 fingerprint is sent to the
@@ -141,14 +144,13 @@ sealed class InstallerForm : Form
 {
     private readonly TextBox token = new() { Dock = DockStyle.Fill, UseSystemPasswordChar = true, MaxLength = 128 };
     private readonly TextBox directory = new() { Dock = DockStyle.Fill };
-    private readonly CheckBox steam = new() { Text = "Je joue via Steam", AutoSize = true };
-    private readonly TextBox steamId = new() { Dock = DockStyle.Fill, PlaceholderText = "SteamID64 (17 chiffres)", Enabled = false };
+    private readonly ComboBox platform = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 455 };
     private readonly Label status = new() { AutoSize = true, MaximumSize = new Size(480, 0), ForeColor = Color.FromArgb(40, 100, 145) };
     private readonly Button install = new() { Text = "Installer et démarrer", AutoSize = true };
     private readonly Button remove = new() { Text = "Désactiver / désinstaller", AutoSize = true };
     private readonly Button browse = new() { Text = "Parcourir…", AutoSize = true };
     private readonly Button site = new() { Text = "Ouvrir mon profil RLFaster", AutoSize = true };
-    private readonly Button pair = new() { Text = "Associer mon compte Epic", AutoSize = true };
+    private readonly Button pair = new() { Text = "Associer mon compte", AutoSize = true };
     private CancellationTokenSource? pairing;
     private readonly CheckBox manual = new() { Text = "Utiliser un jeton existant (option avancée)", AutoSize = true };
 
@@ -163,7 +165,10 @@ sealed class InstallerForm : Form
         var title = new Label { Text = "Connecter Rocket League à RLFaster", Font = new Font(Font, FontStyle.Bold), AutoSize = true };
         body.Controls.Add(title);
         body.Controls.Add(new Label { Text = "Ferme Rocket League avant l’installation. Si tu as déjà un autre connecteur RLFaster, garde-le ou désactive-le avant d’installer celui-ci.", MaximumSize = new Size(470, 0), AutoSize = true });
-        body.Controls.Add(new Label { Text = "1. Associe ton compte Epic dans le navigateur. Vérifie que le code et le compte affichés correspondent à ton installation.", AutoSize = true, MaximumSize = new Size(470, 0) });
+        body.Controls.Add(new Label { Text = "1. Choisis la version de Rocket League que tu utilises.", AutoSize = true });
+        platform.Items.AddRange(new object[] { "Epic Games", "Steam" });
+        body.Controls.Add(platform);
+        body.Controls.Add(new Label { Text = "Associe ton compte Epic dans le navigateur. Pour Steam, confirme aussi ton compte Steam. Compare le code d’association.", AutoSize = true, MaximumSize = new Size(470, 0) });
         body.Controls.Add(pair);
         body.Controls.Add(manual);
         token.Width = 455; token.Visible = false; body.Controls.Add(token);
@@ -174,14 +179,22 @@ sealed class InstallerForm : Form
         body.Controls.Add(new Label { Text = "2. Dossier d’installation de Rocket League", AutoSize = true });
         var path = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = false };
         directory.Dock = DockStyle.None; directory.Width = 350; path.Controls.Add(directory); path.Controls.Add(browse); body.Controls.Add(path);
-        body.Controls.Add(steam);
-        steamId.Width = 455; body.Controls.Add(steamId);
-        body.Controls.Add(new Label { Text = "3. Le connecteur s’exécutera en arrière-plan à chaque ouverture de Windows. Les matchs terminés et les observations de rang issues des recherches classées individuelles Epic sont envoyés à RLFaster. Aucun journal complet n’est envoyé.", AutoSize = true, MaximumSize = new Size(470, 0) });
+        body.Controls.Add(new Label { Text = "3. Le connecteur s’exécutera en arrière-plan à chaque ouverture de Windows. Les matchs terminés et les observations de rang issues des recherches classées individuelles Epic ou Steam sont envoyés à RLFaster. Aucun journal complet n’est envoyé.", AutoSize = true, MaximumSize = new Size(470, 0) });
         var buttons = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = false };
         buttons.Controls.Add(install); buttons.Controls.Add(remove); body.Controls.Add(buttons); body.Controls.Add(status);
         Controls.Add(body);
-        directory.Text = GameConfig.Detect() ?? "";
-        steam.CheckedChanged += (_, _) => steamId.Enabled = steam.Checked;
+        var epicDir = GameConfig.Detect(false);
+        var steamDir = GameConfig.Detect(true);
+        platform.SelectedIndex = epicDir == null && steamDir != null ? 1 : 0;
+        directory.Text = (platform.SelectedIndex == 1 ? steamDir : epicDir) ?? "";
+        platform.SelectedIndexChanged += (_, _) =>
+        {
+            if (pairing != null) pairing.Cancel();
+            token.Clear();
+            install.Enabled = false;
+            directory.Text = GameConfig.Detect(platform.SelectedIndex == 1) ?? "";
+            status.Text = "Associe le compte correspondant à cette version du jeu.";
+        };
         site.Click += (_, _) => Program.OpenSite();
         pair.Click += async (_, _) => { if (pairing != null) pairing.Cancel(); else await PairAsync(); };
         FormClosing += (_, _) => pairing?.Cancel();
@@ -205,24 +218,26 @@ sealed class InstallerForm : Form
         pairing = cts;
         token.Clear();
         manual.Checked = false;
-        manual.Enabled = false;
+        manual.Enabled = platform.Enabled = false;
         install.Enabled = remove.Enabled = false;
+        bool viaSteam = platform.SelectedIndex == 1;
         pair.Text = "Annuler l’association";
         var (secret, hash) = Program.CreatePairing();
         var code = hash[..8].ToUpperInvariant();
         status.Text = "Code : " + code + " — confirme l’association sur le site RLFaster ouvert dans ton navigateur.";
         try
         {
-            Process.Start(new ProcessStartInfo(Program.Site + "/#connector-pair=" + hash) { UseShellExecute = true });
+            Process.Start(new ProcessStartInfo("https://rlfaster.fr/#connector-pair=" + hash + (viaSteam ? "&platform=steam" : "")) { UseShellExecute = true });
             while (!cts.IsCancellationRequested)
             {
-                string? account = null;
+                Program.VerifiedAccount? account = null;
                 try { account = await Program.TryVerifyToken(secret, cts.Token); }
                 catch (HttpRequestException) { }
                 catch (TaskCanceledException) when (!cts.IsCancellationRequested) { }
                 if (account != null)
                 {
                     if (cts.IsCancellationRequested) break;
+                    if (viaSteam && account.Steam == null) throw new Exception("Le compte Steam n’a pas été vérifié. Réassocie le programme en mode Steam.");
                     token.Text = secret;
                     status.Text = "Compte associé ! Ferme Rocket League puis clique sur « Installer et démarrer ».";
                     break;
@@ -238,8 +253,8 @@ sealed class InstallerForm : Form
             pairing = null;
             if (!IsDisposed)
             {
-                pair.Text = "Associer mon compte Epic";
-                manual.Enabled = remove.Enabled = true;
+                pair.Text = "Associer mon compte";
+                manual.Enabled = remove.Enabled = platform.Enabled = true;
                 install.Enabled = Regex.IsMatch(token.Text.Trim(), @"\A[a-fA-F0-9]{64}\z");
             }
         }
@@ -249,15 +264,14 @@ sealed class InstallerForm : Form
     {
         if (!GameConfig.Valid(directory.Text.Trim())) { status.Text = "Choisis le dossier Rocket League contenant TAGame et Binaries."; return; }
         if (Process.GetProcessesByName("RocketLeague").Length > 0) { status.Text = "Ferme complètement Rocket League avant de continuer."; return; }
-        var uid = steamId.Text.Trim();
-        if (steam.Checked && !Regex.IsMatch(uid, @"\A[0-9]{17}\z")) { status.Text = "Pour Steam, indique ton propre SteamID64 (17 chiffres)."; return; }
+        bool viaSteam = platform.SelectedIndex == 1;
         var secret = token.Text.Trim();
-        install.Enabled = remove.Enabled = browse.Enabled = site.Enabled = directory.Enabled = token.Enabled = steam.Enabled = pair.Enabled = manual.Enabled = false;
-        steamId.Enabled = false;
+        install.Enabled = remove.Enabled = browse.Enabled = site.Enabled = directory.Enabled = token.Enabled = platform.Enabled = pair.Enabled = manual.Enabled = false;
         try
         {
             status.Text = "Vérification de ton jeton…";
-            var accountId = await Program.VerifyToken(secret);
+            var account = await Program.VerifyToken(secret);
+            if (viaSteam && account.Steam == null) throw new Exception("Associe d’abord ton compte Steam depuis le navigateur.");
             var game = directory.Text.Trim();
             status.Text = "Activation des statistiques de Rocket League…";
             try { GameConfig.Enable(game); }
@@ -270,13 +284,13 @@ sealed class InstallerForm : Form
                 await process.WaitForExitAsync();
                 if (process.ExitCode != 0) throw new Exception("Le fichier de configuration de Rocket League n’a pas pu être modifié.");
             }
-            var playerId = steam.Checked ? "Steam|" + uid + "|0" : "Epic|" + accountId + "|0";
-            Program.Install(Program.Settings.Create(secret, accountId, playerId));
+            var playerId = viaSteam ? "Steam|" + account.Steam + "|0" : "Epic|" + account.Epic + "|0";
+            Program.Install(Program.Settings.Create(secret, account.Epic, playerId));
             token.Clear();
-            status.Text = "Installation terminée ! Relance Rocket League. Tes matchs seront synchronisés ; lance une recherche classée individuelle Epic pour les rangs.";
+            status.Text = "Installation terminée ! Relance Rocket League. Tes matchs seront synchronisés ; lance une recherche classée individuelle dans un seul mode pour les rangs.";
         }
         catch (Exception ex) { status.Text = "Installation impossible : " + ex.Message; }
-        finally { remove.Enabled = browse.Enabled = site.Enabled = directory.Enabled = token.Enabled = steam.Enabled = pair.Enabled = manual.Enabled = true; install.Enabled = Regex.IsMatch(token.Text.Trim(), @"\A[a-fA-F0-9]{64}\z"); steamId.Enabled = steam.Checked; }
+        finally { remove.Enabled = browse.Enabled = site.Enabled = directory.Enabled = token.Enabled = platform.Enabled = pair.Enabled = manual.Enabled = true; install.Enabled = Regex.IsMatch(token.Text.Trim(), @"\A[a-fA-F0-9]{64}\z"); }
     }
 }
 
@@ -289,10 +303,10 @@ static class GameConfig
         catch { return false; }
     }
 
-    internal static string? Detect()
+    internal static string? Detect(bool viaSteam)
     {
         var candidates = new List<string>();
-        try
+        if (!viaSteam) try
         {
             var manifests = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Epic", "EpicGamesLauncher", "Data", "Manifests");
             foreach (var file in Directory.EnumerateFiles(manifests, "*.item").Take(1000))
@@ -304,7 +318,7 @@ static class GameConfig
                 catch { }
         }
         catch { }
-        try
+        if (viaSteam) try
         {
             using var steam = Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam");
             if (steam?.GetValue("SteamPath") is string steamPath)
@@ -317,8 +331,8 @@ static class GameConfig
             }
         }
         catch { }
-        candidates.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Epic Games", "rocketleague"));
-        candidates.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Steam", "steamapps", "common", "rocketleague"));
+        if (!viaSteam) candidates.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Epic Games", "rocketleague"));
+        else candidates.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Steam", "steamapps", "common", "rocketleague"));
         return candidates.FirstOrDefault(Valid);
     }
 

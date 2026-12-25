@@ -29,7 +29,7 @@ module.exports = async (req, res) => {
     try {
       const hash = crypto.createHash("sha256").update(token).digest("hex");
       const params = new URLSearchParams({
-        select: "epic_account_id,expires_at",
+        select: "epic_account_id,expires_at,verified_steam_id",
         token_hash: `eq.${hash}`,
         expires_at: `gt.${new Date().toISOString()}`,
         limit: "1"
@@ -40,7 +40,7 @@ module.exports = async (req, res) => {
       if (!response.ok) return send(502, { error: "Impossible de vérifier le jeton." });
       const rows = await response.json();
       if (!Array.isArray(rows) || !rows.length) return send(401, { error: "Jeton expiré ou révoqué." });
-      return send(200, { success: true, epic_account_id: rows[0].epic_account_id, expires_at: rows[0].expires_at });
+      return send(200, { success: true, epic_account_id: rows[0].epic_account_id, verified_steam_id: rows[0].verified_steam_id || null, expires_at: rows[0].expires_at });
     } catch (error) {
       console.error("Erreur vérification jeton installateur :", error.message);
       return send(500, { error: "Erreur interne." });

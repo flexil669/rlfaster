@@ -38,7 +38,7 @@ module.exports = async (req, res) => {
 
     const tokenHash = crypto.createHash("sha256").update(connectorToken).digest("hex");
     const tokenParams = new URLSearchParams({
-      select: "epic_account_id,expires_at",
+      select: "epic_account_id,expires_at,verified_steam_id",
       token_hash: `eq.${tokenHash}`,
       expires_at: `gt.${new Date().toISOString()}`,
       limit: "1"
@@ -89,9 +89,11 @@ module.exports = async (req, res) => {
           typeof body.account_fingerprint !== "string" || !/^[a-f0-9]{64}$/i.test(body.account_fingerprint)) {
         return res.status(400).json({ error: "Observation de rang invalide." });
       }
-      const expected = crypto.createHash("sha256").update(String(accountId).toLowerCase()).digest();
-      if (!crypto.timingSafeEqual(expected, Buffer.from(body.account_fingerprint, "hex"))) {
-        return res.status(403).json({ error: "Le compte Epic du jeu ne correspond pas au jeton RLFaster." });
+      const identities = [String(accountId).toLowerCase()];
+      if (/^[0-9]{17}$/.test(tokenRows[0].verified_steam_id || "")) identities.push("steam:"+tokenRows[0].verified_steam_id);
+      const received = Buffer.from(body.account_fingerprint,"hex");
+      if (!identities.some(id=>crypto.timingSafeEqual(crypto.createHash("sha256").update(id).digest(),received))) {
+        return res.status(403).json({ error: "Le compte Epic ou Steam du jeu ne correspond pas au jeton RLFaster." });
       }
       const saved = await fetch(databaseUrl + "/rest/v1/rpc/rlfaster_store_rank_observation", {
         method: "POST",

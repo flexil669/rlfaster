@@ -15,10 +15,18 @@ sealed record RankObservation(int playlist_id, int rank_tier, int mmr, string ob
 
 // The same conservative evidence rules as downloads/rank-sync.mjs.
 // Never infer a rank from wins, or from a multiplayer/multiplaylist search.
-sealed class RankParser(string epicAccount, Action<RankObservation> emit, Func<DateTimeOffset>? clock = null)
+sealed class RankParser(string primaryId, Action<RankObservation> emit, Func<DateTimeOffset>? clock = null)
 {
     internal static string Fingerprint(string id) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(id.ToLowerInvariant()))).ToLowerInvariant();
-    private readonly string expected = Fingerprint(epicAccount);
+    internal static string? PlayerFingerprint(string id)
+    {
+        var match = Regex.Match(id, @"\A(Epic|Steam)\|([A-Za-z0-9_-]{1,128})\|0\z", RegexOptions.IgnoreCase, TimeSpan.FromMilliseconds(100));
+        if (!match.Success) return null;
+        if (match.Groups[1].Value.Equals("Steam", StringComparison.OrdinalIgnoreCase))
+            return Regex.IsMatch(match.Groups[2].Value, @"\A[0-9]{17}\z") ? Fingerprint("steam:" + match.Groups[2].Value) : null;
+        return Fingerprint(match.Groups[2].Value);
+    }
+    private readonly string? expected = PlayerFingerprint(primaryId);
     private string? account;
     private Block? block;
     private sealed class Block(double mu)
@@ -41,9 +49,8 @@ sealed class RankParser(string epicAccount, Action<RankObservation> emit, Func<D
             else if (login.Groups[3].Value.Equals("true", StringComparison.OrdinalIgnoreCase))
             {
                 block = null;
-                var id = Find(login.Groups[1].Value, @"\AEpic\|([A-Za-z0-9_-]{1,128})\|0\z", RegexOptions.IgnoreCase);
-                account = id.Success && login.Groups[2].Value.Equals("LS_LoggedIn", StringComparison.OrdinalIgnoreCase) && Fingerprint(id.Groups[1].Value) == expected
-                    ? expected : null;
+                account = expected != null && login.Groups[2].Value.Equals("LS_LoggedIn", StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(login.Groups[1].Value, primaryId, StringComparison.OrdinalIgnoreCase) ? expected : null;
             }
             return;
         }
@@ -79,7 +86,7 @@ sealed class RankParser(string epicAccount, Action<RankObservation> emit, Func<D
         if (count.Groups[1].Value != "1" || count.Groups[2].Value != "1" || account != expected || old.Mode is not (10 or 11 or 13) ||
             old.Tier is null or < 0 or > 22 || old.At == null || !double.IsFinite(calculated) || calculated < 0 || calculated > 5000 ||
             old.At.Value < now.AddDays(-30) || old.At.Value > now.AddMinutes(5)) return;
-        emit(new RankObservation(old.Mode.Value, old.Tier.Value, (int)calculated, old.At.Value.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture), expected));
+        emit(new RankObservation(old.Mode.Value, old.Tier.Value, (int)calculated, old.At.Value.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture), expected!));
     }
 }
 
@@ -103,7 +110,7 @@ static class RankSync
         return null;
     }
 
-    internal static async Task Run(string epicAccount, string token)
+    internal static async Task Run(string primaryId, string token)
     {
         var pending = new Dictionary<int, RankObservation>();
         var sent = new Dictionary<int, string>();
@@ -113,7 +120,7 @@ static class RankSync
                 (!sent.TryGetValue(value.playlist_id, out var s) || string.CompareOrdinal(value.observed_at, s) > 0))
                 pending[value.playlist_id] = value;
         }
-        RankParser parser = new(epicAccount, Accept);
+        RankParser parser = new(primaryId, Accept);
         string? lastFile = null;
         long offset = 0, creation = 0;
         var decoder = Encoding.UTF8.GetDecoder();
@@ -121,12 +128,12 @@ static class RankSync
         bool overflow = false, waiting = false;
         void Reset()
         {
-            parser = new RankParser(epicAccount, Accept);
+            parser = new RankParser(primaryId, Accept);
             decoder.Reset(); rest.Clear(); overflow = false;
         }
         var bytes = new byte[65536];
         var chars = new char[Encoding.UTF8.GetMaxCharCount(bytes.Length)];
-        Program.Log("Suivi des rangs actif (recherches individuelles Epic).");
+        Program.Log("Suivi des rangs actif (recherches individuelles Epic ou Steam).");
         while (true)
         {
             var delay = 5000;
@@ -159,7 +166,7 @@ static class RankSync
                             }
                             else if (!overflow)
                             {
-                                if (rest.Length >= 8192) { overflow = true; parser = new RankParser(epicAccount, Accept); rest.Clear(); }
+                                if (rest.Length >= 8192) { overflow = true; parser = new RankParser(primaryId, Accept); rest.Clear(); }
                                 else rest.Append(ch);
                             }
                         }
@@ -192,7 +199,7 @@ static class RankSync
         var local = new DateTime(2026, 12, 15, 12, 0, 0);
         var now = new DateTimeOffset(local, TimeZoneInfo.Local.GetUtcOffset(local)).AddMinutes(30);
         var rows = new List<RankObservation>();
-        var p = new RankParser("test_epic", rows.Add, () => now);
+        var p = new RankParser("Epic|test_epic|0", rows.Add, () => now);
         const string login = "[10] Party: HandleLocalPlayerLoginStatusChanged PlayerID=Epic|test_epic|0 LoginStatus=LS_LoggedIn IsPrimary=True";
         void Search(string mode = "11", int party = 1, int count = 1, int tier = 15, string date = "2026-12-15 12:00:00")
         {
@@ -211,6 +218,17 @@ static class RankSync
         p.Feed(login); Search("10", tier:0); Search("13");
         if (rows.Count != 3 || rows[1].rank_tier != 0 || rows[2].playlist_id != 13) return false;
         p.Feed(login.Replace("LS_LoggedIn", "LS_NotLoggedIn")); Search();
-        return rows.Count == 3 && JsonSerializer.Serialize(rows[0]).Contains("\"kind\":\"rank_observation\"");
+        if (rows.Count != 3 || !JsonSerializer.Serialize(rows[0]).Contains("\"kind\":\"rank_observation\"")) return false;
+        rows.Clear();
+        const string steamId = "76561198000000001";
+        p = new RankParser("Steam|" + steamId + "|0", rows.Add, () => now);
+        p.Feed(login); Search();
+        p.Feed(login.Replace("Epic|test_epic|0","Steam|76561198000000002|0")); Search();
+        if (rows.Count != 0) return false;
+        p.Feed(login.Replace("Epic|test_epic|0","Steam|"+steamId+"|0")); Search("11");
+        if (rows.Count != 1 || rows[0].account_fingerprint != RankParser.Fingerprint("steam:"+steamId)) return false;
+        p.Feed(login.Replace("Epic|test_epic|0","Steam|"+steamId+"|1")); Search();
+        p.Feed(login.Replace("Epic|test_epic|0","Steam|"+steamId+"|0").Replace("LS_LoggedIn","LS_NotLoggedIn")); Search();
+        return rows.Count == 1;
     }
 }
