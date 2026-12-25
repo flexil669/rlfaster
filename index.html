@@ -971,6 +971,21 @@
   overflow-wrap: anywhere;
   word-break: normal;
 }
+
+    #career-import-panel { margin: 14px 0 18px; padding: 16px; border: 1px solid #335478; border-radius: 12px; background: rgba(15,35,57,.8); scroll-margin-top: 20px; }
+    #career-import-panel summary { font-weight: 700; color: #43baff; cursor: pointer; }
+    #career-import-panel summary:focus-visible { outline: 2px solid #43baff; outline-offset: 4px; }
+    #career-import-panel ol { padding-left: 22px; line-height: 1.65; }
+    #career-import-panel a { color: #61c6ff; text-decoration: underline; }
+    #career-import-panel form { display: grid; gap: 12px; }
+    .career-import-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(150px,100%),1fr)); gap: 12px; }
+    .career-import-grid label { display: grid; gap: 6px; min-width: 0; font-size: 13px; font-weight: 700; }
+    .career-import-grid input, .career-import-grid select { width: 100%; margin: 0; box-sizing: border-box; min-width: 0; padding: 10px 8px; border-radius: 8px; border: 1px solid #426080; background: #101c30; color: #ecf4ff; font: inherit; }
+    .career-import-confirm { display: flex; gap: 8px; align-items: flex-start; line-height: 1.45; }
+    .career-import-confirm input { width: 17px; height: 17px; margin: 3px 0 0; flex: 0 0 17px; }
+    #career-import-submit { justify-self: start; }
+    #home-career-import[hidden], #career-import-panel[hidden] { display: none; }
+    @media (max-width: 480px) { #career-import-submit, #home-career-import { width: 100%; } }
 </style>
 <link rel="stylesheet" href="/cookies.css">
   <script defer src="/cookies.js"></script>
@@ -1120,6 +1135,7 @@
       <p id="home-career-source" class="status">Connecte-toi avec Epic Games pour afficher tes statistiques.</p>
       <div class="home-stats-toolbar">
         <button id="home-stats-refresh" type="button" disabled>Actualiser mes statistiques</button>
+        <button id="home-career-import" type="button" hidden>Importer ma carrière</button>
         <p id="home-stats-status" class="status" role="status" aria-live="polite"></p>
       </div>
 
@@ -1242,6 +1258,115 @@
 
         <div id="rocket-stats-content" hidden>
 
+<!-- CARRIERE COMPLETE -->
+<h2>Ma carrière Rocket League 🏆</h2>
+
+<p id="rocket-career-status" class="status">
+  Chargement de ta carrière...
+</p>
+<details id="career-import-panel" hidden>
+  <summary id="career-import-title">Importer mes statistiques de carrière</summary>
+  <ol>
+    <li>Ouvre <a href="https://www.rocketleague.com/signin" target="_blank" rel="noopener noreferrer">ton profil officiel Rocket League</a> avec le même compte Epic.</li>
+    <li>Dans la rubrique carrière (et non saison), recopie les totaux affichés. Actualise le profil officiel et termine l’import avant de rejouer.</li>
+    <li>Enregistre ton relevé : le connecteur ajoutera ensuite les matchs en ligne suivis dans les modes reconnus.</li>
+  </ol>
+  <p class="status">Les cinq compteurs principaux sont nécessaires. Ce relevé est déclaré par toi, non vérifié par Epic ; tu peux le remplacer quand tu veux. Il reste privé et n’est pas utilisé dans le classement communautaire.</p>
+  <form id="career-import-form">
+    <div class="career-import-grid">
+      <label>Victoires <input name="career_wins" type="number" inputmode="numeric" min="0" max="1000000000" step="1" required placeholder="Total carrière"></label>
+      <label>Buts <input name="career_goals" type="number" inputmode="numeric" min="0" max="1000000000" step="1" required placeholder="Total carrière"></label>
+      <label>Tirs <input name="career_shots" type="number" inputmode="numeric" min="0" max="1000000000" step="1" required placeholder="Total carrière"></label>
+      <label>Passes <input name="career_assists" type="number" inputmode="numeric" min="0" max="1000000000" step="1" required placeholder="Total carrière"></label>
+      <label>Arrêts <input name="career_saves" type="number" inputmode="numeric" min="0" max="1000000000" step="1" required placeholder="Total carrière"></label>
+      <label>MVP (facultatif) <input name="career_mvp" type="number" inputmode="numeric" min="0" max="1000000000" step="1" placeholder="Total carrière"></label>
+      <label>Année de début (facultatif) <input name="career_since_year" type="number" inputmode="numeric" min="2015" max="2100" step="1" placeholder="AAAA"></label>
+      <label>Niveau XP (facultatif) <input name="xp_level" type="number" inputmode="numeric" min="0" max="1000000000" step="1"></label>
+      <label>Meilleur rang atteint (facultatif)
+        <select name="career_highest_rank"><option value="">Non renseigné</option><option>Non classé</option>
+          <option>Bronze I</option>
+          <option>Bronze II</option>
+          <option>Bronze III</option>
+          <option>Silver I</option>
+          <option>Silver II</option>
+          <option>Silver III</option>
+          <option>Gold I</option>
+          <option>Gold II</option>
+          <option>Gold III</option>
+          <option>Platinum I</option>
+          <option>Platinum II</option>
+          <option>Platinum III</option>
+          <option>Diamond I</option>
+          <option>Diamond II</option>
+          <option>Diamond III</option>
+          <option>Champion I</option>
+          <option>Champion II</option>
+          <option>Champion III</option>
+          <option>Grand Champion I</option>
+          <option>Grand Champion II</option>
+          <option>Grand Champion III</option>
+          <option>Supersonic Legend</option>
+        </select>
+      </label>
+    </div>
+    <label class="career-import-confirm"><input type="checkbox" name="confirmed" required> Je confirme que ce sont les chiffres actuels de ma carrière sur mon profil officiel, et non ceux de la saison.</label>
+    <button id="career-import-submit" type="submit">Enregistrer mon relevé</button>
+    <p id="career-import-feedback" class="status" role="status" aria-live="polite"></p>
+  </form>
+</details>
+
+
+<div class="stats-grid">
+
+  <div class="stat-card">
+    Année de début
+    <div class="stat-value" id="rl-career-year">—</div>
+  </div>
+
+  <div class="stat-card">
+    Niveau XP
+    <div class="stat-value" id="rl-career-xp">—</div>
+  </div>
+
+  <div class="stat-card">
+    Meilleur rang
+    <div class="stat-value" id="rl-career-rank">—</div>
+  </div>
+
+  <div class="stat-card">
+    Victoires carrière
+    <div class="stat-value" id="rl-career-wins">—</div>
+  </div>
+
+  <div class="stat-card">
+    Buts carrière
+    <div class="stat-value" id="rl-career-goals">—</div>
+  </div>
+
+  <div class="stat-card">
+    Tirs carrière
+    <div class="stat-value" id="rl-career-shots">—</div>
+  </div>
+
+  <div class="stat-card">
+    Arrêts carrière
+    <div class="stat-value" id="rl-career-saves">—</div>
+  </div>
+
+  <div class="stat-card">
+    Passes carrière
+    <div class="stat-value" id="rl-career-assists">—</div>
+  </div>
+
+  <div class="stat-card">
+    MVP carrière
+    <div class="stat-value" id="rl-career-mvp">—</div>
+  </div>
+
+</div>
+
+          <h2>Mes matchs suivis par RLFaster</h2>
+          <p class="status">Ces statistiques et l’historique ci-dessous concernent uniquement les matchs transmis par ton connecteur ; les matchs joués avant son installation ne sont pas inclus.</p>
           <div class="stats-grid">
 
             <div class="stat-card">
@@ -1305,62 +1430,6 @@
             </div>
 
           </div>
-
-<!-- CARRIERE COMPLETE -->
-<h2>Ma carrière Rocket League 🏆</h2>
-
-<p id="rocket-career-status" class="status">
-  Chargement de ta carrière...
-</p>
-
-<div class="stats-grid">
-
-  <div class="stat-card">
-    Année de début
-    <div class="stat-value" id="rl-career-year">—</div>
-  </div>
-
-  <div class="stat-card">
-    Niveau XP
-    <div class="stat-value" id="rl-career-xp">—</div>
-  </div>
-
-  <div class="stat-card">
-    Meilleur rang
-    <div class="stat-value" id="rl-career-rank">—</div>
-  </div>
-
-  <div class="stat-card">
-    Victoires carrière
-    <div class="stat-value" id="rl-career-wins">—</div>
-  </div>
-
-  <div class="stat-card">
-    Buts carrière
-    <div class="stat-value" id="rl-career-goals">—</div>
-  </div>
-
-  <div class="stat-card">
-    Tirs carrière
-    <div class="stat-value" id="rl-career-shots">—</div>
-  </div>
-
-  <div class="stat-card">
-    Arrêts carrière
-    <div class="stat-value" id="rl-career-saves">—</div>
-  </div>
-
-  <div class="stat-card">
-    Passes carrière
-    <div class="stat-value" id="rl-career-assists">—</div>
-  </div>
-
-  <div class="stat-card">
-    MVP carrière
-    <div class="stat-value" id="rl-career-mvp">—</div>
-  </div>
-
-</div>
 
 <!-- SAISON -->
 <h2>Ma saison actuelle 🏅</h2>
@@ -2005,7 +2074,7 @@
         <div class="rank-pagination" id="rank-pagination" hidden>
           <button type="button" id="rank-prev">Précédent</button><span id="rank-page-info" class="status" aria-live="polite"></span><button type="button" id="rank-next">Suivant</button>
         </div>
-        <p class="rank-note" id="rank-source">Source : matchs enregistrés par le connecteur RLFaster. Ce classement communautaire ne correspond pas au classement MMR officiel de Rocket League. Seuls les joueurs ayant enregistré des matchs obtiennent une place. Pour le classement par taux de victoire, il en faut au moins 5 sur la période choisie. <a class="public-guide-link" href="/guides/demarrer/">Comment synchroniser mes matchs ?</a></p>
+        <p class="rank-note" id="rank-source">Source : matchs enregistrés par le connecteur RLFaster. Les totaux de carrière importés par les joueurs ne sont pas inclus. Ce classement communautaire ne correspond pas au classement MMR officiel de Rocket League. Seuls les joueurs ayant enregistré des matchs obtiennent une place. Pour le classement par taux de victoire, il en faut au moins 5 sur la période choisie. <a class="public-guide-link" href="/guides/demarrer/">Comment synchroniser mes matchs ?</a></p>
       </div>
       </div>
       <div class="card" id="rank-pro-view" hidden>
@@ -2792,6 +2861,45 @@
     let statsInFlight = false;
     let statsLastAttempt = 0;
     let statsLastSuccess = 0;
+    let careerRefreshPending = false;
+    let careerImportBusy = false;
+    let careerImportGeneration = 0;
+    let careerImportReady = false;
+    let careerImportAccount = null;
+    const careerImportPanel = document.getElementById("career-import-panel");
+    const careerImportForm = document.getElementById("career-import-form");
+    const careerImportFeedback = document.getElementById("career-import-feedback");
+    const careerImportSubmit = document.getElementById("career-import-submit");
+    const homeCareerImport = document.getElementById("home-career-import");
+    const careerDate = value => {
+      const date = new Date(value);
+      return value && Number.isFinite(date.getTime()) ? date.toLocaleString("fr-FR", {dateStyle:"short",timeStyle:"short"}) : "date inconnue";
+    };
+    function resetCareerImport() {
+      careerImportGeneration++;
+      careerImportBusy = false;
+      careerImportReady = false;
+      careerRefreshPending = false;
+      careerImportAccount = null;
+      homeCareerImport.hidden = true;
+      careerImportPanel.hidden = true;
+      careerImportPanel.open = false;
+      careerImportForm.reset();
+      careerImportFeedback.textContent = "";
+      careerImportSubmit.disabled = false;
+    }
+    function renderCareerImport(data) {
+      const available = data.careerImportAvailable !== false;
+      const imported = data.career?.source === "player_import";
+      if (!careerImportReady && available) {
+        careerImportPanel.open = !imported;
+        careerImportReady = true;
+      }
+      careerImportPanel.hidden = !available;
+      homeCareerImport.hidden = !available || imported;
+      document.getElementById("career-import-title").textContent = imported
+        ? "Actualiser mon relevé de carrière" : "Importer mes statistiques de carrière";
+    }
     const homeStatsRefresh = document.getElementById("home-stats-refresh");
     const homeStatsStatus = document.getElementById("home-stats-status");
 
@@ -2815,6 +2923,7 @@
       homeStatsStatus.textContent = "";
       homeStatsRefresh.disabled = true;
       statsLastSuccess = 0;
+      resetCareerImport();
     }
 
     let connectorHealth = null;
@@ -2861,6 +2970,7 @@
 
       statsInFlight = true;
       const connectorVersionAtStart = connectorStatusVersion;
+      const careerGenerationAtStart = careerImportGeneration;
       statsLastAttempt = Date.now();
       status.textContent = content.hidden ? "Chargement des statistiques..." : "Actualisation des statistiques…";
       refreshButton.disabled = true;
@@ -2890,6 +3000,8 @@
 
         const data = await response.json().catch(() => ({}));
 
+        // A logout or account change invalidates any pending profile response.
+        if (careerGenerationAtStart !== careerImportGeneration) return;
         if (response.status === 401) {
           statsAuthenticated = false;
           content.hidden = true;
@@ -2945,6 +3057,7 @@
 // ========================================
 
 const career = data.career;
+renderCareerImport(data);
 
 const careerStatus =
   document.getElementById("rocket-career-status");
@@ -2974,9 +3087,10 @@ if (career) {
   });
 
   if (careerStatus) {
-    careerStatus.textContent =
-      "Statistiques cumulées depuis " +
-      career.career_since_year + ".";
+    const year = career.career_since_year ? "Depuis " + career.career_since_year + " · " : "";
+    careerStatus.textContent = career.source === "player_import"
+      ? year + "Relevé déclaré le " + careerDate(career.captured_at) + " · " + Number(career.added_matches || 0).toLocaleString("fr-FR") + " match(s) en ligne ajouté(s). Estimation mise à jour par le connecteur ; XP, MVP et meilleur rang restent ceux du relevé. Actualise ce dernier pour les matchs non suivis."
+      : year + "Ancien relevé du " + careerDate(career.captured_at) + ". Importe tes chiffres actuels pour activer le suivi de carrière.";
   }
 
   // SAISON ENREGISTREE
@@ -3009,9 +3123,9 @@ if (career) {
     document.getElementById("rocket-season-status");
 
   if (seasonStatus) {
-    seasonStatus.textContent =
-      "Données enregistrées pour " +
-      career.season_name + ".";
+    seasonStatus.textContent = career.season_name
+      ? "Ancien relevé : " + career.season_name + " · " + careerDate(career.season_snapshot_at) + "."
+      : "Aucune statistique de saison disponible.";
   }
 
 } else {
@@ -3020,7 +3134,7 @@ if (career) {
   if (seasonStatus) seasonStatus.textContent = "Aucune statistique de saison disponible.";
   if (careerStatus) {
     careerStatus.textContent =
-      "Aucune statistique de carrière disponible.";
+      data.careerImportAvailable === false ? "Import indisponible pour le moment." : "Aucun relevé de carrière : importe tes totaux officiels ci-dessous.";
   }
 }
 
@@ -3173,17 +3287,21 @@ if (ranksContainer) {
     : syncedModeCount + "/3 modes synchronisés. Lance une recherche classée dans les modes manquants.");
   const homeCareerRank = document.getElementById("home-player-career-rank");
   homeCareerRank.hidden = !validRankName(careerProfile.career_highest_rank);
-  homeCareerRank.textContent = homeCareerRank.hidden ? "" : "Record de carrière enregistré (ancien relevé) : " + careerProfile.career_highest_rank;
+  homeCareerRank.textContent = homeCareerRank.hidden ? "" : (careerProfile.source === "player_import" ? "Record de carrière déclaré : " : "Record de carrière (ancien relevé) : ") + careerProfile.career_highest_rank;
 
-  // Les totaux de carrière sont des instantanés distincts et peuvent être anciens.
-  // Les compteurs de l'accueil suivent les mêmes matchs que « Mes statistiques ».
-  setHomeValue("home-player-wins", formatHomeNumber(stats.wins));
-  setHomeValue("home-player-goals", formatHomeNumber(stats.goals));
+  // Accueil et carrière partagent la même source; les chiffres du connecteur
+  // seuls restent identifiés lorsque le joueur n'a pas encore fourni de relevé.
   const matchDetail = stats.historyComplete === false
-    ? "Matchs suivis par RLFaster (historique partiel)."
-    : "Matchs suivis par RLFaster.";
-  setHomeValue("home-player-wins-detail", matchDetail);
-  setHomeValue("home-player-goals-detail", matchDetail);
+    ? "Matchs suivis par RLFaster (historique partiel)." : "Matchs suivis par RLFaster.";
+  const careerDetail = careerProfile.source === "player_import"
+    ? "Carrière estimée · relevé + matchs suivis." : "Carrière · ancien relevé à actualiser.";
+  const displayCareerCounter = (field, tracked, valueId, detailId) => {
+    const hasCareer = careerProfile[field] != null && Number.isFinite(Number(careerProfile[field]));
+    setHomeValue(valueId, formatHomeNumber(hasCareer ? careerProfile[field] : tracked));
+    setHomeValue(detailId, hasCareer ? careerDetail : matchDetail);
+  };
+  displayCareerCounter("career_wins", stats.wins, "home-player-wins", "home-player-wins-detail");
+  displayCareerCounter("career_goals", stats.goals, "home-player-goals", "home-player-goals-detail");
 
   setHomeValue("home-player-best-mode",
     bestPlaylist ? displayPlaylistLabel(bestPlaylist) : "—");
@@ -3478,6 +3596,10 @@ latestRanks.forEach(rank => {
         clearTimeout(timeout);
 
         statsInFlight = false;
+        if (careerRefreshPending && statsAuthenticated) {
+          careerRefreshPending = false;
+          queueMicrotask(loadRocketStats);
+        }
         refreshButton.disabled = !statsAuthenticated;
         homeStatsRefresh.disabled = !statsAuthenticated;
 
@@ -3502,6 +3624,51 @@ latestRanks.forEach(rank => {
     document.getElementById("rocket-stats-refresh")
       .addEventListener("click", loadRocketStats);
     homeStatsRefresh.addEventListener("click", loadRocketStats);
+
+    homeCareerImport.addEventListener("click", () => {
+      if (!statsAuthenticated) return;
+      window.showPage("profile-page", document.querySelector('nav button[onclick*="profile-page"]'));
+      careerImportPanel.open = true;
+      requestAnimationFrame(() => careerImportPanel.scrollIntoView({block:"start"}));
+    });
+    careerImportForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!statsAuthenticated || careerImportBusy || !careerImportForm.reportValidity()) return;
+      const generation = careerImportGeneration;
+      const input = new FormData(careerImportForm);
+      const body = { confirmed: input.get("confirmed") === "on" };
+      for (const key of ["career_wins", "career_goals", "career_shots", "career_assists", "career_saves", "career_mvp", "career_since_year", "xp_level"]) {
+        const value = input.get(key);
+        body[key] = value == null || value === "" ? null : Number(value);
+      }
+      body.career_highest_rank = input.get("career_highest_rank") || null;
+      careerImportBusy = true;
+      careerImportSubmit.disabled = true;
+      careerImportFeedback.textContent = "Enregistrement du relevé…";
+      try {
+        const response = await fetch("/api/stats/me", {
+          method: "POST", credentials: "same-origin", cache: "no-store",
+          headers: {"Content-Type":"application/json", Accept:"application/json"},
+          body: JSON.stringify(body), signal: AbortSignal.timeout(12000)
+        });
+        const result = await response.json().catch(() => ({}));
+        if (generation !== careerImportGeneration || !statsAuthenticated) return;
+        if (!response.ok || !result.success) throw new Error(result.error || "Enregistrement impossible.");
+        careerImportForm.reset();
+        careerImportFeedback.textContent = "Relevé enregistré ! Tes totaux de carrière sont en cours d’actualisation.";
+        if (statsInFlight) careerRefreshPending = true;
+        else await loadRocketStats();
+        if (generation === careerImportGeneration) careerImportFeedback.textContent = "Relevé enregistré. Les prochains matchs pris en charge seront ajoutés automatiquement.";
+      } catch (error) {
+        if (generation === careerImportGeneration) careerImportFeedback.textContent = error.message || "Réessaie.";
+      } finally {
+        if (generation === careerImportGeneration) {
+          careerImportBusy = false;
+          careerImportSubmit.disabled = false;
+        }
+      }
+    });
+
 
 
     // ========================================
@@ -3602,6 +3769,10 @@ latestRanks.forEach(rank => {
       // AFFICHER LE PROFIL CONNECTÉ
 
       function showConnectedProfile(player) {
+        if (careerImportAccount !== player.epicAccountId) {
+          resetCareerImport();
+          careerImportAccount = player.epicAccountId;
+        }
         statsAuthenticated = true;
 
         login.hidden = true;
@@ -3629,9 +3800,8 @@ latestRanks.forEach(rank => {
         connectorCard.hidden = false;
         statsRefresh.disabled = false;
 
-loadRocketStats();
-        
-
+        if (statsInFlight) careerRefreshPending = true;
+        else loadRocketStats();
       }
 
 
@@ -3872,7 +4042,7 @@ loadRocketStats();
 (function(){
 const pages=[
 ['home','Bienvenue sur RLFaster !','Ton tableau de bord Rocket League.','MMR','1v1 • 2v2 • 3v3',['Consulte tes rangs, tes victoires et tes buts.','Connecte ton compte Epic pour accéder à tes données personnelles.','Pour activer le suivi complet, télécharge le connecteur Windows ET le suivi de rang dans Mon profil.']],
-['profile-page','Mon profil','Pour activer le suivi complet, tu dois télécharger les deux outils : le connecteur Windows ET le suivi de rang.','Connecteur Windows','Suivi de rang',['Connecte-toi avec ton compte Epic Games.','Télécharge et installe le connecteur Windows depuis Mon profil.','Télécharge aussi le suivi de rang et configure-le en suivant les instructions de la page. Les deux téléchargements sont nécessaires pour le suivi complet.','Aucun jeton personnel à générer ou à saisir. Lance Rocket League et joue pour actualiser tes données.']],
+['profile-page','Mon profil','Pour activer le suivi complet, tu dois télécharger les deux outils : le connecteur Windows ET le suivi de rang.','Connecteur Windows','Suivi de rang',['Connecte-toi avec ton compte Epic Games.','Dans Ma carrière, importe tes chiffres depuis ton profil officiel Rocket League.','Télécharge et installe le connecteur Windows depuis Mon profil.','Télécharge aussi le suivi de rang et configure-le en suivant les instructions de la page. Les deux téléchargements sont nécessaires pour le suivi complet.','Aucun jeton personnel à générer ou à saisir. Lance Rocket League et joue pour actualiser tes données.']],
 ['pros-page','Joueurs pros','Découvre les joueurs et équipes RLCS.','RLCS','Recherche • Région',['Saisis le pseudo d’un joueur ou le nom d’une équipe.','Filtre par région pour affiner les résultats.','Consulte les résultats et distinctions affichés. Aucun connecteur nécessaire.']],
 ['compare-page','Comparateur','Compare les performances de deux pros.','VS','Zen • Vatira',['Entre deux pseudos différents, par exemple Zen et Vatira.','Clique sur Comparer les joueurs pour afficher les statistiques et l’analyse.','Explore aussi l’annuaire et ses filtres par saison ou région.']],
 ['rankings-page','Classements','Découvre les classements de la communauté et des pros.','1  2  3','Podium • Filtres',['Pour participer au classement communautaire, active volontairement la participation. Les résultats dépendent des matchs synchronisés.','Choisis une statistique et une période, puis actualise.','Utilise l’onglet des pros pour consulter le classement RLCS. Le classement communautaire n’est pas le classement MMR officiel.']]
