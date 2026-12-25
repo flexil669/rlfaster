@@ -163,6 +163,20 @@
     nav button.active {
       background: #168bd1;
     }
+    nav .nav-guide-link { background:#182642; color:#fff; border-radius:8px; padding:12px 18px; text-decoration:none; font-size:14px; font-weight:bold; display:inline-flex; align-items:center; }
+    nav .nav-guide-link:hover { background:#087bc0; }
+    nav .nav-guide-link:focus-visible { outline:2px solid #ff922e; outline-offset:3px; }
+    .public-guides { margin:24px 0; }
+    .public-guides h2 { margin-top:0; }
+    .public-guides-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr)); gap:14px; margin:18px 0; }
+    .public-guide-card { display:flex; flex-direction:column; gap:8px; padding:16px; border:1px solid #315777; background:rgba(22,43,72,.78); border-radius:12px; text-decoration:none; color:#f0f7ff; min-width:0; }
+    .public-guide-card:hover { border-color:#43baff; background:#1b3655; }
+    .public-guide-card:focus-visible { outline:2px solid #49beff; outline-offset:3px; }
+    .public-guide-card strong { color:#80cfff; font-size:17px; }
+    .public-guide-card span { color:#c0cfdf; line-height:1.55; font-size:13px; flex:1; }
+    .public-guide-card b { color:#ffab65; font-size:13px; }
+    .public-guides a.guide-all, .public-guide-link { color:#80cfff; font-weight:bold; }
+    footer a { color:#80cfff; padding:6px; display:inline-block; }
 
     main {
       padding: 30px 6%;
@@ -1027,6 +1041,8 @@
       Classements
     </button>
 
+    <a class="nav-guide-link" href="/guides/">Guides &amp; outils</a>
+
   </nav>
 
   <main>
@@ -1104,6 +1120,19 @@
         <p id="home-stats-status" class="status" role="status" aria-live="polite"></p>
       </div>
 
+      <section class="card public-guides" aria-labelledby="public-guides-title">
+        <h2 id="public-guides-title">Guides et outils Rocket League</h2>
+        <p>Analyse tes matchs, comprends les écarts de MMR et découvre des exercices adaptés à tes objectifs. Ces ressources sont accessibles à tous : aucune connexion Epic ni installation n'est nécessaire pour lire les guides ou utiliser les calculateurs.</p>
+        <div class="public-guides-grid">
+          <a class="public-guide-card" href="/guides/demarrer/"><strong>Bien démarrer</strong><span>Connexion Epic, installation du connecteur Windows, vérification du premier match et dépannage des erreurs courantes.</span><b>Ouvrir →</b></a>
+          <a class="public-guide-card" href="/guides/rangs-mmr/"><strong>Rangs et MMR</strong><span>Différencier rang, division, MMR et partie de placement, interpréter les écarts entre modes et calculer une variation.</span><b>Ouvrir →</b></a>
+          <a class="public-guide-card" href="/guides/analyser-ses-matchs/"><strong>Calculateur de statistiques</strong><span>Calcule ton taux de victoire, ta conversion de tirs, tes buts par match et d'autres indicateurs à partir de tes propres résultats.</span><b>Ouvrir →</b></a>
+          <a class="public-guide-card" href="/guides/entrainement/"><strong>Plan d'entraînement</strong><span>Un plan pratique de 25 minutes, des exercices pour trois modes et une grille de relecture pour corriger ses décisions.</span><b>Ouvrir →</b></a>
+          <a class="public-guide-card" href="/guides/comparer-les-pros/"><strong>Comprendre les performances RLCS</strong><span>Méthode pour lire les notes, les statistiques et les classements professionnels, avec comparaison à échantillon équivalent.</span><b>Ouvrir →</b></a>
+        </div>
+        <a class="guide-all" href="/guides/">Voir tous les guides et outils</a>
+      </section>
+
       <section class="card home-legal" aria-labelledby="rlfaster-purpose-title">
         <h2 id="rlfaster-purpose-title">À propos de RLFaster et engagement de confiance</h2>
         <p>RLFaster est un site communautaire indépendant consacré à Rocket League. Son objectif est d'aider les joueurs à consulter leurs statistiques disponibles, suivre leur progression, comprendre leurs rangs et divisions, et découvrir les performances de joueurs professionnels. Le site est un outil d'information et de suivi : il ne vend ni ne fournit de classement officiel et ne garantit aucun résultat en jeu.</p>
@@ -1151,7 +1180,7 @@
         <p>Selon la réglementation applicable, notamment le RGPD si tu résides dans l'Union européenne, tu peux demander l'accès à tes données, leur rectification, leur effacement, la limitation de leur traitement, t'opposer à certains traitements et demander la portabilité lorsque ce droit s'applique. Tu peux aussi retirer ton autorisation de connexion en cessant d'utiliser la connexion Epic Games et en te déconnectant. Pour exercer tes droits, contacte l'éditeur du site par les coordonnées qui doivent être indiquées dans les mentions légales. Tu peux également adresser une réclamation à la CNIL en France.</p>
 
         <h3>Cookies</h3>
-        <p>Le fonctionnement de la connexion utilise un cookie de session nécessaire pour te reconnaître après l'authentification. Il n'est pas destiné à la publicité. Si des outils de mesure d'audience ou des cookies non essentiels sont ajoutés ultérieurement, cette politique devra être mise à jour et le consentement requis sera demandé avant leur dépôt.</p>
+        <p>Le fonctionnement de la connexion utilise un cookie de session nécessaire pour te reconnaître après l'authentification. Il n'est pas destiné à la publicité. Le site comporte également une intégration Google AdSense. Pour les informations relatives à la publicité, aux cookies et aux choix de confidentialité, consulte la <a class="public-guide-link" href="/confidentialite/">politique de confidentialité détaillée</a>.</p>
 
         <h3>Mise à jour de cette politique</h3>
         <p>Cette page peut être modifiée pour refléter les évolutions du site, de ses fonctionnalités ou de la réglementation. La version affichée ici est celle qui s'applique à ta visite. En continuant à utiliser RLFaster, tu t'engages à respecter les règles d'utilisation ci-dessus ; cela ne retire aucun des droits que la loi te reconnaît.</p>
@@ -1165,6 +1194,7 @@
     <section id="profile-page" class="page">
 
       <h1>Mon profil 👤</h1>
+      <p><a class="public-guide-link" href="/guides/demarrer/">Guide de connexion et dépannage du connecteur</a> · <a class="public-guide-link" href="/guides/rangs-mmr/">Comprendre les rangs et le MMR</a></p>
 
       <p>
         Retrouve ici les informations de ton compte Epic Games
@@ -1429,6 +1459,7 @@
 
     <section id="pros-page" class="page">
       <h1>Joueurs professionnels 🏆</h1>
+      <p><a class="public-guide-link" href="/guides/comparer-les-pros/">Comment lire et comparer les performances des pros</a></p>
       <p>RLCS 2026 · Les 60 joueurs des 20 équipes du championnat du monde, avec leurs résultats et distinctions.</p>
       <div class="pro-2026-controls">
         <input id="pro-2026-search" type="search" placeholder="Rechercher un joueur ou une équipe…" aria-label="Rechercher un joueur ou une équipe">
@@ -1866,6 +1897,7 @@
     <section id="compare-page" class="page">
 
       <h1>Comparateur de joueurs pros ⚡</h1>
+      <p><a class="public-guide-link" href="/guides/comparer-les-pros/">Méthode de comparaison et exemples chiffrés</a></p>
       <p>Compare les performances de deux joueurs de la scène Rocket League compétitive.</p>
 
       <div class="card" id="pro-compare-card">
@@ -1915,6 +1947,7 @@
 
     <section id="rankings-page" class="page">
       <h1>Classements 🏆</h1>
+      <p><a class="public-guide-link" href="/guides/comparer-les-pros/">Comprendre les filtres et les classements</a> · <a class="public-guide-link" href="/guides/analyser-ses-matchs/">Calculateur de statistiques</a></p>
       <p class="rank-intro">Compare les performances de la communauté RLFaster à partir des matchs réellement enregistrés.</p>
 
       <div class="rank-view-switch" role="group" aria-label="Type de classement">
@@ -1989,6 +2022,7 @@
   </main>
 
   <footer>
+    <div><a href="/guides/">Guides &amp; outils</a> · <a href="/confidentialite/">Confidentialité</a> · <a href="mailto:rlfaster.fr@gmail.com">Contact</a></div>
     RLFaster · Communauté Rocket League
   </footer>
 
@@ -3841,5 +3875,19 @@ if(new URLSearchParams(location.search).get('tutoriel')==='test'){index=0;render
 })();
 </script>
 
+<script>
+(function(){
+  const pages = new Set(["home","profile-page","pros-page","compare-page","rankings-page"]);
+  function followTabLink(){
+    const id = location.hash.slice(1);
+    if (!pages.has(id) || typeof window.showPage !== "function") return;
+    const nav = Array.from(document.querySelectorAll("nav button")).find(b => (b.getAttribute("onclick")||"").includes("'" + id + "'"));
+    window.showPage(id, nav || null);
+    window.scrollTo(0,0);
+  }
+  window.addEventListener("hashchange", followTabLink);
+  followTabLink();
+})();
+</script>
 </body>
 </html>
