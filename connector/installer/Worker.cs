@@ -202,6 +202,7 @@ static class Worker
             Program.Log("Match terminé, en attente d'envoi : " + match.match_guid);
         });
         _ = Task.Run(() => SendQueue(queue, token));
+        _ = Task.Run(() => RankSync.Run(config.AccountId, token));
         Program.Log("Connecteur démarré.");
         bool waiting = false;
         while (true)
@@ -308,6 +309,10 @@ static class SelfTest
             if (JsonSerializer.Serialize(records[0]).Contains("epic_account_id")) return 5;
             var settings = Program.Settings.Create("sample", "test", "Epic|test|0");
             if (settings.ReadToken() != "sample" || settings.EncryptedToken == "sample") return 6;
+            if (!RankSync.SelfTest()) return 7;
+            var pairing = Program.CreatePairing();
+            if (pairing.Token.Length != 64 || pairing.Hash.Length != 64 || pairing.Token == pairing.Hash ||
+                !string.Equals(pairing.Hash, RankParser.Fingerprint(pairing.Token), StringComparison.Ordinal)) return 8;
             return 0;
         }
         catch { return 100; }

@@ -33,10 +33,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $tag = "connector-v1.0.0"
+          $tag = "connector-v1.1.0"
           gh release view $tag --repo "${{ github.repository }}" 2>$null
           if ($LASTEXITCODE -eq 0) { Write-Host "Version déjà publiée"; exit 0 }
           $hash = (Get-FileHash dist/RLFaster-Connecteur.exe -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  RLFaster-Connecteur.exe" | Set-Content dist/SHA256.txt -Encoding ascii
-          gh release create $tag dist/RLFaster-Connecteur.exe dist/SHA256.txt --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "Connecteur RLFaster Windows 1.0.0 (bêta)" --notes "Windows 10/11 x64. Installateur expérimental non signé. Tests automatisés réussis ; validation en partie réelle requise. Copie ton jeton personnel dans l’application. Ne remplace pas un connecteur déjà fonctionnel." --prerelease
+          gh release create $tag dist/RLFaster-Connecteur.exe dist/SHA256.txt --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "Connecteur RLFaster Windows 1.1.0 (bêta)" --notes "Windows 10/11 x64. Installateur expérimental non signé. Tests automatisés réussis ; validation en partie réelle requise. Connecteur de matchs et suivi des rangs Epic intégrés. Association au compte depuis le navigateur, sans recopier de jeton. Ne remplace pas un connecteur déjà fonctionnel." --prerelease
           if ($LASTEXITCODE -ne 0) { throw "Échec de la publication." }

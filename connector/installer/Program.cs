@@ -17,7 +17,7 @@ static class Program
     internal const string RunName = "RLFasterConnecteur";
     internal const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     internal static readonly HttpClient Http = new(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(15) };
-    internal const string Site = "https://rlfaster.fr";
+    internal const string Site = "https://www.rlfaster.fr";
 
     [STAThread]
     static int Main(string[] args)
@@ -53,18 +53,30 @@ static class Program
 
     internal static void OpenSite() => Process.Start(new ProcessStartInfo(Site) { UseShellExecute = true });
 
-    internal static async Task<string> VerifyToken(string token)
+    internal static async Task<string?> TryVerifyToken(string token, CancellationToken cancellationToken = default)
     {
-        if (!Regex.IsMatch(token, @"\A[a-fA-F0-9]{64}\z")) throw new Exception("Le jeton doit contenir 64 caractères. Copie ton jeton personnel depuis RLFaster.");
+        if (!Regex.IsMatch(token, @"\A[a-fA-F0-9]{64}\z")) throw new Exception("Le jeton doit contenir 64 caractères.");
         using var request = new HttpRequestMessage(HttpMethod.Get, Site + "/api/stats/connector-token");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        using var response = await Http.SendAsync(request);
-        if (response.StatusCode == HttpStatusCode.Unauthorized) throw new Exception("Jeton expiré ou invalide. Vérifie ton profil RLFaster.");
+        using var response = await Http.SendAsync(request, cancellationToken);
+        if (response.StatusCode == HttpStatusCode.Unauthorized) return null;
         if (!response.IsSuccessStatusCode) throw new Exception("RLFaster est momentanément indisponible. Réessaie.");
-        using var data = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        using var data = JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancellationToken));
         var id = data.RootElement.GetProperty("epic_account_id").GetString();
         if (id == null || !Regex.IsMatch(id, @"\A[A-Za-z0-9_-]{1,128}\z")) throw new Exception("Impossible d'identifier le compte Epic.");
         return id;
+    }
+
+    internal static async Task<string> VerifyToken(string token) =>
+        await TryVerifyToken(token) ?? throw new Exception("Jeton expiré ou invalide. Vérifie ton profil RLFaster.");
+
+    // Generate the secret locally. Only its SHA-256 fingerprint is sent to the
+    // browser for explicit consent; the actual bearer secret never enters a URL.
+    internal static (string Token, string Hash) CreatePairing()
+    {
+        var secret = Convert.ToHexString(RandomNumberGenerator.GetBytes(32)).ToLowerInvariant();
+        var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(secret))).ToLowerInvariant();
+        return (secret, hash);
     }
 
     internal record Settings(string EncryptedToken, string AccountId, string PrimaryId)
@@ -136,33 +148,43 @@ sealed class InstallerForm : Form
     private readonly Button remove = new() { Text = "Désactiver / désinstaller", AutoSize = true };
     private readonly Button browse = new() { Text = "Parcourir…", AutoSize = true };
     private readonly Button site = new() { Text = "Ouvrir mon profil RLFaster", AutoSize = true };
+    private readonly Button pair = new() { Text = "Associer mon compte Epic", AutoSize = true };
+    private CancellationTokenSource? pairing;
+    private readonly CheckBox manual = new() { Text = "Utiliser un jeton existant (option avancée)", AutoSize = true };
 
     internal InstallerForm()
     {
-        Text = "RLFaster — Installation du connecteur";
+        Text = "RLFaster — Connecteur et suivi des rangs";
         StartPosition = FormStartPosition.CenterScreen;
-        AutoScaleMode = AutoScaleMode.Dpi; ClientSize = new Size(540, 535);
-        MinimumSize = new Size(510, 550); BackColor = Color.FromArgb(247, 249, 253);
+        AutoScaleMode = AutoScaleMode.Dpi; ClientSize = new Size(560, 650);
+        MinimumSize = new Size(510, 590); BackColor = Color.FromArgb(247, 249, 253);
         Font = new Font("Segoe UI", 10);
         var body = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, Padding = new Padding(24), WrapContents = false, AutoScroll = true };
         var title = new Label { Text = "Connecter Rocket League à RLFaster", Font = new Font(Font, FontStyle.Bold), AutoSize = true };
         body.Controls.Add(title);
         body.Controls.Add(new Label { Text = "Ferme Rocket League avant l’installation. Si tu as déjà un autre connecteur RLFaster, garde-le ou désactive-le avant d’installer celui-ci.", MaximumSize = new Size(470, 0), AutoSize = true });
+        body.Controls.Add(new Label { Text = "1. Associe ton compte Epic dans le navigateur. Vérifie que le code et le compte affichés correspondent à ton installation.", AutoSize = true, MaximumSize = new Size(470, 0) });
+        body.Controls.Add(pair);
+        body.Controls.Add(manual);
+        token.Width = 455; token.Visible = false; body.Controls.Add(token);
         body.Controls.Add(site);
-        body.Controls.Add(new Label { Text = "1. Colle ton jeton personnel (Mon profil → Connecteur Windows)", AutoSize = true });
-        token.Width = 455; body.Controls.Add(token);
+        install.Enabled = false;
+        manual.CheckedChanged += (_, _) => { token.Visible = manual.Checked; if (manual.Checked && pairing != null) pairing.Cancel(); };
+        token.TextChanged += (_, _) => { if (pairing == null) install.Enabled = Regex.IsMatch(token.Text.Trim(), @"\A[a-fA-F0-9]{64}\z"); };
         body.Controls.Add(new Label { Text = "2. Dossier d’installation de Rocket League", AutoSize = true });
         var path = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = false };
         directory.Dock = DockStyle.None; directory.Width = 350; path.Controls.Add(directory); path.Controls.Add(browse); body.Controls.Add(path);
         body.Controls.Add(steam);
         steamId.Width = 455; body.Controls.Add(steamId);
-        body.Controls.Add(new Label { Text = "3. Le connecteur s’exécutera en arrière-plan à chaque ouverture de Windows. Seules tes statistiques des matchs terminés sont envoyées à RLFaster.", AutoSize = true, MaximumSize = new Size(470, 0) });
+        body.Controls.Add(new Label { Text = "3. Le connecteur s’exécutera en arrière-plan à chaque ouverture de Windows. Les matchs terminés et les observations de rang issues des recherches classées individuelles Epic sont envoyés à RLFaster. Aucun journal complet n’est envoyé.", AutoSize = true, MaximumSize = new Size(470, 0) });
         var buttons = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = false };
         buttons.Controls.Add(install); buttons.Controls.Add(remove); body.Controls.Add(buttons); body.Controls.Add(status);
         Controls.Add(body);
         directory.Text = GameConfig.Detect() ?? "";
         steam.CheckedChanged += (_, _) => steamId.Enabled = steam.Checked;
         site.Click += (_, _) => Program.OpenSite();
+        pair.Click += async (_, _) => { if (pairing != null) pairing.Cancel(); else await PairAsync(); };
+        FormClosing += (_, _) => pairing?.Cancel();
         browse.Click += (_, _) =>
         {
             using var dialog = new FolderBrowserDialog { Description = "Choisis le dossier Rocket League contenant TAGame", UseDescriptionForTitle = true };
@@ -177,6 +199,52 @@ sealed class InstallerForm : Form
         };
     }
 
+    private async Task PairAsync()
+    {
+        using var cts = new CancellationTokenSource(TimeSpan.FromMinutes(10));
+        pairing = cts;
+        token.Clear();
+        manual.Checked = false;
+        manual.Enabled = false;
+        install.Enabled = remove.Enabled = false;
+        pair.Text = "Annuler l’association";
+        var (secret, hash) = Program.CreatePairing();
+        var code = hash[..8].ToUpperInvariant();
+        status.Text = "Code : " + code + " — confirme l’association sur le site RLFaster ouvert dans ton navigateur.";
+        try
+        {
+            Process.Start(new ProcessStartInfo(Program.Site + "/#connector-pair=" + hash) { UseShellExecute = true });
+            while (!cts.IsCancellationRequested)
+            {
+                string? account = null;
+                try { account = await Program.TryVerifyToken(secret, cts.Token); }
+                catch (HttpRequestException) { }
+                catch (TaskCanceledException) when (!cts.IsCancellationRequested) { }
+                if (account != null)
+                {
+                    if (cts.IsCancellationRequested) break;
+                    token.Text = secret;
+                    status.Text = "Compte associé ! Ferme Rocket League puis clique sur « Installer et démarrer ».";
+                    break;
+                }
+                await Task.Delay(3000, cts.Token);
+            }
+            if (string.IsNullOrEmpty(token.Text) && !IsDisposed) status.Text = "Association annulée ou expirée. Relance-la si nécessaire.";
+        }
+        catch (OperationCanceledException) { if (!IsDisposed) status.Text = "Association annulée ou expirée."; }
+        catch (Exception ex) { if (!IsDisposed) status.Text = "Non associé : " + ex.Message; }
+        finally
+        {
+            pairing = null;
+            if (!IsDisposed)
+            {
+                pair.Text = "Associer mon compte Epic";
+                manual.Enabled = remove.Enabled = true;
+                install.Enabled = Regex.IsMatch(token.Text.Trim(), @"\A[a-fA-F0-9]{64}\z");
+            }
+        }
+    }
+
     private async Task InstallAsync()
     {
         if (!GameConfig.Valid(directory.Text.Trim())) { status.Text = "Choisis le dossier Rocket League contenant TAGame et Binaries."; return; }
@@ -184,7 +252,7 @@ sealed class InstallerForm : Form
         var uid = steamId.Text.Trim();
         if (steam.Checked && !Regex.IsMatch(uid, @"\A[0-9]{17}\z")) { status.Text = "Pour Steam, indique ton propre SteamID64 (17 chiffres)."; return; }
         var secret = token.Text.Trim();
-        install.Enabled = remove.Enabled = browse.Enabled = site.Enabled = directory.Enabled = token.Enabled = steam.Enabled = false;
+        install.Enabled = remove.Enabled = browse.Enabled = site.Enabled = directory.Enabled = token.Enabled = steam.Enabled = pair.Enabled = manual.Enabled = false;
         steamId.Enabled = false;
         try
         {
@@ -205,10 +273,10 @@ sealed class InstallerForm : Form
             var playerId = steam.Checked ? "Steam|" + uid + "|0" : "Epic|" + accountId + "|0";
             Program.Install(Program.Settings.Create(secret, accountId, playerId));
             token.Clear();
-            status.Text = "Installation terminée ! Relance Rocket League, joue un match complet, puis vérifie tes statistiques sur RLFaster.";
+            status.Text = "Installation terminée ! Relance Rocket League. Tes matchs seront synchronisés ; lance une recherche classée individuelle Epic pour les rangs.";
         }
         catch (Exception ex) { status.Text = "Installation impossible : " + ex.Message; }
-        finally { install.Enabled = remove.Enabled = browse.Enabled = site.Enabled = directory.Enabled = token.Enabled = steam.Enabled = true; steamId.Enabled = steam.Checked; }
+        finally { remove.Enabled = browse.Enabled = site.Enabled = directory.Enabled = token.Enabled = steam.Enabled = pair.Enabled = manual.Enabled = true; install.Enabled = Regex.IsMatch(token.Text.Trim(), @"\A[a-fA-F0-9]{64}\z"); steamId.Enabled = steam.Checked; }
     }
 }
 
