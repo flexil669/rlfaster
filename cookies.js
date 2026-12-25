@@ -8,7 +8,7 @@
   const adPage = document.querySelector('meta[name="google-adsense-account"]')?.content === AD_CLIENT;
   const isProduction = /^(www\.)?rlfaster\.fr$/i.test(location.hostname);
   const domain = isProduction ? "; Domain=rlfaster.fr" : "";
-  let panel, detail, toggle, status, googleButton, choice = null, adsStarted = false, channel = null;
+  let panel, status, googleButton, choice = null, adsStarted = false, channel = null;
   let runtimeDenied = false;
   function readChoice() {
     if (runtimeDenied) return "deny";
@@ -58,10 +58,7 @@
     googleButton.hidden = choice !== "allow";
     googleButton.textContent = adPage ? "Modifier aussi mes choix publicitaires Google" : "Gérer les choix Google depuis l’accueil";
   }
-  function showPanel(expanded = false, focus = false) {
-    toggle.checked = choice === "allow";
-    detail.hidden = !expanded;
-    document.getElementById("rlf-cookie-customize").setAttribute("aria-expanded", String(expanded));
+  function showPanel() {
     refreshGoogleButton();
     status.textContent = "";
     panel.hidden = false;
@@ -81,7 +78,6 @@
       // rejects a withdrawal write, retain the refusal for this document.
       runtimeDenied = true;
       choice = "deny";
-      toggle.checked = false;
       refreshGoogleButton();
       status.textContent = "Ton navigateur n’a pas enregistré ce choix. La publicité reste désactivée sur cette page.";
       if (adsStarted) {
@@ -126,7 +122,7 @@
     if (typeof window.googlefc?.showRevocationMessage === "function" && window.googlefc?.callbackQueue?.push) {
       hidePanel();
       try { window.googlefc.callbackQueue.push(window.googlefc.showRevocationMessage); return; }
-      catch { showPanel(true); }
+      catch { showPanel(); }
     }
     status.textContent = "Le message publicitaire Google n’est pas disponible pour le moment. Tu peux toujours désactiver son chargement ici.";
   }
@@ -144,38 +140,29 @@
       <div class="rlf-cookie-head"><span class="rlf-cookie-icon" aria-hidden="true">🍪</span><h2 id="rlf-cookie-heading" tabindex="-1">Cookies et confidentialité</h2></div>
       <p>Les cookies nécessaires permettent la connexion Epic Games et mémorisent ton choix. Google AdSense peut utiliser des traceurs publicitaires pour financer RLFaster. Tu peux refuser : toutes les fonctionnalités du site restent accessibles. Google peut ensuite afficher son propre message de consentement.</p>
       <div class="rlf-cookie-links"><a href="/confidentialite/#cookies">Politique de confidentialité</a><a href="https://policies.google.com/technologies/partner-sites?hl=fr" target="_blank" rel="noopener noreferrer">Utilisation des données par Google</a></div>
+      <div class="rlf-cookie-categories">
+        <div class="rlf-cookie-choice"><div class="rlf-cookie-option"><span><strong>Cookies nécessaires</strong><small>Connexion et sécurité du compte ; mémorisation de ton choix pendant 180 jours.</small></span><span class="rlf-cookie-always">Toujours actifs</span></div></div>
+        <div class="rlf-cookie-choice"><div class="rlf-cookie-option"><span><strong>Publicité Google AdSense</strong><small>Chargement facultatif de la publicité. Google gère le consentement publicitaire détaillé dans son propre message.</small></span><span class="rlf-cookie-optional">Facultatif</span></div></div>
+      </div>
       <div class="rlf-cookie-actions">
         <button type="button" id="rlf-cookie-reject">Tout refuser</button>
         <button type="button" id="rlf-cookie-accept">Tout accepter</button>
-        <button type="button" id="rlf-cookie-customize" aria-expanded="false" aria-controls="rlf-cookie-details">Personnaliser</button>
       </div>
-      <div id="rlf-cookie-details" hidden>
-        <div class="rlf-cookie-choice"><div class="rlf-cookie-option"><span><strong>Cookies nécessaires</strong><small>Connexion et sécurité du compte (jusqu’à 30 jours) ; mémorisation de ton choix (180 jours).</small></span><span class="rlf-cookie-always">Toujours actifs</span></div></div>
-        <div class="rlf-cookie-choice"><label class="rlf-cookie-option" for="rlf-cookie-advertising"><span><strong>Chargement de Google AdSense</strong><small>Autorise le chargement du service de publicité sur l’accueil. Les choix publicitaires détaillés sont gérés séparément par le message de consentement Google, lorsqu’il est disponible.</small></span><input id="rlf-cookie-advertising" class="rlf-cookie-toggle" type="checkbox"></label></div>
-        <button type="button" class="rlf-cookie-save" id="rlf-cookie-save">Enregistrer mes choix</button>
-        <button type="button" class="rlf-cookie-google" id="rlf-cookie-google" hidden>Modifier mes choix Google</button>
-      </div>
+      <a href="/?cookies=1" class="rlf-cookie-google" id="rlf-cookie-google" hidden>Modifier mes choix Google</a>
       <p class="rlf-cookie-status" id="rlf-cookie-status" role="status" aria-live="polite"></p>
       </div>`;
     document.body.appendChild(panel);
-    detail = document.getElementById("rlf-cookie-details");
-    toggle = document.getElementById("rlf-cookie-advertising");
     status = document.getElementById("rlf-cookie-status");
     googleButton = document.getElementById("rlf-cookie-google");
     document.getElementById("rlf-cookie-reject").addEventListener("click", () => setChoice("deny"));
     document.getElementById("rlf-cookie-accept").addEventListener("click", () => setChoice("allow"));
-    document.getElementById("rlf-cookie-customize").addEventListener("click", () => {
-      detail.hidden = !detail.hidden;
-      document.getElementById("rlf-cookie-customize").setAttribute("aria-expanded", String(!detail.hidden));
-    });
-    document.getElementById("rlf-cookie-save").addEventListener("click", () => setChoice(toggle.checked ? "allow" : "deny"));
-    googleButton.addEventListener("click", openGoogleSettings);
+    googleButton.addEventListener("click", event => { event.preventDefault(); openGoogleSettings(); });
     panel.addEventListener("cancel", event => {
       event.preventDefault();
       // Closing without a choice never enables optional cookies.
       hidePanel();
     });
-    document.querySelectorAll("[data-rlfaster-cookies]").forEach(button => button.addEventListener("click", () => showPanel(true, true)));
+    document.querySelectorAll("[data-rlfaster-cookies]").forEach(button => button.addEventListener("click", () => showPanel()));
     try {
       channel = new BroadcastChannel("rlfaster-cookies-v1");
       channel.addEventListener("message", syncChoice);
@@ -185,7 +172,7 @@
     document.addEventListener("visibilitychange", () => { if (!document.hidden) syncChoice(); });
     const requested = new URL(location.href).searchParams.get("cookies") === "1";
     const readingPolicy = /\/confidentialite\/?$/.test(location.pathname) && location.hash === "#cookies";
-    if (requested || runtimeDenied || (choice === null && !readingPolicy)) showPanel(requested || runtimeDenied);
+    if (requested || runtimeDenied || (choice === null && !readingPolicy)) showPanel();
     if (choice === "allow") startAds();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, {once:true});
