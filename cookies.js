@@ -70,6 +70,28 @@
     if (panel.open) panel.close();
     panel.hidden = true;
   }
+  function goToHome() {
+    // All tabs in the main application share the same document. Show the real
+    // Accueil view and reset the scroll position rather than only closing the dialog.
+    if (adPage && typeof window.showPage === "function" && document.getElementById("home")) {
+      try {
+        const url = new URL(location.href);
+        url.hash = "";
+        url.searchParams.delete("cookies");
+        history.replaceState(history.state, "", url.href);
+      } catch {}
+      const homeButton = document.querySelector('nav button[onclick*="home"]');
+      window.showPage("home", homeButton);
+      window.scrollTo(0, 0);
+      // Reset again after the layout and native dialog focus restoration.
+      window.requestAnimationFrame(() => window.scrollTo(0, 0));
+      startAds();
+    } else {
+      // The guide and privacy pages are separate documents. The #home handler
+      // activates the Accueil tab and explicitly scrolls it to the top.
+      location.assign("/#home");
+    }
+  }
   function setChoice(value) {
     const saved = persist(value);
     removeOpenParam();
@@ -100,7 +122,7 @@
       location.reload();
       return;
     }
-    if (value === "allow") startAds();
+    if (value === "allow") goToHome();
   }
   function syncChoice() {
     const next = readChoice();
