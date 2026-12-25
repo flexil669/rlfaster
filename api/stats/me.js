@@ -1,51 +1,15 @@
 
 const crypto = require("crypto");
 
-const careerCounters = ["career_wins", "career_goals", "career_shots", "career_saves", "career_assists"];
-const careerOptional = ["career_since_year", "xp_level", "career_highest_rank", "career_mvp"];
-const rankNames = new Set(["Non classé", ...["Bronze","Silver","Gold","Platinum","Diamond","Champion","Grand Champion"].flatMap(t => ["I","II","III"].map(n => t + " " + n)), "Supersonic Legend"]);
-function parseCareerImport(body) {
-  if (!body || typeof body !== "object" || Array.isArray(body) || body.confirmed !== true ||
-      Object.keys(body).some(k => !["confirmed", ...careerCounters, ...careerOptional].includes(k))) return null;
-  const validNumber = value => Number.isSafeInteger(value) && value >= 0 && value <= 1000000000;
-  if (careerCounters.some(k => !validNumber(body[k]))) return null;
-  const result = Object.fromEntries(careerCounters.map(k => [k, body[k]]));
-  for (const k of careerOptional) {
-    const value = body[k] ?? null;
-    if (value !== null) {
-      if (k === "career_highest_rank" ? !rankNames.has(value) :
-          k === "career_since_year" ? !Number.isInteger(value) || value < 2015 || value > new Date().getUTCFullYear() :
-          !validNumber(value)) return null;
-    }
-    result[k] = value;
-  }
-  return result;
-}
-
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
 
   const send = (status, data) =>
     res.status(status).json(data);
 
-  if (!["GET", "POST"].includes(req.method)) {
-    res.setHeader("Allow", "GET, POST");
+  if (req.method !== "GET") {
+    res.setHeader("Allow", "GET");
     return send(405, { error: "Méthode non autorisée." });
-  }
-  let careerInput = null;
-  if (req.method === "POST") {
-    const origins = new Set(["https://www.rlfaster.fr", "https://rlfaster.fr"]);
-    if (process.env.VERCEL_ENV === "preview") {
-      for (const host of [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL]) {
-        if (typeof host === "string" && /^[a-z0-9.-]+\.vercel\.app$/i.test(host)) origins.add("https://" + host);
-      }
-    }
-    if (!origins.has(req.headers.origin) || !/^application\/json(?:;|$)/i.test(req.headers["content-type"] || "")) {
-      return send(403, { error: "Requête non autorisée." });
-    }
-    try { careerInput = parseCareerImport(typeof req.body === "string" ? JSON.parse(req.body) : req.body); }
-    catch { careerInput = null; }
-    if (!careerInput) return send(400, { error: "Vérifie les valeurs de carrière et la confirmation." });
   }
 
   const supabaseUrl = process.env.SUPABASE_URL;
@@ -124,22 +88,6 @@ module.exports = async (req, res) => {
     }
 
     const accountId = sessions[0].epic_account_id;
-
-    if (req.method === "POST") {
-      // The session, not the browser, determines the owner and the baseline time.
-      const capturedAt = new Date().toISOString();
-      const saved = await fetch(databaseUrl + "/rest/v1/rlfaster_career_imports?on_conflict=epic_account_id", {
-        method: "POST",
-        headers: { ...headers, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
-        body: JSON.stringify({ ...careerInput, epic_account_id: accountId, captured_at: capturedAt }),
-        signal: AbortSignal.timeout(8000)
-      });
-      if (!saved.ok) {
-        console.error("Erreur import carrière :", saved.status);
-        return send(502, { error: "Impossible d’enregistrer le relevé de carrière. Réessaie." });
-      }
-      return send(200, { success: true, captured_at: capturedAt });
-    }
 
     // Historique des matchs : les statistiques globales ne doivent pas être
     // limitées aux 100 dernières parties affichées dans l'interface.
@@ -234,13 +182,12 @@ module.exports = async (req, res) => {
       epic_account_id: `eq.${accountId}`,
       order: "observed_at.desc"
     });
-    const [matchResult, careerRows, archivedRanks, connectorRows, liveRanks, importedCareerRows] = await Promise.all([
+    const [matchResult, careerRows, archivedRanks, connectorRows, liveRanks] = await Promise.all([
       getPagedRows("rocket_league_matches", matchParams),
       getRows("rocket_league_profile_snapshots", careerParams),
       getRows("rocket_league_rank_snapshots", rankParams),
       getRows("rocket_league_connector_tokens", connectorParams).catch(() => null),
-      getRows("rlfaster_live_ranks", liveRankParams).catch(() => null),
-      getRows("rpc/rlfaster_career_progress", new URLSearchParams({ p_account: accountId })).catch(() => null)
+      getRows("rlfaster_live_ranks", liveRankParams).catch(() => null)
     ]);
     const liveModes = new Set((liveRanks || []).map(rank => rank.playlist_code));
     const knownMode = rank => {
@@ -268,13 +215,7 @@ module.exports = async (req, res) => {
 
     const allMatches = matchResult.rows;
     const matches = allMatches.slice(0, 100);
-    const archive = careerRows[0] || null;
-    const imported = importedCareerRows?.[0] || null;
-    // Keep the old season snapshot, if any, separate from the new career data.
-    const career = imported ? { ...archive, ...imported, source: "player_import",
-      season_snapshot_at: archive?.captured_at ?? null } :
-      archive ? { ...archive, source: "archive", season_snapshot_at: archive.captured_at } : null;
-    if (career) delete career.epic_account_id;
+    const career = careerRows[0] || null;
 
     // Statistiques calculées sur tout l'historique récupéré.
     const wins = allMatches.filter(m => m.won === true).length;
@@ -306,7 +247,6 @@ module.exports = async (req, res) => {
       },
 
       career,
-      careerImportAvailable: importedCareerRows !== null,
       ranks,
       rankSyncAvailable: liveRanks !== null,
       matches,
