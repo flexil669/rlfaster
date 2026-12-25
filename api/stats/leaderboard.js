@@ -100,7 +100,7 @@ module.exports = async (req, res) => {
     ]);
     if (!Array.isArray(rows)) throw new Error("Réponse classement invalide.");
     const entries = rows.map(row => ({
-      position: Number(row.position),
+      position: row.position == null ? null : Number(row.position),
       display_name: String(row.display_name || "Joueur Epic").slice(0, 100),
       matches: Number(row.matches),
       wins: Number(row.wins),
@@ -108,7 +108,7 @@ module.exports = async (req, res) => {
       shots: Number(row.shots),
       assists: Number(row.assists),
       saves: Number(row.saves),
-      win_rate: Number(row.win_rate)
+      win_rate: row.win_rate == null ? null : Number(row.win_rate)
     }));
     return send(200, {
       success: true, metric, period, page, pageSize: PAGE_SIZE,

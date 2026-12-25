@@ -256,6 +256,7 @@
 .rank-table th:first-child,.rank-table td:first-child { text-align:center; width:60px; }
 .rank-table th:nth-child(2),.rank-table td:nth-child(2) { text-align:left; min-width:145px; overflow-wrap:anywhere; max-width:245px; }
 .rank-table td:nth-child(2) { font-weight:700; }
+.rank-player-status { display:block; font-size:11px; font-weight:500; color:#aabed5; margin-top:5px; line-height:1.35; }
 .rank-table .rank-selected { color:#57c7ff; font-weight:800; background:rgba(57,186,255,.07); }
 .rank-number { color:#93acc8; font-weight:800; }
 .rank-number[data-place="1"] { color:#ffd27c; }
@@ -1948,7 +1949,7 @@
     <section id="rankings-page" class="page">
       <h1>Classements 🏆</h1>
       <p><a class="public-guide-link" href="/guides/comparer-les-pros/">Comprendre les filtres et les classements</a> · <a class="public-guide-link" href="/guides/analyser-ses-matchs/">Calculateur de statistiques</a></p>
-      <p class="rank-intro">Compare les performances de la communauté RLFaster à partir des matchs réellement enregistrés.</p>
+      <p class="rank-intro">Compare les performances de la communauté RLFaster à partir des matchs réellement enregistrés. Les participants sans résultat apparaissent en attente de leurs premiers matchs.</p>
 
       <div class="rank-view-switch" role="group" aria-label="Type de classement">
         <button type="button" class="active" id="rank-community-tab" aria-pressed="true">Communauté RLFaster</button>
@@ -1991,7 +1992,7 @@
         <p id="rank-status" class="status" role="status" aria-live="polite">Chargement du classement…</p>
         <div id="rank-podium" class="rank-podium" aria-label="Les trois meilleurs joueurs" hidden></div>
         <div id="rank-empty" class="rank-empty" hidden></div>
-        <div id="rank-table-wrap" class="rank-table-wrap" tabindex="0" role="region" aria-label="Tableau des joueurs classés" hidden>
+        <div id="rank-table-wrap" class="rank-table-wrap" tabindex="0" role="region" aria-label="Tableau des participants au classement" hidden>
           <table class="rank-table">
             <thead>
               <tr><th scope="col">Rang</th><th scope="col">Joueur</th><th scope="col" data-metric="matches">Matchs</th><th scope="col" data-metric="wins">Victoires</th><th scope="col" data-metric="win_rate">% victoires</th><th scope="col" data-metric="goals">Buts</th><th scope="col" data-metric="shots">Tirs</th><th scope="col" data-metric="assists">Passes</th><th scope="col" data-metric="saves">Arrêts</th></tr>
@@ -2002,7 +2003,7 @@
         <div class="rank-pagination" id="rank-pagination" hidden>
           <button type="button" id="rank-prev">Précédent</button><span id="rank-page-info" class="status" aria-live="polite"></span><button type="button" id="rank-next">Suivant</button>
         </div>
-        <p class="rank-note" id="rank-source">Source : matchs enregistrés par le connecteur RLFaster. Ce classement communautaire ne correspond pas au classement MMR officiel de Rocket League. Le taux de victoire exige au moins 5 matchs sur la période choisie.</p>
+        <p class="rank-note" id="rank-source">Source : matchs enregistrés par le connecteur RLFaster. Ce classement communautaire ne correspond pas au classement MMR officiel de Rocket League. Seuls les joueurs ayant enregistré des matchs obtiennent une place. Pour le classement par taux de victoire, il en faut au moins 5 sur la période choisie. <a class="public-guide-link" href="/guides/demarrer/">Comment synchroniser mes matchs ?</a></p>
       </div>
       </div>
       <div class="card" id="rank-pro-view" hidden>
@@ -2044,6 +2045,7 @@
       const number = new Intl.NumberFormat("fr-FR");
       const percentage = new Intl.NumberFormat("fr-FR", {maximumFractionDigits:1});
       function format(key, value) {
+        if (value == null) return "—";
         const numeric = Number(value);
         if (!Number.isFinite(numeric)) return "—";
         return key === "win_rate" ? percentage.format(numeric) + " %" : number.format(numeric);
@@ -2059,7 +2061,7 @@
           participantStatus.textContent = "Connecte-toi avec Epic Games pour choisir de rendre ton pseudo et tes statistiques cumulées visibles dans le classement.";
           participant.textContent = "Se connecter avec Epic Games";
         } else if (participation) {
-          participantStatus.textContent = "Tu participes au classement public. Ton pseudo et tes statistiques cumulées sont visibles par les visiteurs.";
+          participantStatus.textContent = "Tu participes au classement public. Même sans match, ton pseudo est visible. Ta place sera calculée automatiquement après la synchronisation de tes résultats.";
           participant.textContent = "Quitter le classement";
         } else {
           participantStatus.textContent = "Ton profil reste privé. En participant, tu autorises l’affichage public de ton pseudo et de tes statistiques cumulées.";
@@ -2075,10 +2077,8 @@
         total = Number(data.total) || 0; pageSize = Number(data.pageSize) || 25;
         if (!entries.length && page > 1) { page = 1; load(); return; }
         if (!entries.length) {
-          clearResults(metric.value === "win_rate"
-            ? "Aucun participant n’a encore enregistré 5 matchs sur cette période."
-            : "Aucun joueur classé pour cette période. Participe au classement et enregistre tes premiers matchs !");
-          status.textContent = "0 joueur classé";
+          clearResults("Aucun participant pour le moment. Active ta participation pour rejoindre le classement !");
+          status.textContent = "0 participant";
           return;
         }
         empty.hidden = true;
@@ -2089,7 +2089,7 @@
           else th.removeAttribute("aria-sort");
         });
         podium.replaceChildren();
-        const top = entries.filter(entry => entry.position <= 3);
+        const top = entries.filter(entry => Number.isInteger(entry.position) && entry.position > 0 && entry.position <= 3);
         podium.hidden = top.length === 0;
         for (const entry of top) {
           const card = document.createElement("article");
@@ -2104,8 +2104,18 @@
         for (const entry of entries) {
           const row = document.createElement("tr");
           const rank = document.createElement("td");
-          const rankText = document.createElement("span"); rankText.className = "rank-number"; rankText.dataset.place = entry.position; rankText.textContent = "#" + entry.position; rank.append(rankText);
+          const rankText = document.createElement("span"); rankText.className = "rank-number";
+          const ranked = Number.isInteger(entry.position) && entry.position > 0;
+          if (ranked) rankText.dataset.place = entry.position;
+          rankText.textContent = ranked ? "#" + entry.position : "—"; rank.append(rankText);
           const name = document.createElement("td"); name.textContent = entry.display_name;
+          if (!ranked) {
+            const waiting = document.createElement("span"); waiting.className = "rank-player-status";
+            waiting.textContent = Number(entry.matches) === 0
+              ? (period.value === "all" ? "En attente de matchs" : "Aucun match sur cette période")
+              : "5 matchs minimum pour ce classement (" + number.format(entry.matches) + "/5)";
+            name.append(waiting);
+          }
           row.append(rank,name);
           for (const key of columns) {
             const td = document.createElement("td"); td.textContent = format(key,entry[key]);
@@ -2119,7 +2129,7 @@
         prev.disabled = page <= 1; next.disabled = page * pageSize >= total;
         pageInfo.textContent = "Page " + page + " / " + Math.max(1,Math.ceil(total/pageSize));
         const last = new Date(data.updatedAt);
-        status.textContent = number.format(total) + " joueur(s) classé(s) · Actualisé à " + (Number.isFinite(last.getTime()) ? last.toLocaleTimeString("fr-FR", {hour:"2-digit",minute:"2-digit"}) : "l'instant");
+        status.textContent = number.format(total) + " participant(s) · Actualisé à " + (Number.isFinite(last.getTime()) ? last.toLocaleTimeString("fr-FR", {hour:"2-digit",minute:"2-digit"}) : "l'instant");
       }
       async function load() {
         if (saving) return;
