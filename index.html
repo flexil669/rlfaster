@@ -973,7 +973,7 @@
 }
 
 #connector-setup-offer, #connector-pairing { margin: 0 0 18px; border: 1px solid #33789c; }
-#connector-setup-offer[hidden], #connector-pairing[hidden], #connector-setup-download[hidden], #connector-pair-replace[hidden], #connector-pair-login[hidden], #connector-pair-approve[hidden], #connector-pair-cancel[hidden], #connector-pair-code[hidden] { display: none !important; }
+#connector-setup-offer[hidden], #connector-pairing[hidden], #connector-setup-download[hidden], #connector-pair-replace[hidden], #connector-pair-login[hidden], #connector-pair-steam[hidden], #connector-pair-approve[hidden], #connector-pair-cancel[hidden], #connector-pair-code[hidden] { display: none !important; }
 #connector-setup-offer h2, #connector-pairing h2 { margin-top: 0; }
 #connector-pair-code { display: inline-block; font: 800 24px/1.2 monospace; color: #43baff; letter-spacing: .12em; padding: 8px 14px; background: #101c30; border: 1px solid #3c5975; border-radius: 8px; }
 .connector-pair-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
@@ -1067,6 +1067,7 @@
       <label id="connector-pair-replace" hidden><input id="connector-pair-replace-check" type="checkbox"> Je souhaite remplacer mon connecteur actuel. L’ancien jeton sera révoqué ; je devrai reconfigurer l’ancien programme si je veux l’utiliser de nouveau.</label>
       <div class="connector-pair-actions">
         <button id="connector-pair-login" type="button" hidden>Se connecter avec Epic Games</button>
+        <button id="connector-pair-steam" type="button" hidden>Vérifier mon compte Steam</button>
         <button id="connector-pair-approve" type="button" hidden>Associer ce PC</button>
         <button id="connector-pair-cancel" type="button">Annuler</button>
       </div>
@@ -1074,8 +1075,8 @@
     </section>
     <section class="card" id="connector-setup-offer" aria-labelledby="connector-setup-title" hidden>
       <h2 id="connector-setup-title">Active le suivi automatique de Rocket League</h2>
-      <p id="connector-setup-message">Installe les matchs et le suivi des rangs en un seul programme.</p>
-      <a id="connector-setup-download" class="connector-download-link" href="https://github.com/flexil669/rlfaster/releases/download/connector-v1.1.0/RLFaster-Connecteur.exe" hidden>Télécharger et installer les deux outils</a>
+      <p id="connector-setup-message">Installe le suivi des matchs et des rangs pour Epic Games ou Steam.</p>
+      <a id="connector-setup-download" class="connector-download-link" href="https://github.com/flexil669/rlfaster/releases/download/connector-v1.2.0/RLFaster-Connecteur.exe" hidden>Télécharger le connecteur Epic Games / Steam</a>
       <p id="connector-setup-note" class="status"></p>
     </section>
 
@@ -1187,7 +1188,7 @@
 
         <h2>Politique de confidentialité</h2>
         <h3>Données susceptibles d'être traitées</h3>
-        <p>Lorsque tu te connectes avec Epic Games, RLFaster traite les informations nécessaires à l'authentification, notamment ton identifiant de compte Epic et ton pseudonyme. Si tu utilises les fonctions de statistiques et le connecteur, le site peut également recevoir les données de matchs que tu lui transmets : résultats, rangs, MMR, playlist et statistiques de partie. Le module de rang facultatif lit le journal de jeu sur ton PC et transmet uniquement le palier, le MMR, le mode, la date du relevé et une empreinte de ton identifiant Epic pour vérifier le compte ; il ne transmet pas le journal complet. Les données techniques indispensables au fonctionnement et à la sécurité du service peuvent aussi être traitées par l'hébergeur.</p>
+        <p>Lorsque tu te connectes avec Epic Games, RLFaster traite les informations nécessaires à l'authentification, notamment ton identifiant de compte Epic et ton pseudonyme. Si tu utilises les fonctions de statistiques et le connecteur, le site peut également recevoir les données de matchs que tu lui transmets : résultats, rangs, MMR, playlist et statistiques de partie. Si tu choisis Steam, RLFaster vérifie ton compte auprès de Steam et conserve son identifiant Steam64 avec le jeton du connecteur, sans le publier. Le module de rang facultatif lit le journal de jeu sur ton PC et transmet uniquement le palier, le MMR, le mode, la date du relevé et une empreinte de ton identifiant Epic ou Steam pour vérifier le compte ; il ne transmet pas le journal complet. Les données techniques indispensables au fonctionnement et à la sécurité du service peuvent aussi être traitées par l'hébergeur.</p>
         <h3>Pourquoi ces données sont-elles utilisées ?</h3>
         <ul>
           <li>Authentifier ta session et afficher ton profil connecté.</li>
@@ -1199,11 +1200,11 @@
         <p>RLFaster ne vend pas tes données personnelles et ne les utilise pas pour te discriminer. Les données ne doivent être accessibles qu'aux personnes et prestataires qui en ont besoin pour faire fonctionner et sécuriser le service.</p>
 
         <h3>Connexion Epic Games et sécurité</h3>
-        <p>La connexion passe par le mécanisme d'authentification Epic Games. RLFaster ne te demande pas ton mot de passe Epic Games. Une session de connexion est matérialisée par un cookie de session sécurisé, prévu pour expirer après 30 jours. La validité du jeton du connecteur Windows est prolongée de 90 jours après chaque match enregistré ; il expire après 90 jours sans utilisation. Le serveur en conserve une empreinte cryptographique plutôt que le jeton en clair. Ne communique jamais ce jeton à une autre personne.</p>
+        <p>La connexion passe par le mécanisme d'authentification Epic Games. RLFaster ne te demande pas ton mot de passe Epic Games ou Steam. Pour l’association Steam, deux cookies sécurisés temporaires (10 minutes) protègent la vérification du compte. Une session de connexion est matérialisée par un cookie de session sécurisé, prévu pour expirer après 30 jours. La validité du jeton du connecteur Windows est prolongée de 90 jours après chaque match enregistré ; il expire après 90 jours sans utilisation. Le serveur en conserve une empreinte cryptographique plutôt que le jeton en clair. Ne communique jamais ce jeton à une autre personne.</p>
         <p>Des mesures techniques sont mises en place pour limiter l'accès aux données et protéger les sessions. Aucun service en ligne ne pouvant garantir une sécurité absolue, évite de transmettre des informations sensibles qui ne sont pas nécessaires.</p>
 
         <h3>Hébergement et services tiers</h3>
-        <p>Le site s'appuie sur des prestataires techniques pour l'hébergement, le stockage et l'authentification, notamment Vercel, Supabase et Epic Games lorsque tu choisis de connecter ton compte. Ces services peuvent traiter certaines données pour fournir leurs fonctionnalités, selon leurs propres conditions et politiques de confidentialité. Des transferts techniques hors de ton pays peuvent dépendre de leur infrastructure et de leurs garanties contractuelles.</p>
+        <p>Le site s'appuie sur des prestataires techniques pour l'hébergement, le stockage et l'authentification, notamment Vercel, Supabase, Steam (si tu choisis cette plateforme) et Epic Games lorsque tu choisis de connecter ton compte. Ces services peuvent traiter certaines données pour fournir leurs fonctionnalités, selon leurs propres conditions et politiques de confidentialité. Des transferts techniques hors de ton pays peuvent dépendre de leur infrastructure et de leurs garanties contractuelles.</p>
         <p>RLFaster est un projet indépendant et n'est ni affilié, ni approuvé, ni sponsorisé par Psyonix ou Epic Games. Rocket League, Epic Games et les éléments associés restent la propriété de leurs détenteurs respectifs.</p>
 
         <h3>Durée de conservation</h3>
@@ -1458,13 +1459,13 @@
 
           <div class="card" id="rocket-connector-card" hidden>
             <h2>Connecteur Windows et suivi des rangs</h2>
-            <p>Un seul installateur facultatif configure le suivi des matchs et les rangs Epic. Le programme démarrera en arrière-plan à l’ouverture de Windows.</p>
-            <a class="connector-download-link" href="https://github.com/flexil669/rlfaster/releases/download/connector-v1.1.0/RLFaster-Connecteur.exe">Télécharger les deux outils (Windows 10/11 x64)</a>
+            <p>Un seul installateur facultatif configure le suivi des matchs et des rangs sur Epic Games ou Steam. Le programme démarrera en arrière-plan à l’ouverture de Windows.</p>
+            <a class="connector-download-link" href="https://github.com/flexil669/rlfaster/releases/download/connector-v1.2.0/RLFaster-Connecteur.exe">Télécharger pour Epic Games et Steam (Windows 10/11 x64)</a>
             <p class="status">Version bêta non signée : Windows peut refuser son exécution. Ne désactive pas tes protections. Aucun installateur automatique pour console, téléphone, macOS ou Linux.</p>
             <ol class="connector-install-steps">
               <li>Ferme Rocket League et ouvre le programme téléchargé.</li>
-              <li>Clique sur « Associer mon compte Epic », vérifie le code sur RLFaster et confirme. Aucun jeton à recopier.</li>
-              <li>Vérifie le dossier du jeu puis clique sur « Installer et démarrer ». Pour Steam, renseigne ton SteamID64 ; le suivi des rangs ne peut confirmer que les recherches individuelles d’un compte Epic.</li>
+              <li>Choisis Epic Games ou Steam, clique sur « Associer mon compte », vérifie le code sur RLFaster et confirme. Aucun jeton à recopier.</li>
+              <li>Vérifie le dossier du jeu puis clique sur « Installer et démarrer ». Sur Steam, confirme aussi ton compte via le site officiel Steam. Aucun SteamID à saisir. Le suivi des rangs concerne les recherches classées individuelles dans un seul mode.</li>
               <li>Relance Rocket League. Joue un match complet et lance une recherche classée individuelle dans un seul mode à la fois.</li>
             </ol>
             <p class="status">Le suivi des rangs est expérimental, il ne déduit pas la division exacte et n’envoie pas le journal du jeu. Si tu as déjà un ancien connecteur fonctionnel, garde-le ou désactive-le avant d’installer celui-ci.</p>
@@ -2865,6 +2866,7 @@
     const pairAccount = document.getElementById("connector-pair-account");
     const pairFeedback = document.getElementById("connector-pair-feedback");
     const pairLogin = document.getElementById("connector-pair-login");
+    const pairSteam = document.getElementById("connector-pair-steam");
     const pairApprove = document.getElementById("connector-pair-approve");
     const pairCancel = document.getElementById("connector-pair-cancel");
     const pairReplace = document.getElementById("connector-pair-replace");
@@ -2877,13 +2879,13 @@
       try { sessionStorage.removeItem(PAIR_KEY); } catch {}
     }
     function retrievePairRequest() {
-      const match = /^#connector-pair=([a-f0-9]{64})$/.exec(location.hash);
+      const match = /^#connector-pair=([a-f0-9]{64})(?:&platform=(steam|epic))?(?:&steam=(verified|failed))?$/.exec(location.hash);
       if (match) {
-        pendingPair = { hash:match[1], until: Date.now()+600000 };
+        pendingPair = { hash:match[1], platform:match[2] || "epic", steamVerified:match[2] === "steam" && match[3] === "verified", until: Date.now()+600000 };
         pairSucceeded = false;
         pairNeedsReplacement = false;
         pairCheck.checked = false;
-        pairFeedback.textContent = "";
+        pairFeedback.textContent = match[3] === "failed" ? "La vérification Steam a été annulée ou a échoué. Réessaie." : "";
         try {
           sessionStorage.setItem(PAIR_KEY, JSON.stringify(pendingPair));
         } catch {}
@@ -2904,21 +2906,23 @@
       pairCode.hidden = !pendingPair;
       if (pendingPair) pairCode.textContent = pendingPair.hash.slice(0,8).toUpperCase();
       pairLogin.hidden = !pendingPair || !!setupPlayer;
-      pairApprove.hidden = !pendingPair || !setupPlayer;
+      const needsSteam = pendingPair?.platform === "steam" && !pendingPair?.steamVerified;
+      pairSteam.hidden = !pendingPair || !setupPlayer || !needsSteam;
+      pairApprove.hidden = !pendingPair || !setupPlayer || needsSteam;
       pairApprove.disabled = pairBusy || (pairNeedsReplacement && !pairCheck.checked);
       pairApprove.textContent = pairNeedsReplacement ? "Remplacer et associer" : "Associer ce PC";
       pairCancel.hidden = pairSucceeded;
       pairCancel.disabled = pairBusy;
       pairReplace.hidden = !pendingPair || !pairNeedsReplacement || !setupPlayer;
       pairAccount.textContent = pairSucceeded ? "Association confirmée." : setupPlayer
-        ? "Compte Epic sélectionné : " + setupPlayer.displayName + ". Vérifie qu’il s’agit de ton compte."
+        ? "Compte Epic sélectionné : " + setupPlayer.displayName + ". Vérifie qu’il s’agit de ton compte." + (pendingPair?.platform === "steam" ? (pendingPair.steamVerified ? " Compte Steam vérifié. Confirme pour installer le connecteur Steam." : " Ensuite, vérifie ton compte Steam sur le site officiel Steam.") : "")
         : "Connecte-toi au compte Epic que tu souhaites associer.";
     }
     function renderSetupOffer(info) {
       setupOffer.hidden = !setupPlayer || !info || !!pendingPair || pairSucceeded || info.status === "active";
       setupDownload.hidden = !setupWindows;
       document.getElementById("connector-setup-message").textContent = setupWindows
-        ? "Un seul installateur configure les matchs et les rangs. Ouvre le fichier, associe ton compte et valide l’installation une seule fois."
+        ? "Un seul installateur pour Rocket League sur Epic Games ou Steam. Choisis ta plateforme, associe ton compte et valide l’installation une fois."
         : "Le connecteur est disponible pour PC Windows. Si tu joues sur un PC Windows, ouvre RLFaster sur ce même ordinateur pour l’installer.";
       document.getElementById("connector-setup-note").textContent = setupWindows
         ? "Windows 10/11 x64 · Bêta non signée, validation Windows nécessaire. Si un ancien connecteur fonctionne déjà, conserve-le."
@@ -2931,13 +2935,17 @@
       retrievePairRequest(); renderPairing(); renderSetupOffer(connectorHealth); window.scrollTo(0,0);
     });
     pairLogin.addEventListener("click", () => window.location.assign("/api/auth/epic"));
+    pairSteam.addEventListener("click", () => {
+      if (!pendingPair || pendingPair.platform !== "steam" || !setupPlayer || pendingPair.until <= Date.now()) return;
+      window.location.assign("/api/auth/steam?pair="+encodeURIComponent(pendingPair.hash));
+    });
     pairCancel.addEventListener("click", () => {
       if (pairBusy) return;
       clearPairRequest(); pairFeedback.textContent = ""; renderPairing(); renderSetupOffer(connectorHealth);
     });
     pairCheck.addEventListener("change", renderPairing);
     pairApprove.addEventListener("click", async () => {
-      if (pairBusy || !pendingPair || !setupPlayer || (pairNeedsReplacement && !pairCheck.checked)) return;
+      if (pairBusy || !pendingPair || !setupPlayer || (pendingPair.platform === "steam" && !pendingPair.steamVerified) || (pairNeedsReplacement && !pairCheck.checked)) return;
       if (pendingPair.until <= Date.now()) { clearPairRequest(); renderPairing(); renderSetupOffer(connectorHealth); return; }
       const user = setupPlayer.epicAccountId;
       pairBusy = true; renderPairing();
@@ -2946,7 +2954,7 @@
         const response = await fetch("/api/stats/connector-pair", {
           method:"POST", credentials:"same-origin", cache:"no-store",
           headers:{"Content-Type":"application/json",Accept:"application/json"},
-          body:JSON.stringify({pairing_hash:pendingPair.hash,replace_existing:pairNeedsReplacement && pairCheck.checked}),
+          body:JSON.stringify({pairing_hash:pendingPair.hash,replace_existing:pairNeedsReplacement && pairCheck.checked,platform:pendingPair.platform || "epic"}),
           signal:AbortSignal.timeout(12000)
         });
         const data = await response.json().catch(() => ({}));
@@ -2955,6 +2963,10 @@
           pairNeedsReplacement = true; pairCheck.checked = false;
           pairFeedback.textContent = data.error || "Un connecteur est déjà lié à ton compte.";
           return;
+        }
+        if (response.status === 403 && pendingPair?.platform === "steam") {
+          pendingPair.steamVerified = false;
+          try { sessionStorage.setItem(PAIR_KEY,JSON.stringify(pendingPair)); } catch {}
         }
         if (!response.ok || !data.success) throw new Error(data.error || "Association impossible.");
         connectorStatusVersion++;
@@ -4029,7 +4041,7 @@ loadRocketStats();
 (function(){
 const pages=[
 ['home','Bienvenue sur RLFaster !','Ton tableau de bord Rocket League.','MMR','1v1 • 2v2 • 3v3',['Consulte tes rangs, tes victoires et tes buts.','Connecte ton compte Epic pour accéder à tes données personnelles.','Pour activer le suivi complet, télécharge le connecteur Windows ET le suivi de rang dans Mon profil.']],
-['profile-page','Mon profil','Installe le connecteur Windows unique pour activer le suivi des matchs et des rangs.','Connecteur Windows','Suivi de rang',['Connecte-toi avec ton compte Epic Games.','Télécharge l’installateur unique depuis l’accueil ou Mon profil.','Ouvre le programme, associe ton compte Epic en confirmant le code sur RLFaster puis valide l’installation.','Lance Rocket League et joue pour suivre tes matchs. Pour les rangs, lance une recherche classée individuelle dans un seul mode.']],
+['profile-page','Mon profil','Installe le connecteur Windows unique pour activer le suivi des matchs et des rangs.','Connecteur Windows','Suivi de rang',['Connecte-toi avec ton compte Epic Games.','Télécharge l’installateur unique depuis l’accueil ou Mon profil.','Ouvre le programme, choisis Epic Games ou Steam, confirme le code sur RLFaster puis valide l’installation. Avec Steam, vérifie aussi ton compte Steam.','Lance Rocket League et joue pour suivre tes matchs. Pour les rangs, lance une recherche classée individuelle dans un seul mode.']],
 ['pros-page','Joueurs pros','Découvre les joueurs et équipes RLCS.','RLCS','Recherche • Région',['Saisis le pseudo d’un joueur ou le nom d’une équipe.','Filtre par région pour affiner les résultats.','Consulte les résultats et distinctions affichés. Aucun connecteur nécessaire.']],
 ['compare-page','Comparateur','Compare les performances de deux pros.','VS','Zen • Vatira',['Entre deux pseudos différents, par exemple Zen et Vatira.','Clique sur Comparer les joueurs pour afficher les statistiques et l’analyse.','Explore aussi l’annuaire et ses filtres par saison ou région.']],
 ['rankings-page','Classements','Découvre les classements de la communauté et des pros.','1  2  3','Podium • Filtres',['Pour participer au classement communautaire, active volontairement la participation. Les résultats dépendent des matchs synchronisés.','Choisis une statistique et une période, puis actualise.','Utilise l’onglet des pros pour consulter le classement RLCS. Le classement communautaire n’est pas le classement MMR officiel.']]
