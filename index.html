@@ -163,7 +163,7 @@
     nav button.active {
       background: #168bd1;
     }
-    nav .nav-guide-link { background:#182642; color:#fff; border-radius:8px; padding:12px 18px; text-decoration:none; font-size:14px; font-weight:bold; display:inline-flex; align-items:center; }
+    nav .nav-guide-link { background:#193955; border:1px solid #3985ae; color:#daf3ff; border-radius:8px; padding:12px 18px; text-decoration:none; font-size:14px; font-weight:bold; display:inline-flex; align-items:center; }
     nav .nav-guide-link:hover { background:#087bc0; }
     nav .nav-guide-link:focus-visible { outline:2px solid #ff922e; outline-offset:3px; }
     .public-guides { margin:24px 0; }
@@ -1080,6 +1080,8 @@
       Accueil
     </button>
 
+    <a class="nav-guide-link" href="/guides/" aria-label="Guides et outils accessibles sans compte Epic Games">Guides &amp; outils</a>
+
     <button type="button"
       onclick="showPage('profile-page', this)">
       Mon profil
@@ -1100,7 +1102,6 @@
       Classements
     </button>
 
-    <a class="nav-guide-link" href="/guides/">Guides &amp; outils</a>
 
   </nav>
 
@@ -1139,6 +1140,7 @@
         Analyse, compare et progresse !
       </p>
 
+      <div id="home-private-dashboard" hidden>
       <section class="card console-season-card" id="console-season-home" hidden>
         <h2>🎮 Ma saison sur console</h2>
         <p id="console-season-home-date" class="status"></p>
@@ -1210,11 +1212,13 @@
         <p id="home-stats-status" class="status" role="status" aria-live="polite"></p>
       </div>
 
-      <section class="card public-guides" aria-labelledby="public-guides-title">
+      </div>
+
+      <section class="card public-guides" id="home-public-guides" aria-labelledby="public-guides-title">
         <h2 id="public-guides-title">Guides et outils Rocket League</h2>
-        <p>Analyse tes matchs, comprends les écarts de MMR et découvre des exercices adaptés à tes objectifs. Ces ressources sont accessibles à tous : aucune connexion Epic ni installation n'est nécessaire pour lire les guides ou utiliser les calculateurs.</p>
+        <p>Découvre comment utiliser RLFaster, analyser tes matchs, comprendre les rangs et MMR et progresser sur Rocket League. Tous ces guides et calculateurs sont accessibles sans compte Epic Games ni installation.</p>
         <div class="public-guides-grid">
-          <a class="public-guide-card" href="/guides/demarrer/"><strong>Bien démarrer</strong><span>Connexion Epic, installation du connecteur Windows, vérification du premier match et dépannage des erreurs courantes.</span><b>Ouvrir →</b></a>
+          <a class="public-guide-card" href="/guides/demarrer/"><strong>Bien démarrer</strong><span>Découvre le suivi des matchs et des rangs sur PC ou console, les étapes de connexion et le dépannage.</span><b>Ouvrir →</b></a>
           <a class="public-guide-card" href="/guides/rangs-mmr/"><strong>Rangs et MMR</strong><span>Différencier rang, division, MMR et partie de placement, interpréter les écarts entre modes et calculer une variation.</span><b>Ouvrir →</b></a>
           <a class="public-guide-card" href="/guides/analyser-ses-matchs/"><strong>Calculateur de statistiques</strong><span>Calcule ton taux de victoire, ta conversion de tirs, tes buts par match et d'autres indicateurs à partir de tes propres résultats.</span><b>Ouvrir →</b></a>
           <a class="public-guide-card" href="/guides/entrainement/"><strong>Plan d'entraînement</strong><span>Un plan pratique de 25 minutes, des exercices pour trois modes et une grille de relecture pour corriger ses décisions.</span><b>Ouvrir →</b></a>
@@ -4401,6 +4405,7 @@
     const homeStatsStatus = document.getElementById("home-stats-status");
 
     function resetHomeStats(message = "Connecte-toi avec Epic Games pour afficher tes statistiques.") {
+      document.getElementById("home-private-dashboard").hidden = true;
       ["1v1", "2v2", "3v3"].forEach(mode => {
         document.getElementById("home-player-rank-" + mode).textContent = "—";
         document.getElementById("home-player-mmr-" + mode).textContent = "MMR —";
@@ -5341,6 +5346,7 @@ latestRanks.forEach(rank => {
 
       function showConnectedProfile(player) {
         statsAuthenticated = true;
+        document.getElementById("home-private-dashboard").hidden = false;
         if (setupPlayer?.epicAccountId !== player.epicAccountId) {connectorHealth = null; clearConsoleSeason();}
         consoleCard.hidden=false;
         setupPlayer = player;
