@@ -1,15 +1,64 @@
 
 const crypto = require("crypto");
 
+const consoleRankNames = new Set(["Non classé", ...["Bronze","Silver","Gold","Platinum","Diamond","Champion","Grand Champion"].flatMap(t => ["I","II","III"].map(n => t + " " + n)), "Supersonic Legend"]);
+const consoleRequired = ["matches","wins","goals","shots","assists","saves"];
+const consoleOptional = ["mvp","demos"];
+const consoleModes = ["1v1","2v2","3v3"];
+const consoleSelect = ["platform","season",...consoleRequired,...consoleOptional,...consoleModes.flatMap(mode=>["rank_"+mode,"mmr_"+mode]),"captured_at"].join(",");
+function parseConsoleSeason(body) {
+  if (!body || typeof body !== "object" || Array.isArray(body) || body.confirmed !== true) return null;
+  const allowed = new Set(["confirmed","platform","season",...consoleRequired,...consoleOptional,...consoleModes.flatMap(mode=>["rank_"+mode,"mmr_"+mode])]);
+  if (Object.keys(body).some(k=>!allowed.has(k))) return null;
+  if (!["playstation","xbox","switch"].includes(body.platform)) return null;
+  const number = (v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
+  if (!number(body.season,1,999)) return null;
+  const result = { platform: body.platform, season: body.season };
+  for (const k of consoleRequired) {
+    if (!number(body[k],0,["matches","wins"].includes(k)?10000000:100000000)) return null;
+    result[k]=body[k];
+  }
+  if (result.wins>result.matches) return null;
+  for (const k of consoleOptional) {
+    const v=body[k]??null;
+    if(v!==null&&!number(v,0,k==="mvp"?result.matches:100000000)) return null;
+    result[k]=v;
+  }
+  for(const mode of consoleModes){
+    const rank=body["rank_"+mode]??null,mmr=body["mmr_"+mode]??null;
+    if(rank!==null&&!consoleRankNames.has(rank))return null;
+    if(mmr!==null&&!number(mmr,0,10000))return null;
+    result["rank_"+mode]=rank;
+    result["mmr_"+mode]=mmr;
+  }
+  return result;
+}
+
+
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
 
   const send = (status, data) =>
     res.status(status).json(data);
 
-  if (req.method !== "GET") {
-    res.setHeader("Allow", "GET");
+  if (!["GET","POST","DELETE"].includes(req.method)) {
+    res.setHeader("Allow", "GET, POST, DELETE");
     return send(405, { error: "Méthode non autorisée." });
+  }
+  let consoleInput = null;
+  if (req.method !== "GET") {
+    const origins = new Set(["https://www.rlfaster.fr","https://rlfaster.fr"]);
+    if (process.env.VERCEL_ENV === "preview") {
+      for (const host of [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL]) {
+        if (typeof host === "string" && /^[a-z0-9.-]+\.vercel\.app$/i.test(host)) origins.add("https://"+host);
+      }
+    }
+    if (!origins.has(req.headers.origin)) return send(403,{error:"Requête non autorisée."});
+    if (req.method==="POST") {
+      if(!/^application\/json(?:;|$)/i.test(req.headers["content-type"]||""))return send(415,{error:"Format JSON requis."});
+      try{consoleInput=parseConsoleSeason(typeof req.body==="string"?JSON.parse(req.body):req.body);}catch{}
+      if(!consoleInput)return send(400,{error:"Vérifie les statistiques, les rangs et la confirmation. Les victoires et MVP ne doivent pas dépasser les matchs."});
+    }
   }
 
   const supabaseUrl = process.env.SUPABASE_URL;
@@ -88,6 +137,27 @@ module.exports = async (req, res) => {
     }
 
     const accountId = sessions[0].epic_account_id;
+
+    const consoleParams = new URLSearchParams({select:consoleSelect,epic_account_id:"eq."+accountId,limit:"1"});
+    if (req.method === "POST") {
+      const row = {...consoleInput,epic_account_id:accountId,captured_at:new Date().toISOString()};
+      const response=await fetch(databaseUrl+"/rest/v1/rlfaster_console_season?on_conflict=epic_account_id",{
+        method:"POST",headers:{...headers,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},
+        body:JSON.stringify(row),signal:AbortSignal.timeout(8000)
+      });
+      if(!response.ok){console.error("Erreur relevé console : ",response.status);return send(502,{error:"Impossible d’enregistrer le relevé console. Réessaie."});}
+      const {epic_account_id,...snapshot}=row;
+      return send(200,{success:true,consoleSeason:snapshot});
+    }
+    if(req.method==="DELETE"){
+      const params=new URLSearchParams({epic_account_id:"eq."+accountId});
+      const response=await fetch(databaseUrl+"/rest/v1/rlfaster_console_season?"+params,{
+        method:"DELETE",headers,signal:AbortSignal.timeout(8000)
+      });
+      if(!response.ok)return send(502,{error:"Impossible de supprimer le relevé console. Réessaie."});
+      return send(200,{success:true,consoleSeason:null});
+    }
+
 
     // Historique des matchs : les statistiques globales ne doivent pas être
     // limitées aux 100 dernières parties affichées dans l'interface.
@@ -182,12 +252,13 @@ module.exports = async (req, res) => {
       epic_account_id: `eq.${accountId}`,
       order: "observed_at.desc"
     });
-    const [matchResult, careerRows, archivedRanks, connectorRows, liveRanks] = await Promise.all([
+    const [matchResult, careerRows, archivedRanks, connectorRows, liveRanks, consoleRows] = await Promise.all([
       getPagedRows("rocket_league_matches", matchParams),
       getRows("rocket_league_profile_snapshots", careerParams),
       getRows("rocket_league_rank_snapshots", rankParams),
       getRows("rocket_league_connector_tokens", connectorParams).catch(() => null),
-      getRows("rlfaster_live_ranks", liveRankParams).catch(() => null)
+      getRows("rlfaster_live_ranks", liveRankParams).catch(() => null),
+      getRows("rlfaster_console_season", consoleParams).catch(() => null)
     ]);
     const liveModes = new Set((liveRanks || []).map(rank => rank.playlist_code));
     const knownMode = rank => {
@@ -250,7 +321,9 @@ module.exports = async (req, res) => {
       ranks,
       rankSyncAvailable: liveRanks !== null,
       matches,
-      connector
+      connector,
+      consoleSeason: consoleRows?.[0] || null,
+      consoleSeasonAvailable: consoleRows !== null
     });
 
   } catch (error) {

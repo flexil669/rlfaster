@@ -953,6 +953,22 @@
 }
 
 
+/* Relevé console privé */
+.console-season-card[hidden],.console-season-card [hidden]{display:none!important}
+.console-season-card details{margin:16px 0}
+.console-season-card summary{cursor:pointer;color:#76cef9;font-weight:700;padding:8px 0}
+.console-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:12px 0}
+.console-fields label{min-width:0;font-size:14px;font-weight:600;display:flex;flex-direction:column;gap:6px}
+.console-fields input,.console-fields select{box-sizing:border-box;width:100%;margin:0;padding:10px;border:1px solid #345071;border-radius:8px;color:#fff;background:#101a30}
+.console-confirm{display:flex;align-items:flex-start;gap:9px;margin:14px 0;font-size:14px}
+.console-confirm input{flex:0 0 auto;width:17px;height:17px;margin:2px 0 0}
+.console-actions{display:flex;flex-wrap:wrap;gap:10px}
+.console-actions button{margin:0}
+.console-secondary{background:transparent!important;border:1px solid #66809d!important;color:#c0d8ef!important}
+.console-season-card .stat-value{overflow-wrap:anywhere}
+.console-season-card .console-rank-value{font-size:clamp(16px,2.4vw,20px)}
+.console-season-card .stats-grid{margin:12px 0}
+
 /* Catégorie 2v2, résultats par duo. */
 .pro-duo-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
 .pro-duo-card{margin:0;border-top:3px solid #39baff;min-width:0}
@@ -1108,6 +1124,7 @@
       <p id="connector-setup-message">Installe le suivi des matchs et des rangs pour Epic Games ou Steam.</p>
       <a id="connector-setup-download" class="connector-download-link" href="https://github.com/flexil669/rlfaster/releases/download/connector-v1.2.0/RLFaster-Connecteur.exe" hidden>Télécharger le connecteur Epic Games / Steam</a>
       <p id="connector-setup-note" class="status"></p>
+      <p><a class="public-guide-link" href="#profile-page">Je joue sur console · Mes statistiques de saison</a></p>
     </section>
 
 
@@ -1122,6 +1139,15 @@
         Analyse, compare et progresse !
       </p>
 
+      <section class="card console-season-card" id="console-season-home" hidden>
+        <h2>🎮 Ma saison sur console</h2>
+        <p id="console-season-home-date" class="status"></p>
+        <div class="stats-grid" id="console-season-home-grid"></div>
+        <div class="stats-grid" id="console-season-home-ranks"></div>
+        <p><a class="public-guide-link" href="#profile-page">Actualiser mon relevé dans Mon profil</a></p>
+      </section>
+
+      <h2 id="home-connector-heading" hidden>Suivi par connecteur Windows</h2>
       <div class="grid home-career-grid">
 
         <div class="card home-career-card">
@@ -1238,7 +1264,7 @@
         <p>RLFaster est un projet indépendant et n'est ni affilié, ni approuvé, ni sponsorisé par Psyonix ou Epic Games. Rocket League, Epic Games et les éléments associés restent la propriété de leurs détenteurs respectifs.</p>
 
         <h3>Durée de conservation</h3>
-        <p>Les cookies de session expirent au plus tard après 30 jours. Les jetons du connecteur expirent après 90 jours sans utilisation et sont invalidés si un nouveau jeton est généré. Les statistiques et l'historique transmis peuvent être conservés tant qu'ils sont nécessaires à l'affichage et au fonctionnement du compte. Une durée de conservation définitive et une procédure automatisée de suppression du compte ne sont pas encore garanties par l'interface actuelle ; évite donc de transmettre des données qui ne sont pas nécessaires.</p>
+        <p>Le relevé de saison console est privé, déclaré par le joueur, exclu du classement public et peut être supprimé directement dans Mon profil. Les cookies de session expirent au plus tard après 30 jours. Les jetons du connecteur expirent après 90 jours sans utilisation et sont invalidés si un nouveau jeton est généré. Les statistiques et l'historique transmis peuvent être conservés tant qu'ils sont nécessaires à l'affichage et au fonctionnement du compte. Une durée de conservation définitive et une procédure automatisée de suppression du compte ne sont pas encore garanties par l'interface actuelle ; évite donc de transmettre des données qui ne sont pas nécessaires.</p>
 
         <h3>Tes droits et tes choix</h3>
         <p>Selon la réglementation applicable, notamment le RGPD si tu résides dans l'Union européenne, tu peux demander l'accès à tes données, leur rectification, leur effacement, la limitation de leur traitement, t'opposer à certains traitements et demander la portabilité lorsque ce droit s'applique. Tu peux aussi retirer ton autorisation de connexion en cessant d'utiliser la connexion Epic Games et en te déconnectant. Pour exercer tes droits, contacte l'éditeur du site par les coordonnées qui doivent être indiquées dans les mentions légales. Tu peux également adresser une réclamation à la CNIL en France.</p>
@@ -1248,7 +1274,7 @@
 
         <h3>Mise à jour de cette politique</h3>
         <p>Cette page peut être modifiée pour refléter les évolutions du site, de ses fonctionnalités ou de la réglementation. La version affichée ici est celle qui s'applique à ta visite. En continuant à utiliser RLFaster, tu t'engages à respecter les règles d'utilisation ci-dessus ; cela ne retire aucun des droits que la loi te reconnaît.</p>
-        <p class="status">Dernière mise à jour : 15 décembre 2026. RLFaster est un projet indépendant ; cette information générale ne remplace pas des mentions légales complètes ni un avis juridique.</p>
+        <p class="status">Dernière mise à jour : 30 décembre 2026. RLFaster est un projet indépendant ; cette information générale ne remplace pas des mentions légales complètes ni un avis juridique.</p>
       </section>
 
     </section>
@@ -1287,11 +1313,50 @@
 
       </div>
 
+      <section class="card console-season-card" id="console-season-card" hidden>
+        <h2>🎮 Mes statistiques sur console</h2>
+        <p>PlayStation, Xbox et Nintendo Switch : utilise le compte Epic associé à ta console. Aucun téléchargement nécessaire.</p>
+        <p>Ouvre ton profil Rocket League officiel, sélectionne la saison actuelle et reporte les chiffres ci-dessous. La connexion Epic seule ne donne pas accès à ces données ; le relevé est à actualiser manuellement.</p>
+        <p><a class="connector-download-link" href="https://www.rocketleague.com/signin" target="_blank" rel="noopener noreferrer">Ouvrir mon profil officiel Rocket League</a></p>
+        <div id="console-season-profile-summary" hidden>
+          <p class="status" id="console-season-profile-date"></p>
+          <div class="stats-grid" id="console-season-profile-grid"></div>
+          <div class="stats-grid" id="console-season-profile-ranks"></div>
+        </div>
+        <details id="console-season-details">
+          <summary id="console-season-summary-label">Renseigner mes statistiques de saison</summary>
+          <form id="console-season-form">
+            <div class="console-fields">
+              <label>Plateforme<select name="platform" required><option value="">Choisir ma console</option><option value="playstation">PlayStation 4 / 5</option><option value="xbox">Xbox One / Series</option><option value="switch">Nintendo Switch</option></select></label>
+              <label>Numéro de saison<input name="season" type="number" min="1" max="999" step="1" required inputmode="numeric"></label>
+              <label>Matchs joués<input name="matches" type="number" min="0" max="10000000" step="1" inputmode="numeric" required></label>
+              <label>Victoires<input name="wins" type="number" min="0" max="10000000" step="1" inputmode="numeric" required></label>
+              <label>Buts<input name="goals" type="number" min="0" max="100000000" step="1" inputmode="numeric" required></label>
+              <label>Tirs<input name="shots" type="number" min="0" max="100000000" step="1" inputmode="numeric" required></label>
+              <label>Passes décisives<input name="assists" type="number" min="0" max="100000000" step="1" inputmode="numeric" required></label>
+              <label>Arrêts<input name="saves" type="number" min="0" max="100000000" step="1" inputmode="numeric" required></label>
+              <label>MVP (facultatif)<input name="mvp" type="number" min="0" max="10000000" step="1" inputmode="numeric" ></label>
+              <label>Démolitions (facultatif)<input name="demos" type="number" min="0" max="100000000" step="1" inputmode="numeric" ></label>
+            </div>
+            <h3>Mes rangs actuels (facultatif)</h3>
+            <div class="console-fields">
+              <label>1v1 · Rang<select name="rank_1v1"><option value="">Non renseigné</option><option value="Non classé">Non classé</option><option value="Bronze I">Bronze I</option><option value="Bronze II">Bronze II</option><option value="Bronze III">Bronze III</option><option value="Silver I">Silver I</option><option value="Silver II">Silver II</option><option value="Silver III">Silver III</option><option value="Gold I">Gold I</option><option value="Gold II">Gold II</option><option value="Gold III">Gold III</option><option value="Platinum I">Platinum I</option><option value="Platinum II">Platinum II</option><option value="Platinum III">Platinum III</option><option value="Diamond I">Diamond I</option><option value="Diamond II">Diamond II</option><option value="Diamond III">Diamond III</option><option value="Champion I">Champion I</option><option value="Champion II">Champion II</option><option value="Champion III">Champion III</option><option value="Grand Champion I">Grand Champion I</option><option value="Grand Champion II">Grand Champion II</option><option value="Grand Champion III">Grand Champion III</option><option value="Supersonic Legend">Supersonic Legend</option></select></label><label>1v1 · MMR<input name="mmr_1v1" type="number" min="0" max="10000" inputmode="numeric" step="1" placeholder="Si disponible"></label>
+              <label>2v2 · Rang<select name="rank_2v2"><option value="">Non renseigné</option><option value="Non classé">Non classé</option><option value="Bronze I">Bronze I</option><option value="Bronze II">Bronze II</option><option value="Bronze III">Bronze III</option><option value="Silver I">Silver I</option><option value="Silver II">Silver II</option><option value="Silver III">Silver III</option><option value="Gold I">Gold I</option><option value="Gold II">Gold II</option><option value="Gold III">Gold III</option><option value="Platinum I">Platinum I</option><option value="Platinum II">Platinum II</option><option value="Platinum III">Platinum III</option><option value="Diamond I">Diamond I</option><option value="Diamond II">Diamond II</option><option value="Diamond III">Diamond III</option><option value="Champion I">Champion I</option><option value="Champion II">Champion II</option><option value="Champion III">Champion III</option><option value="Grand Champion I">Grand Champion I</option><option value="Grand Champion II">Grand Champion II</option><option value="Grand Champion III">Grand Champion III</option><option value="Supersonic Legend">Supersonic Legend</option></select></label><label>2v2 · MMR<input name="mmr_2v2" type="number" min="0" max="10000" inputmode="numeric" step="1" placeholder="Si disponible"></label>
+              <label>3v3 · Rang<select name="rank_3v3"><option value="">Non renseigné</option><option value="Non classé">Non classé</option><option value="Bronze I">Bronze I</option><option value="Bronze II">Bronze II</option><option value="Bronze III">Bronze III</option><option value="Silver I">Silver I</option><option value="Silver II">Silver II</option><option value="Silver III">Silver III</option><option value="Gold I">Gold I</option><option value="Gold II">Gold II</option><option value="Gold III">Gold III</option><option value="Platinum I">Platinum I</option><option value="Platinum II">Platinum II</option><option value="Platinum III">Platinum III</option><option value="Diamond I">Diamond I</option><option value="Diamond II">Diamond II</option><option value="Diamond III">Diamond III</option><option value="Champion I">Champion I</option><option value="Champion II">Champion II</option><option value="Champion III">Champion III</option><option value="Grand Champion I">Grand Champion I</option><option value="Grand Champion II">Grand Champion II</option><option value="Grand Champion III">Grand Champion III</option><option value="Supersonic Legend">Supersonic Legend</option></select></label><label>3v3 · MMR<input name="mmr_3v3" type="number" min="0" max="10000" inputmode="numeric" step="1" placeholder="Si disponible"></label>
+            </div>
+            <label class="console-confirm"><input type="checkbox" name="confirmed" required> Je confirme que ce sont les chiffres de ma saison sur mon propre profil Rocket League.</label>
+            <div class="console-actions"><button type="submit" id="console-season-save">Enregistrer mon relevé</button><button type="button" class="console-secondary" id="console-season-delete" hidden>Supprimer mon relevé</button></div>
+          </form>
+        </details>
+        <p id="console-season-status" class="status" role="status" aria-live="polite"></p>
+        <p class="status">Relevé privé déclaré par le joueur, non vérifié par Epic ; il n'est pas ajouté aux matchs du connecteur ni au classement public. Le nouveau relevé remplace le précédent.</p>
+      </section>
+
       <!-- STATISTIQUES ROCKET LEAGUE -->
 
       <div class="card" id="rocket-stats">
 
-        <h2>Mes statistiques Rocket League ⚡</h2>
+        <h2>Mes matchs suivis par le connecteur ⚡</h2><p class="status">Ces compteurs regroupent uniquement les matchs transmis par le connecteur Windows, et non le relevé console.</p>
 
         <p id="rocket-stats-status" class="status">
           Connecte-toi avec Epic Games pour consulter tes statistiques.
@@ -4223,6 +4288,112 @@
     // ========================================
 
     let statsAuthenticated = false;
+
+    const consoleCard=document.getElementById("console-season-card");
+    const consoleHome=document.getElementById("console-season-home");
+    const consoleForm=document.getElementById("console-season-form");
+    const consoleDetails=document.getElementById("console-season-details");
+    const consoleFeedback=document.getElementById("console-season-status");
+    const consoleSave=document.getElementById("console-season-save");
+    const consoleDelete=document.getElementById("console-season-delete");
+    const consolePlatforms={playstation:"PlayStation",xbox:"Xbox",switch:"Nintendo Switch"};
+    const consoleNumbers=["matches","wins","goals","shots","assists","saves","mvp","demos"];
+    const consoleModes=["1v1","2v2","3v3"];
+    let consoleSnapshot=null,consoleBusy=false,consoleDirty=false,consoleVersion=0,consoleAvailable=true;
+    function consoleText(id,txt){document.getElementById(id).textContent=txt;}
+    function consoleStat(grid,label,value,rank=false){
+      const tile=document.createElement("div");tile.className="stat-card";
+      const title=document.createElement("div");title.textContent=label;
+      const val=document.createElement("div");val.className="stat-value"+(rank?" console-rank-value":"");
+      val.textContent=value;
+      tile.append(title,val);grid.appendChild(tile);
+    }
+    function renderConsoleSnapshot(snapshot,available=true,force=false){
+      const previous=consoleSnapshot?.captured_at;
+      if(!available && !force)snapshot=consoleSnapshot;
+      consoleSnapshot=snapshot||null;consoleAvailable=available;
+      consoleCard.hidden=!statsAuthenticated;
+      consoleSave.disabled=consoleBusy||!available;
+      consoleDelete.disabled=consoleBusy||!available;
+      consoleDelete.hidden=!snapshot;
+      consoleHome.hidden=!statsAuthenticated||!snapshot;
+      document.getElementById("home-connector-heading").hidden=consoleHome.hidden;
+      document.getElementById("console-season-profile-summary").hidden=!snapshot;
+      consoleText("console-season-summary-label",snapshot?"Mettre à jour mon relevé":"Renseigner mes statistiques de saison");
+      if(!available&&!consoleBusy)consoleFeedback.textContent="Le relevé console est momentanément indisponible. Réessaie plus tard.";
+      else if(available&&consoleFeedback.textContent.startsWith("Le relevé console est momentanément indisponible"))consoleFeedback.textContent="";
+      if(!snapshot){
+        for(const target of ["profile","home"]){
+          document.getElementById("console-season-"+target+"-grid").replaceChildren();
+          document.getElementById("console-season-"+target+"-ranks").replaceChildren();
+          consoleText("console-season-"+target+"-date","");
+        }
+      } else {
+        const fmt=v=>v==null?"—":Number(v).toLocaleString("fr-FR");
+        const date=new Date(snapshot.captured_at);
+        const description=(consolePlatforms[snapshot.platform]||"Console")+" · Saison "+snapshot.season+" · Relevé déclaré le "+(Number.isFinite(date.getTime())?date.toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"}):"—")+" · Non vérifié par Epic";
+        const winrate=snapshot.matches?Math.round(snapshot.wins/snapshot.matches*100)+" %":"—";
+        for(const target of ["profile","home"]){
+          consoleText("console-season-"+target+"-date",description);
+          const grid=document.getElementById("console-season-"+target+"-grid");grid.replaceChildren();
+          const source=[["Matchs joués",fmt(snapshot.matches)],["Victoires",fmt(snapshot.wins)],["Win rate",winrate],["Buts",fmt(snapshot.goals)],["Tirs",fmt(snapshot.shots)],["Passes",fmt(snapshot.assists)],["Arrêts",fmt(snapshot.saves)],["MVP",fmt(snapshot.mvp)],["Démolitions",fmt(snapshot.demos)]];
+          for(const [label,value] of (target==="home"?source.slice(0,4):source))consoleStat(grid,label,value);
+          const ranks=document.getElementById("console-season-"+target+"-ranks");ranks.replaceChildren();
+          for(const mode of consoleModes){
+            const name=snapshot["rank_"+mode],mmr=snapshot["mmr_"+mode];
+            consoleStat(ranks,mode,(name||"Non renseigné")+(mmr==null?"":" · "+fmt(mmr)+" MMR"),true);
+          }
+        }
+      }
+      if(force||(!consoleDirty&&previous!==snapshot?.captured_at)){
+        consoleForm.reset();
+        if(snapshot)for(const key of ["platform","season",...consoleNumbers,...consoleModes.flatMap(mode=>["rank_"+mode,"mmr_"+mode])]){
+          consoleForm.elements.namedItem(key).value=snapshot[key]??"";
+        }
+        consoleDirty=false;
+      }
+    }
+    function clearConsoleSeason(){
+      consoleVersion++;consoleBusy=false;consoleDirty=false;consoleFeedback.textContent="";consoleDetails.open=false;
+      renderConsoleSnapshot(null,true,true);
+    }
+    consoleForm.addEventListener("input",()=>{consoleDirty=true;});
+    consoleForm.addEventListener("change",()=>{consoleDirty=true;});
+    async function saveConsoleSeason(method,body){
+      if(!statsAuthenticated||consoleBusy||!consoleAvailable)return;
+      const owner=setupPlayer?.epicAccountId,version=++consoleVersion;
+      consoleBusy=true;consoleSave.disabled=true;consoleDelete.disabled=true;
+      consoleFeedback.textContent=method==="DELETE"?"Suppression du relevé…":"Enregistrement du relevé…";
+      try{
+        const response=await fetch("/api/stats/me",{method,credentials:"same-origin",cache:"no-store",headers:method==="POST"?{"Content-Type":"application/json",Accept:"application/json"}:{Accept:"application/json"},...(method==="POST"?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(12000)});
+        const data=await response.json().catch(()=>({}));
+        if(version!==consoleVersion||!statsAuthenticated||owner!==setupPlayer?.epicAccountId)return;
+        if(!response.ok||!data.success)throw Error(data.error||"Réponse invalide.");
+        consoleBusy=false;consoleDirty=false;
+        renderConsoleSnapshot(data.consoleSeason,true,true);
+        consoleDetails.open=false;
+        consoleFeedback.textContent=method==="DELETE"?"Relevé supprimé.":"Relevé enregistré dans ton profil et ton accueil.";
+      }catch(error){
+        if(version===consoleVersion&&statsAuthenticated&&owner===setupPlayer?.epicAccountId)consoleFeedback.textContent="Impossible de modifier le relevé : "+error.message;
+      }finally{
+        if(version===consoleVersion){consoleVersion++;consoleBusy=false;consoleSave.disabled=!consoleAvailable;consoleDelete.disabled=!consoleAvailable;}
+      }
+    }
+    consoleForm.addEventListener("submit",event=>{
+      event.preventDefault();
+      if(!consoleForm.reportValidity())return;
+      const f=consoleForm.elements,read=k=>f.namedItem(k).value,n=k=>read(k)===""?null:Number(read(k));
+      const body={platform:read("platform"),season:n("season"),confirmed:f.namedItem("confirmed").checked};
+      for(const key of consoleNumbers)body[key]=n(key);
+      for(const mode of consoleModes){body["rank_"+mode]=read("rank_"+mode)||null;body["mmr_"+mode]=n("mmr_"+mode);}
+      if(body.wins>body.matches||(body.mvp!==null&&body.mvp>body.matches)){
+        consoleFeedback.textContent="Les victoires et MVP ne doivent pas dépasser le nombre de matchs.";
+        return;
+      }
+      saveConsoleSeason("POST",body);
+    });
+    consoleDelete.addEventListener("click",()=>{if(confirm("Supprimer ton relevé console privé ?"))saveConsoleSeason("DELETE");});
+
     let statsInFlight = false;
     let statsLastAttempt = 0;
     let statsLastSuccess = 0;
@@ -4327,7 +4498,7 @@
         : "Le connecteur est disponible pour PC Windows. Si tu joues sur un PC Windows, ouvre RLFaster sur ce même ordinateur pour l’installer.";
       document.getElementById("connector-setup-note").textContent = setupWindows
         ? "Windows 10/11 x64 · Bêta non signée, validation Windows nécessaire. Si un ancien connecteur fonctionne déjà, conserve-le."
-        : "Aucune installation n’est effectuée sur console, téléphone, macOS ou Linux.";
+        : "Sur console, utilise le relevé de saison dans Mon profil. Aucun installateur nécessaire.";
     }
     retrievePairRequest();
     renderPairing();
@@ -4424,6 +4595,8 @@
 
       statsInFlight = true;
       const connectorVersionAtStart = connectorStatusVersion;
+      const consoleVersionAtStart = consoleVersion;
+      const statsOwnerAtStart = setupPlayer?.epicAccountId;
       statsLastAttempt = Date.now();
       status.textContent = content.hidden ? "Chargement des statistiques..." : "Actualisation des statistiques…";
       refreshButton.disabled = true;
@@ -4455,6 +4628,7 @@
 
         if (response.status === 401) {
           statsAuthenticated = false;
+          clearConsoleSeason();
           setupPlayer = null; pairSucceeded = false; renderPairing(); renderSetupOffer(null);
           content.hidden = true;
           status.textContent =
@@ -4473,7 +4647,8 @@
           throw new Error("Réponse statistiques invalide.");
         }
 
-        if (!statsAuthenticated) return;
+        if (!statsAuthenticated || statsOwnerAtStart!==setupPlayer?.epicAccountId) return;
+        if(consoleVersionAtStart===consoleVersion&&!consoleBusy)renderConsoleSnapshot(data.consoleSeason,data.consoleSeasonAvailable===true);
         // Ignorer une réponse lancée avant la création d'un nouveau jeton.
         if (connectorVersionAtStart === connectorStatusVersion && !pairBusy && !connectorTokenBusy) {
           displayConnectorHealth(data.connector);
@@ -5166,7 +5341,8 @@ latestRanks.forEach(rank => {
 
       function showConnectedProfile(player) {
         statsAuthenticated = true;
-        if (setupPlayer?.epicAccountId !== player.epicAccountId) connectorHealth = null;
+        if (setupPlayer?.epicAccountId !== player.epicAccountId) {connectorHealth = null; clearConsoleSeason();}
+        consoleCard.hidden=false;
         setupPlayer = player;
         retrievePairRequest(); renderPairing(); renderSetupOffer(connectorHealth);
         if (pendingPair) window.scrollTo(0,0);
@@ -5206,6 +5382,7 @@ loadRocketStats();
 
       function showDisconnectedProfile() {
         statsAuthenticated = false;
+        clearConsoleSeason();
         setupPlayer = null; pairSucceeded = false; renderPairing(); renderSetupOffer(null);
 
         login.hidden = false;
@@ -5442,7 +5619,7 @@ loadRocketStats();
 (function(){
 const pages=[
 ['home','Bienvenue sur RLFaster !','Ton tableau de bord Rocket League.','MMR','1v1 • 2v2 • 3v3',['Consulte tes rangs, tes victoires et tes buts.','Connecte ton compte Epic pour accéder à tes données personnelles.','Pour activer le suivi complet, télécharge le connecteur Windows ET le suivi de rang dans Mon profil.']],
-['profile-page','Mon profil','Installe le connecteur Windows unique pour activer le suivi des matchs et des rangs.','Connecteur Windows','Suivi de rang',['Connecte-toi avec ton compte Epic Games.','Télécharge l’installateur unique depuis l’accueil ou Mon profil.','Ouvre le programme, choisis Epic Games ou Steam, confirme le code sur RLFaster puis valide l’installation. Avec Steam, vérifie aussi ton compte Steam.','Lance Rocket League et joue pour suivre tes matchs. Pour les rangs, lance une recherche classée individuelle dans un seul mode.']],
+['profile-page','Mon profil','Sur PC, installe le connecteur pour suivre les matchs et les rangs. Sur console, ajoute un relevé de saison depuis le profil officiel Rocket League.','Connecteur Windows','Suivi de rang',['Connecte-toi avec ton compte Epic Games.','Télécharge l’installateur unique depuis l’accueil ou Mon profil.','Ouvre le programme, choisis Epic Games ou Steam, confirme le code sur RLFaster puis valide l’installation. Avec Steam, vérifie aussi ton compte Steam.','Sur PC, joue et lance une recherche classée individuelle dans un seul mode. Sur PlayStation, Xbox ou Switch, utilise la section Mes statistiques sur console : aucun connecteur requis.']],
 ['pros-page','Joueurs pros','Découvre les joueurs et équipes RLCS en 3v3, 2v2 et 1v1.','RLCS','Recherche • Région',['Saisis le pseudo d’un joueur ou le nom d’une équipe.','Filtre par région pour affiner les résultats.','Choisis 3v3, 2v2 ou 1v1, puis consulte les résultats et distinctions. Aucun connecteur nécessaire.']],
 ['compare-page','Comparateur','Compare les performances de deux pros.','VS','Zen • Vatira',['Entre deux pseudos différents, par exemple Zen et Vatira.','Clique sur Comparer les joueurs pour afficher les statistiques et l’analyse.','Explore aussi l’annuaire et ses filtres par saison ou région.']],
 ['rankings-page','Classements','Découvre les classements de la communauté et des pros.','1  2  3','Podium • Filtres',['Pour participer au classement communautaire, active volontairement la participation. Les résultats dépendent des matchs synchronisés.','Choisis une statistique et une période, puis actualise.','Utilise l’onglet des pros pour consulter le classement RLCS. Le classement communautaire n’est pas le classement MMR officiel.']]
