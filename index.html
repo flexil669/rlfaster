@@ -953,6 +953,21 @@
 }
 
 
+/* Catégorie 2v2, résultats par duo. */
+.pro-duo-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.pro-duo-card{margin:0;border-top:3px solid #39baff;min-width:0}
+.pro-duo-card h2{margin:0 0 8px;overflow-wrap:anywhere}
+.pro-duo-card p{margin:6px 0}
+.pro-duo-team{font-weight:700;color:#78cef8;overflow-wrap:anywhere}
+.pro-duo-separator{color:#8eabc7;font-weight:400}
+.pro-duo-placement{font-weight:800;font-size:19px;color:#ffad58}
+.pro-duo-event{color:#c1cde0}
+.pro-duo-card.pro-duo-world{border-top-color:#ffad58;background:linear-gradient(145deg,rgba(132,81,28,.2),rgba(17,34,56,.95))}
+.pro-duo-world-result{font-weight:800;color:#ffcb88}
+.pro-duo-source{font-size:13px}
+#pro-mode-2v2-view[hidden],.pro-duo-card[hidden],#pro-duo-empty[hidden]{display:none!important}
+#pro-duo-empty button{margin:10px 0 0}
+
 /* Catégorie 1v1, distincte du classement 3v3. */
 .pro-mode-switch{margin-top:20px}
 .pro-mode-switch button{flex:1;min-width:145px;text-align:center}
@@ -1513,7 +1528,700 @@
       <p><a class="public-guide-link" href="/guides/comparer-les-pros/">Comment lire et comparer les performances des pros</a></p>
       <div class="rank-view-switch pro-mode-switch" role="group" aria-label="Mode de jeu des joueurs pros">
         <button type="button" class="active" id="pro-mode-3v3" aria-pressed="true" aria-controls="pro-mode-3v3-view">3v3 · RLCS</button>
+        <button type="button" id="pro-mode-2v2" aria-pressed="false" aria-controls="pro-mode-2v2-view">2v2 · Duos</button>
         <button type="button" id="pro-mode-1v1" aria-pressed="false" aria-controls="pro-mode-1v1-view">1v1 · Joueurs de duel</button>
+      </div>
+      <div id="pro-mode-2v2-view" hidden>
+        <h2>Joueurs 2v2 · RLCS 2026</h2>
+        <p>Les 12 premiers duos des Opens de chacune des 7 régions. Le championnat du monde est prioritaire, suivi des résultats régionaux. Les places égales restent ex æquo ; ce n’est pas un classement MMR mondial.</p>
+        <div class="pro-2026-controls">
+          <input id="pro-duo-search" type="search" placeholder="Rechercher un joueur ou un duo…" aria-label="Rechercher un joueur ou un duo 2v2">
+          <select id="pro-duo-region" aria-label="Région 2v2"><option value="all">Toutes les régions</option><option value="EU">Europe</option><option value="NA">Amérique du Nord</option><option value="MENA">Moyen-Orient et Afrique du Nord</option><option value="SAM">Amérique du Sud</option><option value="OCE">Océanie</option><option value="APAC">Asie-Pacifique</option><option value="SSA">Afrique subsaharienne</option></select>
+          <select id="pro-duo-result" aria-label="Filtrer par résultat 2v2"><option value="all">Tous les résultats</option><option value="world">Qualifiés aux Worlds</option><option value="2">Finalistes régionaux</option><option value="4">Top 4 régional</option><option value="8">Top 8 régional</option></select>
+        </div>
+        <p id="pro-duo-count" class="status" role="status" aria-live="polite">84 duos · 168 joueurs</p>
+        <div class="grid pro-duo-grid">
+        <article class="card pro-duo-card pro-duo-world" data-region="EU" data-world="yes" data-placement="1" data-search="zen Atow. No Miss Just Fake  EU Europe">
+          <p class="pro-duo-world-result">Champions du monde 2v2</p>
+          <h2>zen <span class="pro-duo-separator">×</span> Atow.</h2>
+          <p class="pro-duo-team">No Miss Just Fake</p>
+          <p class="status">Europe · EU</p>
+          <p class="pro-duo-placement">1er · Vainqueurs</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p>Victoire 4–3 contre Team Falcons en finale.</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74285-rlcs-2026-2v2-eu-open" target="_blank" rel="noopener noreferrer">Résultat régional</a> · <a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/2v2" target="_blank" rel="noopener noreferrer">Résultat mondial</a></p>
+        </article>
+        <article class="card pro-duo-card pro-duo-world" data-region="MENA" data-world="yes" data-placement="1" data-search="Rw9 Kiileerrz Team Falcons  MENA Moyen-Orient et Afrique du Nord">
+          <p class="pro-duo-world-result">Vice-champions du monde 2v2</p>
+          <h2>Rw9 <span class="pro-duo-separator">×</span> Kiileerrz</h2>
+          <p class="pro-duo-team">Team Falcons</p>
+          <p class="status">Moyen-Orient et Afrique du Nord · MENA</p>
+          <p class="pro-duo-placement">1er · Vainqueurs</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74310-rlcs-2026-2v2-mena-open" target="_blank" rel="noopener noreferrer">Résultat régional</a> · <a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/2v2" target="_blank" rel="noopener noreferrer">Résultat mondial</a></p>
+        </article>
+        <article class="card pro-duo-card pro-duo-world" data-region="NA" data-world="yes" data-placement="1" data-search="reveal zach Spacestation Gaming  NA Amérique du Nord">
+          <p class="pro-duo-world-result">3e–4e · Championnat du monde 2v2</p>
+          <h2>reveal <span class="pro-duo-separator">×</span> zach</h2>
+          <p class="pro-duo-team">Spacestation Gaming</p>
+          <p class="status">Amérique du Nord · NA</p>
+          <p class="pro-duo-placement">1er · Vainqueurs</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74343-rlcs-2026-2v2-na-open" target="_blank" rel="noopener noreferrer">Résultat régional</a> · <a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/2v2" target="_blank" rel="noopener noreferrer">Résultat mondial</a></p>
+        </article>
+        <article class="card pro-duo-card pro-duo-world" data-region="SAM" data-world="yes" data-placement="1" data-search="yANXNZ swiftt. Backyardigans FURIA SAM Amérique du Sud">
+          <p class="pro-duo-world-result">3e–4e · Championnat du monde 2v2</p>
+          <h2>yANXNZ <span class="pro-duo-separator">×</span> swiftt.</h2>
+          <p class="pro-duo-team">FURIA</p>
+          <p class="status">Open régional : Backyardigans</p>
+          <p class="status">Amérique du Sud · SAM</p>
+          <p class="pro-duo-placement">1er · Vainqueurs</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74288-rlcs-2026-2v2-sam-open" target="_blank" rel="noopener noreferrer">Résultat régional</a> · <a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/2v2" target="_blank" rel="noopener noreferrer">Résultat mondial</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="OCE" data-world="no" data-placement="1" data-search="Caleb gus Gremlins  OCE Océanie">
+          <h2>Caleb <span class="pro-duo-separator">×</span> gus</h2>
+          <p class="pro-duo-team">Gremlins</p>
+          <p class="status">Océanie · OCE</p>
+          <p class="pro-duo-placement">1er · Vainqueurs</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.rocket-goats.com/tournaments/RLCS%202026%202v2%3A%20Oceania%20Open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="APAC" data-world="no" data-placement="1" data-search="Kash Maxeew KINOTROPE gaming  APAC Asie-Pacifique">
+          <h2>Kash <span class="pro-duo-separator">×</span> Maxeew</h2>
+          <p class="pro-duo-team">KINOTROPE gaming</p>
+          <p class="status">Asie-Pacifique · APAC</p>
+          <p class="pro-duo-placement">1er · Vainqueurs</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74265-rlcs-2026-2v2-apac-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="SSA" data-world="no" data-placement="1" data-search="gunz TehQoz The Meatballs  SSA Afrique subsaharienne">
+          <h2>gunz <span class="pro-duo-separator">×</span> TehQoz</h2>
+          <p class="pro-duo-team">The Meatballs</p>
+          <p class="status">Afrique subsaharienne · SSA</p>
+          <p class="pro-duo-placement">1er · Vainqueurs</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74370-rlcs-2026-2v2-ssa-africa-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="EU" data-world="no" data-placement="2" data-search="nass Oski Gentle Mates  EU Europe">
+          <h2>nass <span class="pro-duo-separator">×</span> Oski</h2>
+          <p class="pro-duo-team">Gentle Mates</p>
+          <p class="status">Europe · EU</p>
+          <p class="pro-duo-placement">2e · Finalistes</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74285-rlcs-2026-2v2-eu-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="NA" data-world="no" data-placement="2" data-search="CHEESE. Tawk Awwww  NA Amérique du Nord">
+          <h2>CHEESE. <span class="pro-duo-separator">×</span> Tawk</h2>
+          <p class="pro-duo-team">Awwww</p>
+          <p class="status">Amérique du Nord · NA</p>
+          <p class="pro-duo-placement">2e · Finalistes</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74343-rlcs-2026-2v2-na-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="MENA" data-world="no" data-placement="2" data-search="Ghaazi trk511 511  MENA Moyen-Orient et Afrique du Nord">
+          <h2>Ghaazi <span class="pro-duo-separator">×</span> trk511</h2>
+          <p class="pro-duo-team">511</p>
+          <p class="status">Moyen-Orient et Afrique du Nord · MENA</p>
+          <p class="pro-duo-placement">2e · Finalistes</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74310-rlcs-2026-2v2-mena-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="SAM" data-world="no" data-placement="2" data-search="droppz DRUFINHO KRUZ KREDO  SAM Amérique du Sud">
+          <h2>droppz <span class="pro-duo-separator">×</span> DRUFINHO</h2>
+          <p class="pro-duo-team">KRUZ KREDO</p>
+          <p class="status">Amérique du Sud · SAM</p>
+          <p class="pro-duo-placement">2e · Finalistes</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74288-rlcs-2026-2v2-sam-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="OCE" data-world="no" data-placement="2" data-search="Fibérr kaka St George Illawara  OCE Océanie">
+          <h2>Fibérr <span class="pro-duo-separator">×</span> kaka</h2>
+          <p class="pro-duo-team">St George Illawara</p>
+          <p class="status">Océanie · OCE</p>
+          <p class="pro-duo-placement">2e · Finalistes</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.rocket-goats.com/tournaments/RLCS%202026%202v2%3A%20Oceania%20Open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="APAC" data-world="no" data-placement="2" data-search="Kevin Sphinx TSM  APAC Asie-Pacifique">
+          <h2>Kevin <span class="pro-duo-separator">×</span> Sphinx</h2>
+          <p class="pro-duo-team">TSM</p>
+          <p class="status">Asie-Pacifique · APAC</p>
+          <p class="pro-duo-placement">2e · Finalistes</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74265-rlcs-2026-2v2-apac-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="SSA" data-world="no" data-placement="2" data-search="2Die4 Snowyy Mzansi Ballers  SSA Afrique subsaharienne">
+          <h2>2Die4 <span class="pro-duo-separator">×</span> Snowyy</h2>
+          <p class="pro-duo-team">Mzansi Ballers</p>
+          <p class="status">Afrique subsaharienne · SSA</p>
+          <p class="pro-duo-placement">2e · Finalistes</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74370-rlcs-2026-2v2-ssa-africa-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="EU" data-world="no" data-placement="3" data-search="juicy Vatira Karmine Corp  EU Europe">
+          <h2>juicy <span class="pro-duo-separator">×</span> Vatira</h2>
+          <p class="pro-duo-team">Karmine Corp</p>
+          <p class="status">Europe · EU</p>
+          <p class="pro-duo-placement">3e–4e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74285-rlcs-2026-2v2-eu-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="EU" data-world="no" data-placement="3" data-search="accro Seikoo Man City Esports  EU Europe">
+          <h2>accro <span class="pro-duo-separator">×</span> Seikoo</h2>
+          <p class="pro-duo-team">Man City Esports</p>
+          <p class="status">Europe · EU</p>
+          <p class="pro-duo-placement">3e–4e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74285-rlcs-2026-2v2-eu-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="NA" data-world="no" data-placement="3" data-search="diaz Evoh Not Really Good  NA Amérique du Nord">
+          <h2>diaz <span class="pro-duo-separator">×</span> Evoh</h2>
+          <p class="pro-duo-team">Not Really Good</p>
+          <p class="status">Amérique du Nord · NA</p>
+          <p class="pro-duo-placement">3e–4e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74343-rlcs-2026-2v2-na-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="NA" data-world="no" data-placement="3" data-search="Atomic Firstkiller Tequeños  NA Amérique du Nord">
+          <h2>Atomic <span class="pro-duo-separator">×</span> Firstkiller</h2>
+          <p class="pro-duo-team">Tequeños</p>
+          <p class="status">Amérique du Nord · NA</p>
+          <p class="pro-duo-placement">3e–4e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74343-rlcs-2026-2v2-na-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="MENA" data-world="no" data-placement="3" data-search="DrKnown ops One Hit  MENA Moyen-Orient et Afrique du Nord">
+          <h2>DrKnown <span class="pro-duo-separator">×</span> ops</h2>
+          <p class="pro-duo-team">One Hit</p>
+          <p class="status">Moyen-Orient et Afrique du Nord · MENA</p>
+          <p class="pro-duo-placement">3e–4e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74310-rlcs-2026-2v2-mena-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="MENA" data-world="no" data-placement="3" data-search="dralii Nwpo World champs  MENA Moyen-Orient et Afrique du Nord">
+          <h2>dralii <span class="pro-duo-separator">×</span> Nwpo</h2>
+          <p class="pro-duo-team">World champs</p>
+          <p class="status">Moyen-Orient et Afrique du Nord · MENA</p>
+          <p class="pro-duo-placement">3e–4e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74310-rlcs-2026-2v2-mena-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="SAM" data-world="no" data-placement="3" data-search="Lostt. Motta UFC  SAM Amérique du Sud">
+          <h2>Lostt. <span class="pro-duo-separator">×</span> Motta</h2>
+          <p class="pro-duo-team">UFC</p>
+          <p class="status">Amérique du Sud · SAM</p>
+          <p class="pro-duo-placement">3e–4e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74288-rlcs-2026-2v2-sam-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="SAM" data-world="no" data-placement="3" data-search="klaus Royales ta mais caro pra nois  SAM Amérique du Sud">
+          <h2>klaus <span class="pro-duo-separator">×</span> Royales</h2>
+          <p class="pro-duo-team">ta mais caro pra nois</p>
+          <p class="status">Amérique du Sud · SAM</p>
+          <p class="pro-duo-placement">3e–4e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74288-rlcs-2026-2v2-sam-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="OCE" data-world="no" data-placement="3" data-search="Fever Torsos Killua hype and aura compilation  OCE Océanie">
+          <h2>Fever <span class="pro-duo-separator">×</span> Torsos</h2>
+          <p class="pro-duo-team">Killua hype and aura compilation</p>
+          <p class="status">Océanie · OCE</p>
+          <p class="pro-duo-placement">3e–4e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.rocket-goats.com/tournaments/RLCS%202026%202v2%3A%20Oceania%20Open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="OCE" data-world="no" data-placement="3" data-search="Baz Superlachie Packing Pros  OCE Océanie">
+          <h2>Baz <span class="pro-duo-separator">×</span> Superlachie</h2>
+          <p class="pro-duo-team">Packing Pros</p>
+          <p class="status">Océanie · OCE</p>
+          <p class="pro-duo-placement">3e–4e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.rocket-goats.com/tournaments/RLCS%202026%202v2%3A%20Oceania%20Open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="APAC" data-world="no" data-placement="3" data-search="nai risk team shalom mid  APAC Asie-Pacifique">
+          <h2>nai <span class="pro-duo-separator">×</span> risk</h2>
+          <p class="pro-duo-team">team shalom mid</p>
+          <p class="status">Asie-Pacifique · APAC</p>
+          <p class="pro-duo-placement">3e–4e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74265-rlcs-2026-2v2-apac-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="APAC" data-world="no" data-placement="3" data-search="furlashh Lunatic. Senbei Strikers  APAC Asie-Pacifique">
+          <h2>furlashh <span class="pro-duo-separator">×</span> Lunatic.</h2>
+          <p class="pro-duo-team">Senbei Strikers</p>
+          <p class="status">Asie-Pacifique · APAC</p>
+          <p class="pro-duo-placement">3e–4e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74265-rlcs-2026-2v2-apac-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="SSA" data-world="no" data-placement="3" data-search="Chancla Zany Black and White  SSA Afrique subsaharienne">
+          <h2>Chancla <span class="pro-duo-separator">×</span> Zany</h2>
+          <p class="pro-duo-team">Black and White</p>
+          <p class="status">Afrique subsaharienne · SSA</p>
+          <p class="pro-duo-placement">3e–4e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74370-rlcs-2026-2v2-ssa-africa-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="SSA" data-world="no" data-placement="3" data-search="Ravi Sweaty BTF Esports  SSA Afrique subsaharienne">
+          <h2>Ravi <span class="pro-duo-separator">×</span> Sweaty</h2>
+          <p class="pro-duo-team">BTF Esports</p>
+          <p class="status">Afrique subsaharienne · SSA</p>
+          <p class="pro-duo-placement">3e–4e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74370-rlcs-2026-2v2-ssa-africa-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="EU" data-world="no" data-placement="5" data-search="rysfox. yujin chehmistry  EU Europe">
+          <h2>rysfox. <span class="pro-duo-separator">×</span> yujin</h2>
+          <p class="pro-duo-team">chehmistry</p>
+          <p class="status">Europe · EU</p>
+          <p class="pro-duo-placement">5e–6e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74285-rlcs-2026-2v2-eu-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="EU" data-world="no" data-placement="5" data-search="mtzR. TempoH Geekay Esports  EU Europe">
+          <h2>mtzR. <span class="pro-duo-separator">×</span> TempoH</h2>
+          <p class="pro-duo-team">Geekay Esports</p>
+          <p class="status">Europe · EU</p>
+          <p class="pro-duo-placement">5e–6e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74285-rlcs-2026-2v2-eu-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="NA" data-world="no" data-placement="5" data-search="Chronic Lj LC  NA Amérique du Nord">
+          <h2>Chronic <span class="pro-duo-separator">×</span> Lj</h2>
+          <p class="pro-duo-team">LC</p>
+          <p class="status">Amérique du Nord · NA</p>
+          <p class="pro-duo-placement">5e–6e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74343-rlcs-2026-2v2-na-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="NA" data-world="no" data-placement="5" data-search="matter xpurt sup  NA Amérique du Nord">
+          <h2>matter <span class="pro-duo-separator">×</span> xpurt</h2>
+          <p class="pro-duo-team">sup</p>
+          <p class="status">Amérique du Nord · NA</p>
+          <p class="pro-duo-placement">5e–6e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74343-rlcs-2026-2v2-na-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="MENA" data-world="no" data-placement="5" data-search="M6R Rez. Qlean  MENA Moyen-Orient et Afrique du Nord">
+          <h2>M6R <span class="pro-duo-separator">×</span> Rez.</h2>
+          <p class="pro-duo-team">Qlean</p>
+          <p class="status">Moyen-Orient et Afrique du Nord · MENA</p>
+          <p class="pro-duo-placement">5e–6e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74310-rlcs-2026-2v2-mena-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="MENA" data-world="no" data-placement="5" data-search="M7sn T7LM Rafha Esports  MENA Moyen-Orient et Afrique du Nord">
+          <h2>M7sn <span class="pro-duo-separator">×</span> T7LM</h2>
+          <p class="pro-duo-team">Rafha Esports</p>
+          <p class="status">Moyen-Orient et Afrique du Nord · MENA</p>
+          <p class="pro-duo-placement">5e–6e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74310-rlcs-2026-2v2-mena-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="SAM" data-world="no" data-placement="5" data-search="Aztrø Reysbull Zen touch  SAM Amérique du Sud">
+          <h2>Aztrø <span class="pro-duo-separator">×</span> Reysbull</h2>
+          <p class="pro-duo-team">Zen touch</p>
+          <p class="status">Amérique du Sud · SAM</p>
+          <p class="pro-duo-placement">5e–6e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74288-rlcs-2026-2v2-sam-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="SAM" data-world="no" data-placement="5" data-search="crn. Sad FeiosRL  SAM Amérique du Sud">
+          <h2>crn. <span class="pro-duo-separator">×</span> Sad</h2>
+          <p class="pro-duo-team">FeiosRL</p>
+          <p class="status">Amérique du Sud · SAM</p>
+          <p class="pro-duo-placement">5e–6e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74288-rlcs-2026-2v2-sam-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="OCE" data-world="no" data-placement="5" data-search="Creed Prompt BGNS  OCE Océanie">
+          <h2>Creed <span class="pro-duo-separator">×</span> Prompt</h2>
+          <p class="pro-duo-team">BGNS</p>
+          <p class="status">Océanie · OCE</p>
+          <p class="pro-duo-placement">5e–6e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.rocket-goats.com/tournaments/RLCS%202026%202v2%3A%20Oceania%20Open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="OCE" data-world="no" data-placement="5" data-search="mock Amphis MM  OCE Océanie">
+          <h2>mock <span class="pro-duo-separator">×</span> Amphis</h2>
+          <p class="pro-duo-team">MM</p>
+          <p class="status">Océanie · OCE</p>
+          <p class="pro-duo-placement">5e–6e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.rocket-goats.com/tournaments/RLCS%202026%202v2%3A%20Oceania%20Open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="APAC" data-world="no" data-placement="5" data-search="Dansku Rigorous Dangorous  APAC Asie-Pacifique">
+          <h2>Dansku <span class="pro-duo-separator">×</span> Rigorous</h2>
+          <p class="pro-duo-team">Dangorous</p>
+          <p class="status">Asie-Pacifique · APAC</p>
+          <p class="pro-duo-placement">5e–6e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74265-rlcs-2026-2v2-apac-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="APAC" data-world="no" data-placement="5" data-search="eco FNSi FNco  APAC Asie-Pacifique">
+          <h2>eco <span class="pro-duo-separator">×</span> FNSi</h2>
+          <p class="pro-duo-team">FNco</p>
+          <p class="status">Asie-Pacifique · APAC</p>
+          <p class="pro-duo-placement">5e–6e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74265-rlcs-2026-2v2-apac-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="SSA" data-world="no" data-placement="5" data-search="czudo Devour Lewandoski and modric  SSA Afrique subsaharienne">
+          <h2>czudo <span class="pro-duo-separator">×</span> Devour</h2>
+          <p class="pro-duo-team">Lewandoski and modric</p>
+          <p class="status">Afrique subsaharienne · SSA</p>
+          <p class="pro-duo-placement">5e–6e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74370-rlcs-2026-2v2-ssa-africa-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="SSA" data-world="no" data-placement="5" data-search="carca tweex The Good Little Kittens  SSA Afrique subsaharienne">
+          <h2>carca <span class="pro-duo-separator">×</span> tweex</h2>
+          <p class="pro-duo-team">The Good Little Kittens</p>
+          <p class="status">Afrique subsaharienne · SSA</p>
+          <p class="pro-duo-placement">5e–6e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74370-rlcs-2026-2v2-ssa-africa-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="EU" data-world="no" data-placement="7" data-search="motion saizen CALIENTE  EU Europe">
+          <h2>motion <span class="pro-duo-separator">×</span> saizen</h2>
+          <p class="pro-duo-team">CALIENTE</p>
+          <p class="status">Europe · EU</p>
+          <p class="pro-duo-placement">7e–8e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74285-rlcs-2026-2v2-eu-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="EU" data-world="no" data-placement="7" data-search="Revezy Toxiic TR  EU Europe">
+          <h2>Revezy <span class="pro-duo-separator">×</span> Toxiic</h2>
+          <p class="pro-duo-team">TR</p>
+          <p class="status">Europe · EU</p>
+          <p class="pro-duo-placement">7e–8e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74285-rlcs-2026-2v2-eu-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="NA" data-world="no" data-placement="7" data-search="kofyr Mech Bronion  NA Amérique du Nord">
+          <h2>kofyr <span class="pro-duo-separator">×</span> Mech</h2>
+          <p class="pro-duo-team">Bronion</p>
+          <p class="status">Amérique du Nord · NA</p>
+          <p class="pro-duo-placement">7e–8e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74343-rlcs-2026-2v2-na-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="NA" data-world="no" data-placement="7" data-search="2Piece Wahvey Virtus.pro  NA Amérique du Nord">
+          <h2>2Piece <span class="pro-duo-separator">×</span> Wahvey</h2>
+          <p class="pro-duo-team">Virtus.pro</p>
+          <p class="status">Amérique du Nord · NA</p>
+          <p class="pro-duo-placement">7e–8e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74343-rlcs-2026-2v2-na-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="MENA" data-world="no" data-placement="7" data-search="Nush Trook nt nt  MENA Moyen-Orient et Afrique du Nord">
+          <h2>Nush <span class="pro-duo-separator">×</span> Trook</h2>
+          <p class="pro-duo-team">nt nt</p>
+          <p class="status">Moyen-Orient et Afrique du Nord · MENA</p>
+          <p class="pro-duo-placement">7e–8e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74310-rlcs-2026-2v2-mena-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="MENA" data-world="no" data-placement="7" data-search="AJF M7md97 No Mercy  MENA Moyen-Orient et Afrique du Nord">
+          <h2>AJF <span class="pro-duo-separator">×</span> M7md97</h2>
+          <p class="pro-duo-team">No Mercy</p>
+          <p class="status">Moyen-Orient et Afrique du Nord · MENA</p>
+          <p class="pro-duo-placement">7e–8e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74310-rlcs-2026-2v2-mena-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="SAM" data-world="no" data-placement="7" data-search="misery suco suquisery  SAM Amérique du Sud">
+          <h2>misery <span class="pro-duo-separator">×</span> suco</h2>
+          <p class="pro-duo-team">suquisery</p>
+          <p class="status">Amérique du Sud · SAM</p>
+          <p class="pro-duo-placement">7e–8e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74288-rlcs-2026-2v2-sam-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="SAM" data-world="no" data-placement="7" data-search="kv1 wisty BS COMPETITION  SAM Amérique du Sud">
+          <h2>kv1 <span class="pro-duo-separator">×</span> wisty</h2>
+          <p class="pro-duo-team">BS COMPETITION</p>
+          <p class="status">Amérique du Sud · SAM</p>
+          <p class="pro-duo-placement">7e–8e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74288-rlcs-2026-2v2-sam-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="OCE" data-world="no" data-placement="7" data-search="quix S3bby._. I mean i guess bro  OCE Océanie">
+          <h2>quix <span class="pro-duo-separator">×</span> S3bby._.</h2>
+          <p class="pro-duo-team">I mean i guess bro</p>
+          <p class="status">Océanie · OCE</p>
+          <p class="pro-duo-placement">7e–8e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.rocket-goats.com/tournaments/RLCS%202026%202v2%3A%20Oceania%20Open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="OCE" data-world="no" data-placement="7" data-search="Kekkles Khrade KK  OCE Océanie">
+          <h2>Kekkles <span class="pro-duo-separator">×</span> Khrade</h2>
+          <p class="pro-duo-team">KK</p>
+          <p class="status">Océanie · OCE</p>
+          <p class="pro-duo-placement">7e–8e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.rocket-goats.com/tournaments/RLCS%202026%202v2%3A%20Oceania%20Open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="APAC" data-world="no" data-placement="7" data-search="LCT Mohanned Nightmare  APAC Asie-Pacifique">
+          <h2>LCT <span class="pro-duo-separator">×</span> Mohanned</h2>
+          <p class="pro-duo-team">Nightmare</p>
+          <p class="status">Asie-Pacifique · APAC</p>
+          <p class="pro-duo-placement">7e–8e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74265-rlcs-2026-2v2-apac-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="APAC" data-world="no" data-placement="7" data-search="ballerrees jB0X jballs  APAC Asie-Pacifique">
+          <h2>ballerrees <span class="pro-duo-separator">×</span> jB0X</h2>
+          <p class="pro-duo-team">jballs</p>
+          <p class="status">Asie-Pacifique · APAC</p>
+          <p class="pro-duo-placement">7e–8e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74265-rlcs-2026-2v2-apac-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="SSA" data-world="no" data-placement="7" data-search="Lickse Mercury white monster  SSA Afrique subsaharienne">
+          <h2>Lickse <span class="pro-duo-separator">×</span> Mercury</h2>
+          <p class="pro-duo-team">white monster</p>
+          <p class="status">Afrique subsaharienne · SSA</p>
+          <p class="pro-duo-placement">7e–8e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74370-rlcs-2026-2v2-ssa-africa-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="SSA" data-world="no" data-placement="7" data-search="flaaps. Yabµ Karmine Clope  SSA Afrique subsaharienne">
+          <h2>flaaps. <span class="pro-duo-separator">×</span> Yabµ</h2>
+          <p class="pro-duo-team">Karmine Clope</p>
+          <p class="status">Afrique subsaharienne · SSA</p>
+          <p class="pro-duo-placement">7e–8e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74370-rlcs-2026-2v2-ssa-africa-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="EU" data-world="no" data-placement="9" data-search="ejby Nico Angelic Burgers  EU Europe">
+          <h2>ejby <span class="pro-duo-separator">×</span> Nico</h2>
+          <p class="pro-duo-team">Angelic Burgers</p>
+          <p class="status">Europe · EU</p>
+          <p class="pro-duo-placement">9e–12e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74285-rlcs-2026-2v2-eu-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="EU" data-world="no" data-placement="9" data-search="osaft rebmob Gerland Kalogeras  EU Europe">
+          <h2>osaft <span class="pro-duo-separator">×</span> rebmob</h2>
+          <p class="pro-duo-team">Gerland Kalogeras</p>
+          <p class="status">Europe · EU</p>
+          <p class="pro-duo-placement">9e–12e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74285-rlcs-2026-2v2-eu-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="EU" data-world="no" data-placement="9" data-search="Mikeboy tms PCS Stride  EU Europe">
+          <h2>Mikeboy <span class="pro-duo-separator">×</span> tms</h2>
+          <p class="pro-duo-team">PCS Stride</p>
+          <p class="status">Europe · EU</p>
+          <p class="pro-duo-placement">9e–12e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74285-rlcs-2026-2v2-eu-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="EU" data-world="no" data-placement="9" data-search="GiuK rehzzy NOVO Esports  EU Europe">
+          <h2>GiuK <span class="pro-duo-separator">×</span> rehzzy</h2>
+          <p class="pro-duo-team">NOVO Esports</p>
+          <p class="status">Europe · EU</p>
+          <p class="pro-duo-placement">9e–12e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74285-rlcs-2026-2v2-eu-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="NA" data-world="no" data-placement="9" data-search="bora Fiv3Up Dignitas  NA Amérique du Nord">
+          <h2>bora <span class="pro-duo-separator">×</span> Fiv3Up</h2>
+          <p class="pro-duo-team">Dignitas</p>
+          <p class="status">Amérique du Nord · NA</p>
+          <p class="pro-duo-placement">9e–12e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74343-rlcs-2026-2v2-na-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="NA" data-world="no" data-placement="9" data-search="frosty MaJicBear Gen.G Mobil1 Racing  NA Amérique du Nord">
+          <h2>frosty <span class="pro-duo-separator">×</span> MaJicBear</h2>
+          <p class="pro-duo-team">Gen.G Mobil1 Racing</p>
+          <p class="status">Amérique du Nord · NA</p>
+          <p class="pro-duo-placement">9e–12e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74343-rlcs-2026-2v2-na-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="NA" data-world="no" data-placement="9" data-search="BeastMode Daniel NRG  NA Amérique du Nord">
+          <h2>BeastMode <span class="pro-duo-separator">×</span> Daniel</h2>
+          <p class="pro-duo-team">NRG</p>
+          <p class="status">Amérique du Nord · NA</p>
+          <p class="pro-duo-placement">9e–12e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74343-rlcs-2026-2v2-na-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="NA" data-world="no" data-placement="9" data-search="pIGEON. Resonal Team Silenced  NA Amérique du Nord">
+          <h2>pIGEON. <span class="pro-duo-separator">×</span> Resonal</h2>
+          <p class="pro-duo-team">Team Silenced</p>
+          <p class="status">Amérique du Nord · NA</p>
+          <p class="pro-duo-placement">9e–12e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74343-rlcs-2026-2v2-na-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="MENA" data-world="no" data-placement="9" data-search="Nadr Warden WN  MENA Moyen-Orient et Afrique du Nord">
+          <h2>Nadr <span class="pro-duo-separator">×</span> Warden</h2>
+          <p class="pro-duo-team">WN</p>
+          <p class="status">Moyen-Orient et Afrique du Nord · MENA</p>
+          <p class="pro-duo-placement">9e–12e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74310-rlcs-2026-2v2-mena-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="MENA" data-world="no" data-placement="9" data-search="ghost. v3ziz. vg  MENA Moyen-Orient et Afrique du Nord">
+          <h2>ghost. <span class="pro-duo-separator">×</span> v3ziz.</h2>
+          <p class="pro-duo-team">vg</p>
+          <p class="status">Moyen-Orient et Afrique du Nord · MENA</p>
+          <p class="pro-duo-placement">9e–12e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74310-rlcs-2026-2v2-mena-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="MENA" data-world="no" data-placement="9" data-search="Twiz Willie WT  MENA Moyen-Orient et Afrique du Nord">
+          <h2>Twiz <span class="pro-duo-separator">×</span> Willie</h2>
+          <p class="pro-duo-team">WT</p>
+          <p class="status">Moyen-Orient et Afrique du Nord · MENA</p>
+          <p class="pro-duo-placement">9e–12e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74310-rlcs-2026-2v2-mena-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="MENA" data-world="no" data-placement="9" data-search="doffy isRakan dR  MENA Moyen-Orient et Afrique du Nord">
+          <h2>doffy <span class="pro-duo-separator">×</span> isRakan</h2>
+          <p class="pro-duo-team">dR</p>
+          <p class="status">Moyen-Orient et Afrique du Nord · MENA</p>
+          <p class="pro-duo-placement">9e–12e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74310-rlcs-2026-2v2-mena-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="SAM" data-world="no" data-placement="9" data-search="Laucha lucas06 Papo de Visão  SAM Amérique du Sud">
+          <h2>Laucha <span class="pro-duo-separator">×</span> lucas06</h2>
+          <p class="pro-duo-team">Papo de Visão</p>
+          <p class="status">Amérique du Sud · SAM</p>
+          <p class="pro-duo-placement">9e–12e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74288-rlcs-2026-2v2-sam-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="SAM" data-world="no" data-placement="9" data-search="lukezera thiagxw láeele  SAM Amérique du Sud">
+          <h2>lukezera <span class="pro-duo-separator">×</span> thiagxw</h2>
+          <p class="pro-duo-team">láeele</p>
+          <p class="status">Amérique du Sud · SAM</p>
+          <p class="pro-duo-placement">9e–12e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74288-rlcs-2026-2v2-sam-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="SAM" data-world="no" data-placement="9" data-search="Kevinacho Rmn Drift  SAM Amérique du Sud">
+          <h2>Kevinacho <span class="pro-duo-separator">×</span> Rmn</h2>
+          <p class="pro-duo-team">Drift</p>
+          <p class="status">Amérique du Sud · SAM</p>
+          <p class="pro-duo-placement">9e–12e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74288-rlcs-2026-2v2-sam-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="SAM" data-world="no" data-placement="9" data-search="pan UmBroken Buford y Baljeet  SAM Amérique du Sud">
+          <h2>pan <span class="pro-duo-separator">×</span> UmBroken</h2>
+          <p class="pro-duo-team">Buford y Baljeet</p>
+          <p class="status">Amérique du Sud · SAM</p>
+          <p class="pro-duo-placement">9e–12e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74288-rlcs-2026-2v2-sam-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="OCE" data-world="no" data-placement="9" data-search="Scrub Decka Dugstones  OCE Océanie">
+          <h2>Scrub <span class="pro-duo-separator">×</span> Decka</h2>
+          <p class="pro-duo-team">Dugstones</p>
+          <p class="status">Océanie · OCE</p>
+          <p class="pro-duo-placement">9e–12e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.rocket-goats.com/tournaments/RLCS%202026%202v2%3A%20Oceania%20Open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="OCE" data-world="no" data-placement="9" data-search="Electro_rl Cornet Fake prods  OCE Océanie">
+          <h2>Electro_rl <span class="pro-duo-separator">×</span> Cornet</h2>
+          <p class="pro-duo-team">Fake prods</p>
+          <p class="status">Océanie · OCE</p>
+          <p class="pro-duo-placement">9e–12e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.rocket-goats.com/tournaments/RLCS%202026%202v2%3A%20Oceania%20Open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="OCE" data-world="no" data-placement="9" data-search="nasty Hawk bills  OCE Océanie">
+          <h2>nasty <span class="pro-duo-separator">×</span> Hawk</h2>
+          <p class="pro-duo-team">bills</p>
+          <p class="status">Océanie · OCE</p>
+          <p class="pro-duo-placement">9e–12e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.rocket-goats.com/tournaments/RLCS%202026%202v2%3A%20Oceania%20Open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="OCE" data-world="no" data-placement="9" data-search="Skworchi zombiefreak zs  OCE Océanie">
+          <h2>Skworchi <span class="pro-duo-separator">×</span> zombiefreak</h2>
+          <p class="pro-duo-team">zs</p>
+          <p class="status">Océanie · OCE</p>
+          <p class="pro-duo-placement">9e–12e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.rocket-goats.com/tournaments/RLCS%202026%202v2%3A%20Oceania%20Open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="APAC" data-world="no" data-placement="9" data-search="Ficeo Glass Just Play  APAC Asie-Pacifique">
+          <h2>Ficeo <span class="pro-duo-separator">×</span> Glass</h2>
+          <p class="pro-duo-team">Just Play</p>
+          <p class="status">Asie-Pacifique · APAC</p>
+          <p class="pro-duo-placement">9e–12e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74265-rlcs-2026-2v2-apac-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="APAC" data-world="no" data-placement="9" data-search="Taha Tossis Proper Rock  APAC Asie-Pacifique">
+          <h2>Taha <span class="pro-duo-separator">×</span> Tossis</h2>
+          <p class="pro-duo-team">Proper Rock</p>
+          <p class="status">Asie-Pacifique · APAC</p>
+          <p class="pro-duo-placement">9e–12e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74265-rlcs-2026-2v2-apac-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="APAC" data-world="no" data-placement="9" data-search="Kaizen paraapelka ParaaPelicans!  APAC Asie-Pacifique">
+          <h2>Kaizen <span class="pro-duo-separator">×</span> paraapelka</h2>
+          <p class="pro-duo-team">ParaaPelicans!</p>
+          <p class="status">Asie-Pacifique · APAC</p>
+          <p class="pro-duo-placement">9e–12e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74265-rlcs-2026-2v2-apac-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="APAC" data-world="no" data-placement="9" data-search="Thasmeen vow masdhalhu  APAC Asie-Pacifique">
+          <h2>Thasmeen <span class="pro-duo-separator">×</span> vow</h2>
+          <p class="pro-duo-team">masdhalhu</p>
+          <p class="status">Asie-Pacifique · APAC</p>
+          <p class="pro-duo-placement">9e–12e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74265-rlcs-2026-2v2-apac-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="SSA" data-world="no" data-placement="9" data-search="kamz N1tro Oreo  SSA Afrique subsaharienne">
+          <h2>kamz <span class="pro-duo-separator">×</span> N1tro</h2>
+          <p class="pro-duo-team">Oreo</p>
+          <p class="status">Afrique subsaharienne · SSA</p>
+          <p class="pro-duo-placement">9e–12e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74370-rlcs-2026-2v2-ssa-africa-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="SSA" data-world="no" data-placement="9" data-search="Galaxy Jeff SCR Esports  SSA Afrique subsaharienne">
+          <h2>Galaxy <span class="pro-duo-separator">×</span> Jeff</h2>
+          <p class="pro-duo-team">SCR Esports</p>
+          <p class="status">Afrique subsaharienne · SSA</p>
+          <p class="pro-duo-placement">9e–12e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74370-rlcs-2026-2v2-ssa-africa-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="SSA" data-world="no" data-placement="9" data-search="Teschow Wiiilooo Death Cloud Esports  SSA Afrique subsaharienne">
+          <h2>Teschow <span class="pro-duo-separator">×</span> Wiiilooo</h2>
+          <p class="pro-duo-team">Death Cloud Esports</p>
+          <p class="status">Afrique subsaharienne · SSA</p>
+          <p class="pro-duo-placement">9e–12e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74370-rlcs-2026-2v2-ssa-africa-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duo-card" data-region="SSA" data-world="no" data-placement="9" data-search="Dapz Declan Synthesis  SSA Afrique subsaharienne">
+          <h2>Dapz <span class="pro-duo-separator">×</span> Declan</h2>
+          <p class="pro-duo-team">Synthesis</p>
+          <p class="status">Afrique subsaharienne · SSA</p>
+          <p class="pro-duo-placement">9e–12e</p>
+          <p class="pro-duo-event">Open régional 2v2 · RLCS 2026</p>
+          <p class="pro-duo-source"><a href="https://www.esportsearnings.com/tournaments/74370-rlcs-2026-2v2-ssa-africa-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        </div>
+        <div class="card" id="pro-duo-empty" hidden><p>Aucun duo ne correspond à ta recherche.</p><button type="button" id="pro-duo-reset">Réinitialiser les filtres</button></div>
+        <p class="status">Sources : <a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/2v2" target="_blank" rel="noopener noreferrer">Liquipedia (Worlds)</a>, Esports Earnings et Rocket Goats (Opens régionaux). Résultats de tournoi, distincts des notes individuelles 3v3.</p>
       </div>
       <div id="pro-mode-1v1-view" hidden>
         <h2>Joueurs 1v1 · RLCS 2026</h2>
@@ -2910,9 +3618,34 @@
     // ========================================
     // ANNUAIRE COMPLET DES JOUEURS PRO RLCS
     // ========================================
-    // La sélection 1v1 est indépendante des notes Pro Cards en 3v3.
     document.addEventListener("DOMContentLoaded",()=>{
-      const modes=["3v3","1v1"];
+      const byId=id=>document.getElementById(id);
+      const search=byId("pro-duo-search"), region=byId("pro-duo-region"), result=byId("pro-duo-result");
+      const cards=Array.from(byId("pro-mode-2v2-view").querySelectorAll(".pro-duo-card"));
+      const normalize=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+      const filter=()=>{
+        let count=0;
+        const q=normalize(search.value);
+        cards.forEach(card=>{
+          const matchText=!q||normalize(card.dataset.search).includes(q);
+          const matchRegion=region.value==="all"||card.dataset.region===region.value;
+          const matchResult=result.value==="all"||(result.value==="world"?card.dataset.world==="yes":Number(card.dataset.placement)<=Number(result.value));
+          card.hidden=!(matchText&&matchRegion&&matchResult);
+          if(!card.hidden)count++;
+        });
+        byId("pro-duo-count").textContent=count+" duo"+(count===1?"":"s")+" · "+(count*2)+" joueurs";
+        byId("pro-duo-empty").hidden=count!==0;
+      };
+      search.addEventListener("input",filter);
+      region.addEventListener("change",filter);
+      result.addEventListener("change",filter);
+      byId("pro-duo-reset").addEventListener("click",()=>{search.value="";region.value="all";result.value="all";filter();search.focus();});
+      filter();
+    });
+
+    // Les sélections 1v1 et 2v2 sont indépendantes des notes Pro Cards en 3v3.
+    document.addEventListener("DOMContentLoaded",()=>{
+      const modes=["3v3","2v2","1v1"];
       const byId=id=>document.getElementById(id);
       const search=byId("pro-duel-search"), region=byId("pro-duel-region"), result=byId("pro-duel-result");
       const cards=Array.from(byId("pro-mode-1v1-view").querySelectorAll(".pro-duel-card"));
@@ -4710,7 +5443,7 @@ loadRocketStats();
 const pages=[
 ['home','Bienvenue sur RLFaster !','Ton tableau de bord Rocket League.','MMR','1v1 • 2v2 • 3v3',['Consulte tes rangs, tes victoires et tes buts.','Connecte ton compte Epic pour accéder à tes données personnelles.','Pour activer le suivi complet, télécharge le connecteur Windows ET le suivi de rang dans Mon profil.']],
 ['profile-page','Mon profil','Installe le connecteur Windows unique pour activer le suivi des matchs et des rangs.','Connecteur Windows','Suivi de rang',['Connecte-toi avec ton compte Epic Games.','Télécharge l’installateur unique depuis l’accueil ou Mon profil.','Ouvre le programme, choisis Epic Games ou Steam, confirme le code sur RLFaster puis valide l’installation. Avec Steam, vérifie aussi ton compte Steam.','Lance Rocket League et joue pour suivre tes matchs. Pour les rangs, lance une recherche classée individuelle dans un seul mode.']],
-['pros-page','Joueurs pros','Découvre les joueurs et équipes RLCS en 3v3 et les compétiteurs 1v1.','RLCS','Recherche • Région',['Saisis le pseudo d’un joueur ou le nom d’une équipe.','Filtre par région pour affiner les résultats.','Choisis 3v3 ou 1v1, puis consulte les résultats et distinctions. Aucun connecteur nécessaire.']],
+['pros-page','Joueurs pros','Découvre les joueurs et équipes RLCS en 3v3, 2v2 et 1v1.','RLCS','Recherche • Région',['Saisis le pseudo d’un joueur ou le nom d’une équipe.','Filtre par région pour affiner les résultats.','Choisis 3v3, 2v2 ou 1v1, puis consulte les résultats et distinctions. Aucun connecteur nécessaire.']],
 ['compare-page','Comparateur','Compare les performances de deux pros.','VS','Zen • Vatira',['Entre deux pseudos différents, par exemple Zen et Vatira.','Clique sur Comparer les joueurs pour afficher les statistiques et l’analyse.','Explore aussi l’annuaire et ses filtres par saison ou région.']],
 ['rankings-page','Classements','Découvre les classements de la communauté et des pros.','1  2  3','Podium • Filtres',['Pour participer au classement communautaire, active volontairement la participation. Les résultats dépendent des matchs synchronisés.','Choisis une statistique et une période, puis actualise.','Utilise l’onglet des pros pour consulter le classement RLCS. Le classement communautaire n’est pas le classement MMR officiel.']]
 ];
