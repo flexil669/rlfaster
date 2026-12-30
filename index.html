@@ -952,6 +952,21 @@
   }
 }
 
+
+/* Catégorie 1v1, distincte du classement 3v3. */
+.pro-mode-switch{margin-top:20px}
+.pro-mode-switch button{flex:1;min-width:145px;text-align:center}
+.pro-duel-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.pro-duel-card{margin:0;border-top:3px solid #39baff;min-width:0}
+.pro-duel-card h2{margin:0 0 8px;overflow-wrap:anywhere}
+.pro-duel-card p{margin:6px 0}
+.pro-duel-card .pro-duel-placement{font-weight:800;font-size:19px;color:#ffad58}
+.pro-duel-event{color:#c1cde0}
+.pro-duel-card.pro-duel-world{border-top-color:#ffad58;background:linear-gradient(145deg,rgba(132,81,28,.2),rgba(17,34,56,.95))}
+.pro-duel-world-result{font-weight:800;color:#ffcb88}
+.pro-duel-source{font-size:13px}
+#pro-mode-3v3-view[hidden],#pro-mode-1v1-view[hidden],.pro-duel-card[hidden],#pro-duel-empty[hidden]{display:none!important}
+#pro-duel-empty button{margin:10px 0 0}
  .pro-2026-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:20px 0}
  .pro-2026-controls input,.pro-2026-controls select{flex:1;min-width:180px;max-width:100%;margin:0;padding:12px;border:1px solid #345071;border-radius:8px;background:#101a30;color:white}
  .pro-2026-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
@@ -1496,6 +1511,621 @@
     <section id="pros-page" class="page">
       <h1>Joueurs professionnels 🏆</h1>
       <p><a class="public-guide-link" href="/guides/comparer-les-pros/">Comment lire et comparer les performances des pros</a></p>
+      <div class="rank-view-switch pro-mode-switch" role="group" aria-label="Mode de jeu des joueurs pros">
+        <button type="button" class="active" id="pro-mode-3v3" aria-pressed="true" aria-controls="pro-mode-3v3-view">3v3 · RLCS</button>
+        <button type="button" id="pro-mode-1v1" aria-pressed="false" aria-controls="pro-mode-1v1-view">1v1 · Joueurs de duel</button>
+      </div>
+      <div id="pro-mode-1v1-view" hidden>
+        <h2>Joueurs 1v1 · RLCS 2026</h2>
+        <p>Les 12 premiers des Opens de chacune des 7 régions. Les quatre qualifiés aux Worlds sont en tête, puis les joueurs sont classés par résultat régional. Les places égales restent ex æquo ; ce n’est pas un classement MMR mondial.</p>
+        <div class="pro-2026-controls">
+          <input id="pro-duel-search" type="search" placeholder="Rechercher un joueur 1v1…" aria-label="Rechercher un joueur 1v1">
+          <select id="pro-duel-region" aria-label="Région 1v1"><option value="all">Toutes les régions</option><option value="EU">Europe</option><option value="NA">Amérique du Nord</option><option value="MENA">Moyen-Orient et Afrique du Nord</option><option value="SAM">Amérique du Sud</option><option value="OCE">Océanie</option><option value="APAC">Asie-Pacifique</option><option value="SSA">Afrique subsaharienne</option></select>
+          <select id="pro-duel-result" aria-label="Filtrer par résultat 1v1"><option value="all">Tous les résultats</option><option value="world">Qualifiés aux Worlds</option><option value="2">Finalistes régionaux</option><option value="4">Top 4 régional</option><option value="8">Top 8 régional</option></select>
+        </div>
+        <p id="pro-duel-count" class="status" role="status" aria-live="polite">84 joueurs 1v1</p>
+        <div class="grid pro-duel-grid">
+        <article class="card pro-duel-card pro-duel-world" data-region="EU" data-world="yes" data-placement="1" data-search="nass europe eu">
+          <p class="pro-duel-world-result">Champion du monde 1v1</p>
+          <h2>nass</h2>
+          <p class="status">Europe · EU</p>
+          <p class="pro-duel-placement">1er · Vainqueur</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p>Finale : victoire 4–2 contre Nwpo.</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/Europe" target="_blank" rel="noopener noreferrer">Résultat régional</a> · <a href="https://www.sheepesports.com/en/rl/leagues/1647-rocket-league-championship-series/rlcs-2026-1v1-world-championship" target="_blank" rel="noopener noreferrer">Résultat mondial</a></p>
+        </article>
+        <article class="card pro-duel-card pro-duel-world" data-region="MENA" data-world="yes" data-placement="1" data-search="nwpo moyen-orient et afrique du nord mena">
+          <p class="pro-duel-world-result">Vice-champion du monde 1v1</p>
+          <h2>Nwpo</h2>
+          <p class="status">Moyen-Orient et Afrique du Nord · MENA</p>
+          <p class="pro-duel-placement">1er · Vainqueur</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p>Finale : défaite 2–4 contre nass.</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/Middle_East_and_North_Africa" target="_blank" rel="noopener noreferrer">Résultat régional</a> · <a href="https://www.sheepesports.com/en/rl/leagues/1647-rocket-league-championship-series/rlcs-2026-1v1-world-championship" target="_blank" rel="noopener noreferrer">Résultat mondial</a></p>
+        </article>
+        <article class="card pro-duel-card pro-duel-world" data-region="NA" data-world="yes" data-placement="1" data-search="diaz amérique du nord na">
+          <p class="pro-duel-world-result">3e–4e au championnat du monde 1v1</p>
+          <h2>diaz</h2>
+          <p class="status">Amérique du Nord · NA</p>
+          <p class="pro-duel-placement">1er · Vainqueur</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p>Demi-finale : défaite 2–4 contre nass.</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/North_America" target="_blank" rel="noopener noreferrer">Résultat régional</a> · <a href="https://www.sheepesports.com/en/rl/leagues/1647-rocket-league-championship-series/rlcs-2026-1v1-world-championship" target="_blank" rel="noopener noreferrer">Résultat mondial</a></p>
+        </article>
+        <article class="card pro-duel-card pro-duel-world" data-region="SAM" data-world="yes" data-placement="1" data-search="kv1 amérique du sud sam">
+          <p class="pro-duel-world-result">3e–4e au championnat du monde 1v1</p>
+          <h2>kv1</h2>
+          <p class="status">Amérique du Sud · SAM</p>
+          <p class="pro-duel-placement">1er · Vainqueur</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p>Demi-finale : défaite 1–4 contre Nwpo.</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/South_America" target="_blank" rel="noopener noreferrer">Résultat régional</a> · <a href="https://www.sheepesports.com/en/rl/leagues/1647-rocket-league-championship-series/rlcs-2026-1v1-world-championship" target="_blank" rel="noopener noreferrer">Résultat mondial</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="SSA" data-world="no" data-placement="1" data-search="gunz afrique subsaharienne ssa">
+          <h2>gunz</h2>
+          <p class="status">Afrique subsaharienne · SSA</p>
+          <p class="pro-duel-placement">1er · Vainqueur</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://www.esportsearnings.com/tournaments/74369-rlcs-2026-1v1-ssa-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="OCE" data-world="no" data-placement="1" data-search="gus océanie oce">
+          <h2>gus</h2>
+          <p class="status">Océanie · OCE</p>
+          <p class="pro-duel-placement">1er · Vainqueur</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/Oceania" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="APAC" data-world="no" data-placement="1" data-search="sphinx asie-pacifique apac">
+          <h2>Sphinx</h2>
+          <p class="status">Asie-Pacifique · APAC</p>
+          <p class="pro-duel-placement">1er · Vainqueur</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://www.esportsearnings.com/tournaments/74353-rlcs-2026-1v1-apac-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="OCE" data-world="no" data-placement="2" data-search="caleb océanie oce">
+          <h2>Caleb</h2>
+          <p class="status">Océanie · OCE</p>
+          <p class="pro-duel-placement">2e · Finaliste</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/Oceania" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="NA" data-world="no" data-placement="2" data-search="firstkiller amérique du nord na">
+          <h2>Firstkiller</h2>
+          <p class="status">Amérique du Nord · NA</p>
+          <p class="pro-duel-placement">2e · Finaliste</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/North_America" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="APAC" data-world="no" data-placement="2" data-search="risk asie-pacifique apac">
+          <h2>risk</h2>
+          <p class="status">Asie-Pacifique · APAC</p>
+          <p class="pro-duel-placement">2e · Finaliste</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://www.esportsearnings.com/tournaments/74353-rlcs-2026-1v1-apac-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="SSA" data-world="no" data-placement="2" data-search="snowyy afrique subsaharienne ssa">
+          <h2>Snowyy</h2>
+          <p class="status">Afrique subsaharienne · SSA</p>
+          <p class="pro-duel-placement">2e · Finaliste</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://www.esportsearnings.com/tournaments/74369-rlcs-2026-1v1-ssa-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="MENA" data-world="no" data-placement="2" data-search="trk511 moyen-orient et afrique du nord mena">
+          <h2>trk511</h2>
+          <p class="status">Moyen-Orient et Afrique du Nord · MENA</p>
+          <p class="pro-duel-placement">2e · Finaliste</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/Middle_East_and_North_Africa" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="SAM" data-world="no" data-placement="2" data-search="wisty amérique du sud sam">
+          <h2>wisty</h2>
+          <p class="status">Amérique du Sud · SAM</p>
+          <p class="pro-duel-placement">2e · Finaliste</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/South_America" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="EU" data-world="no" data-placement="2" data-search="zen europe eu">
+          <h2>zen</h2>
+          <p class="status">Europe · EU</p>
+          <p class="pro-duel-placement">2e · Finaliste</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/Europe" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="SSA" data-world="no" data-placement="3" data-search="2die4 afrique subsaharienne ssa">
+          <h2>2Die4</h2>
+          <p class="status">Afrique subsaharienne · SSA</p>
+          <p class="pro-duel-placement">3e–4e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://www.esportsearnings.com/tournaments/74369-rlcs-2026-1v1-ssa-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="OCE" data-world="no" data-placement="3" data-search="bananahead océanie oce">
+          <h2>bananahead</h2>
+          <p class="status">Océanie · OCE</p>
+          <p class="pro-duel-placement">3e–4e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/Oceania" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="NA" data-world="no" data-placement="3" data-search="evoh amérique du nord na">
+          <h2>Evoh</h2>
+          <p class="status">Amérique du Nord · NA</p>
+          <p class="pro-duel-placement">3e–4e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/North_America" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="MENA" data-world="no" data-placement="3" data-search="fbi moyen-orient et afrique du nord mena">
+          <h2>Fbi</h2>
+          <p class="status">Moyen-Orient et Afrique du Nord · MENA</p>
+          <p class="pro-duel-placement">3e–4e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/Middle_East_and_North_Africa" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="EU" data-world="no" data-placement="3" data-search="mawkzy europe eu">
+          <h2>Mawkzy</h2>
+          <p class="status">Europe · EU</p>
+          <p class="pro-duel-placement">3e–4e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/Europe" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="APAC" data-world="no" data-placement="3" data-search="maxeew asie-pacifique apac">
+          <h2>Maxeew</h2>
+          <p class="status">Asie-Pacifique · APAC</p>
+          <p class="pro-duel-placement">3e–4e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://www.esportsearnings.com/tournaments/74353-rlcs-2026-1v1-apac-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="MENA" data-world="no" data-placement="3" data-search="nush moyen-orient et afrique du nord mena">
+          <h2>Nush</h2>
+          <p class="status">Moyen-Orient et Afrique du Nord · MENA</p>
+          <p class="pro-duel-placement">3e–4e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/Middle_East_and_North_Africa" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="EU" data-world="no" data-placement="3" data-search="osaft europe eu">
+          <h2>osaft</h2>
+          <p class="status">Europe · EU</p>
+          <p class="pro-duel-placement">3e–4e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/Europe" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="SSA" data-world="no" data-placement="3" data-search="ravi afrique subsaharienne ssa">
+          <h2>Ravi</h2>
+          <p class="status">Afrique subsaharienne · SSA</p>
+          <p class="pro-duel-placement">3e–4e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://www.esportsearnings.com/tournaments/74369-rlcs-2026-1v1-ssa-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="OCE" data-world="no" data-placement="3" data-search="superlachie océanie oce">
+          <h2>Superlachie</h2>
+          <p class="status">Océanie · OCE</p>
+          <p class="pro-duel-placement">3e–4e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/Oceania" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="SAM" data-world="no" data-placement="3" data-search="swiftt amérique du sud sam">
+          <h2>swiftt</h2>
+          <p class="status">Amérique du Sud · SAM</p>
+          <p class="pro-duel-placement">3e–4e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/South_America" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="APAC" data-world="no" data-placement="3" data-search="tinny asie-pacifique apac">
+          <h2>Tinny</h2>
+          <p class="status">Asie-Pacifique · APAC</p>
+          <p class="pro-duel-placement">3e–4e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://www.esportsearnings.com/tournaments/74353-rlcs-2026-1v1-apac-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="NA" data-world="no" data-placement="3" data-search="wahvey amérique du nord na">
+          <h2>Wahvey</h2>
+          <p class="status">Amérique du Nord · NA</p>
+          <p class="pro-duel-placement">3e–4e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/North_America" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="SAM" data-world="no" data-placement="3" data-search="yanxnz amérique du sud sam">
+          <h2>yANXNZ</h2>
+          <p class="status">Amérique du Sud · SAM</p>
+          <p class="pro-duel-placement">3e–4e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/South_America" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="NA" data-world="no" data-placement="5" data-search="ayyjayy amérique du nord na">
+          <h2>AYYJAYY</h2>
+          <p class="status">Amérique du Nord · NA</p>
+          <p class="pro-duel-placement">5e–6e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/North_America" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="OCE" data-world="no" data-placement="5" data-search="hntr océanie oce">
+          <h2>hntr</h2>
+          <p class="status">Océanie · OCE</p>
+          <p class="pro-duel-placement">5e–6e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/Oceania" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="SSA" data-world="no" data-placement="5" data-search="joeldidas afrique subsaharienne ssa">
+          <h2>JOELDIDAS</h2>
+          <p class="status">Afrique subsaharienne · SSA</p>
+          <p class="pro-duel-placement">5e–6e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://www.esportsearnings.com/tournaments/74369-rlcs-2026-1v1-ssa-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="APAC" data-world="no" data-placement="5" data-search="kash asie-pacifique apac">
+          <h2>Kash</h2>
+          <p class="status">Asie-Pacifique · APAC</p>
+          <p class="pro-duel-placement">5e–6e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://www.esportsearnings.com/tournaments/74353-rlcs-2026-1v1-apac-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="MENA" data-world="no" data-placement="5" data-search="kiileerrz moyen-orient et afrique du nord mena">
+          <h2>Kiileerrz</h2>
+          <p class="status">Moyen-Orient et Afrique du Nord · MENA</p>
+          <p class="pro-duel-placement">5e–6e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/Middle_East_and_North_Africa" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="SAM" data-world="no" data-placement="5" data-search="lostt amérique du sud sam">
+          <h2>Lostt</h2>
+          <p class="status">Amérique du Sud · SAM</p>
+          <p class="pro-duel-placement">5e–6e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/South_America" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="APAC" data-world="no" data-placement="5" data-search="nai asie-pacifique apac">
+          <h2>nai</h2>
+          <p class="status">Asie-Pacifique · APAC</p>
+          <p class="pro-duel-placement">5e–6e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://www.esportsearnings.com/tournaments/74353-rlcs-2026-1v1-apac-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="MENA" data-world="no" data-placement="5" data-search="ops moyen-orient et afrique du nord mena">
+          <h2>ops</h2>
+          <p class="status">Moyen-Orient et Afrique du Nord · MENA</p>
+          <p class="pro-duel-placement">5e–6e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/Middle_East_and_North_Africa" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="EU" data-world="no" data-placement="5" data-search="rebmob europe eu">
+          <h2>Rebmob</h2>
+          <p class="status">Europe · EU</p>
+          <p class="pro-duel-placement">5e–6e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/Europe" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="EU" data-world="no" data-placement="5" data-search="rezears europe eu">
+          <h2>Rezears</h2>
+          <p class="status">Europe · EU</p>
+          <p class="pro-duel-placement">5e–6e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/Europe" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="SAM" data-world="no" data-placement="5" data-search="suco amérique du sud sam">
+          <h2>suco</h2>
+          <p class="status">Amérique du Sud · SAM</p>
+          <p class="pro-duel-placement">5e–6e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/South_America" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="SSA" data-world="no" data-placement="5" data-search="sweaty afrique subsaharienne ssa">
+          <h2>Sweaty</h2>
+          <p class="status">Afrique subsaharienne · SSA</p>
+          <p class="pro-duel-placement">5e–6e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://www.esportsearnings.com/tournaments/74369-rlcs-2026-1v1-ssa-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="OCE" data-world="no" data-placement="5" data-search="torsos océanie oce">
+          <h2>Torsos</h2>
+          <p class="status">Océanie · OCE</p>
+          <p class="pro-duel-placement">5e–6e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/Oceania" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="NA" data-world="no" data-placement="5" data-search="zach amérique du nord na">
+          <h2>zach</h2>
+          <p class="status">Amérique du Nord · NA</p>
+          <p class="pro-duel-placement">5e–6e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/North_America" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="NA" data-world="no" data-placement="7" data-search="azapatos amérique du nord na">
+          <h2>aZapatos</h2>
+          <p class="status">Amérique du Nord · NA</p>
+          <p class="pro-duel-placement">7e–8e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/North_America" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="SAM" data-world="no" data-placement="7" data-search="bemmz amérique du sud sam">
+          <h2>Bemmz</h2>
+          <p class="status">Amérique du Sud · SAM</p>
+          <p class="pro-duel-placement">7e–8e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/South_America" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="NA" data-world="no" data-placement="7" data-search="bora amérique du nord na">
+          <h2>bora</h2>
+          <p class="status">Amérique du Nord · NA</p>
+          <p class="pro-duel-placement">7e–8e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/North_America" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="SSA" data-world="no" data-placement="7" data-search="declan afrique subsaharienne ssa">
+          <h2>Declan</h2>
+          <p class="status">Afrique subsaharienne · SSA</p>
+          <p class="pro-duel-placement">7e–8e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://www.esportsearnings.com/tournaments/74369-rlcs-2026-1v1-ssa-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="SSA" data-world="no" data-placement="7" data-search="eliakimza afrique subsaharienne ssa">
+          <h2>EliakimZA</h2>
+          <p class="status">Afrique subsaharienne · SSA</p>
+          <p class="pro-duel-placement">7e–8e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://www.esportsearnings.com/tournaments/74369-rlcs-2026-1v1-ssa-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="MENA" data-world="no" data-placement="7" data-search="fahad506 moyen-orient et afrique du nord mena">
+          <h2>Fahad506</h2>
+          <p class="status">Moyen-Orient et Afrique du Nord · MENA</p>
+          <p class="pro-duel-placement">7e–8e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/Middle_East_and_North_Africa" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="APAC" data-world="no" data-placement="7" data-search="furlashh asie-pacifique apac">
+          <h2>furlashh</h2>
+          <p class="status">Asie-Pacifique · APAC</p>
+          <p class="pro-duel-placement">7e–8e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://www.esportsearnings.com/tournaments/74353-rlcs-2026-1v1-apac-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="OCE" data-world="no" data-placement="7" data-search="interlude19 océanie oce">
+          <h2>Interlude19</h2>
+          <p class="status">Océanie · OCE</p>
+          <p class="pro-duel-placement">7e–8e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/Oceania" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="APAC" data-world="no" data-placement="7" data-search="jb0x asie-pacifique apac">
+          <h2>jB0X</h2>
+          <p class="status">Asie-Pacifique · APAC</p>
+          <p class="pro-duel-placement">7e–8e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://www.esportsearnings.com/tournaments/74353-rlcs-2026-1v1-apac-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="EU" data-world="no" data-placement="7" data-search="mozzarella europe eu">
+          <h2>Mozzarella</h2>
+          <p class="status">Europe · EU</p>
+          <p class="pro-duel-placement">7e–8e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/Europe" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="OCE" data-world="no" data-placement="7" data-search="prompt océanie oce">
+          <h2>Prompt</h2>
+          <p class="status">Océanie · OCE</p>
+          <p class="pro-duel-placement">7e–8e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/Oceania" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="SAM" data-world="no" data-placement="7" data-search="royales amérique du sud sam">
+          <h2>Royales</h2>
+          <p class="status">Amérique du Sud · SAM</p>
+          <p class="pro-duel-placement">7e–8e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/South_America" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="EU" data-world="no" data-placement="7" data-search="tempoh europe eu">
+          <h2>TempoH</h2>
+          <p class="status">Europe · EU</p>
+          <p class="pro-duel-placement">7e–8e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/Europe" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="MENA" data-world="no" data-placement="7" data-search="willie moyen-orient et afrique du nord mena">
+          <h2>Willie</h2>
+          <p class="status">Moyen-Orient et Afrique du Nord · MENA</p>
+          <p class="pro-duel-placement">7e–8e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/Middle_East_and_North_Africa" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="EU" data-world="no" data-placement="9" data-search="apparentlyjack europe eu">
+          <h2>ApparentlyJack</h2>
+          <p class="status">Europe · EU</p>
+          <p class="pro-duel-placement">9e–12e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/Europe" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="APAC" data-world="no" data-placement="9" data-search="blue asie-pacifique apac">
+          <h2>Blue</h2>
+          <p class="status">Asie-Pacifique · APAC</p>
+          <p class="pro-duel-placement">9e–12e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://www.esportsearnings.com/tournaments/74353-rlcs-2026-1v1-apac-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="APAC" data-world="no" data-placement="9" data-search="burn asie-pacifique apac">
+          <h2>Burn</h2>
+          <p class="status">Asie-Pacifique · APAC</p>
+          <p class="pro-duel-placement">9e–12e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://www.esportsearnings.com/tournaments/74353-rlcs-2026-1v1-apac-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="SAM" data-world="no" data-placement="9" data-search="caard amérique du sud sam">
+          <h2>caard</h2>
+          <p class="status">Amérique du Sud · SAM</p>
+          <p class="pro-duel-placement">9e–12e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/South_America" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="SAM" data-world="no" data-placement="9" data-search="deliivery amérique du sud sam">
+          <h2>deliivery</h2>
+          <p class="status">Amérique du Sud · SAM</p>
+          <p class="pro-duel-placement">9e–12e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/South_America" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="OCE" data-world="no" data-placement="9" data-search="euxsy océanie oce">
+          <h2>euxsy</h2>
+          <p class="status">Océanie · OCE</p>
+          <p class="pro-duel-placement">9e–12e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/Oceania" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="NA" data-world="no" data-placement="9" data-search="fiv3up amérique du nord na">
+          <h2>Fiv3Up</h2>
+          <p class="status">Amérique du Nord · NA</p>
+          <p class="pro-duel-placement">9e–12e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/North_America" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="NA" data-world="no" data-placement="9" data-search="forky amérique du nord na">
+          <h2>Forky</h2>
+          <p class="status">Amérique du Nord · NA</p>
+          <p class="pro-duel-placement">9e–12e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/North_America" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="SSA" data-world="no" data-placement="9" data-search="galaxy afrique subsaharienne ssa">
+          <h2>Galaxy</h2>
+          <p class="status">Afrique subsaharienne · SSA</p>
+          <p class="pro-duel-placement">9e–12e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://www.esportsearnings.com/tournaments/74369-rlcs-2026-1v1-ssa-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="EU" data-world="no" data-placement="9" data-search="giuk europe eu">
+          <h2>GiuK</h2>
+          <p class="status">Europe · EU</p>
+          <p class="pro-duel-placement">9e–12e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/Europe" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="SSA" data-world="no" data-placement="9" data-search="jeff afrique subsaharienne ssa">
+          <h2>Jeff</h2>
+          <p class="status">Afrique subsaharienne · SSA</p>
+          <p class="pro-duel-placement">9e–12e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://www.esportsearnings.com/tournaments/74369-rlcs-2026-1v1-ssa-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="EU" data-world="no" data-placement="9" data-search="joreuz europe eu">
+          <h2>Joreuz</h2>
+          <p class="status">Europe · EU</p>
+          <p class="pro-duel-placement">9e–12e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/Europe" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="NA" data-world="no" data-placement="9" data-search="loakci amérique du nord na">
+          <h2>loakci</h2>
+          <p class="status">Amérique du Nord · NA</p>
+          <p class="pro-duel-placement">9e–12e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/North_America" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="OCE" data-world="no" data-placement="9" data-search="lucifer océanie oce">
+          <h2>Lucifer</h2>
+          <p class="status">Océanie · OCE</p>
+          <p class="pro-duel-placement">9e–12e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/Oceania" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="APAC" data-world="no" data-placement="9" data-search="omexy asie-pacifique apac">
+          <h2>Omexy</h2>
+          <p class="status">Asie-Pacifique · APAC</p>
+          <p class="pro-duel-placement">9e–12e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://www.esportsearnings.com/tournaments/74353-rlcs-2026-1v1-apac-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="OCE" data-world="no" data-placement="9" data-search="physical océanie oce">
+          <h2>Physical</h2>
+          <p class="status">Océanie · OCE</p>
+          <p class="pro-duel-placement">9e–12e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/Oceania" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="SAM" data-world="no" data-placement="9" data-search="reysbull amérique du sud sam">
+          <h2>Reysbull</h2>
+          <p class="status">Amérique du Sud · SAM</p>
+          <p class="pro-duel-placement">9e–12e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/South_America" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="SAM" data-world="no" data-placement="9" data-search="rmn amérique du sud sam">
+          <h2>Rmn</h2>
+          <p class="status">Amérique du Sud · SAM</p>
+          <p class="pro-duel-placement">9e–12e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/South_America" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="MENA" data-world="no" data-placement="9" data-search="rw9 moyen-orient et afrique du nord mena">
+          <h2>Rw9</h2>
+          <p class="status">Moyen-Orient et Afrique du Nord · MENA</p>
+          <p class="pro-duel-placement">9e–12e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/Middle_East_and_North_Africa" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="OCE" data-world="no" data-placement="9" data-search="s3bby océanie oce">
+          <h2>S3bby</h2>
+          <p class="status">Océanie · OCE</p>
+          <p class="pro-duel-placement">9e–12e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/Oceania" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="APAC" data-world="no" data-placement="9" data-search="tank asie-pacifique apac">
+          <h2>Tank</h2>
+          <p class="status">Asie-Pacifique · APAC</p>
+          <p class="pro-duel-placement">9e–12e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://www.esportsearnings.com/tournaments/74353-rlcs-2026-1v1-apac-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="MENA" data-world="no" data-placement="9" data-search="tigeer moyen-orient et afrique du nord mena">
+          <h2>tigeer</h2>
+          <p class="status">Moyen-Orient et Afrique du Nord · MENA</p>
+          <p class="pro-duel-placement">9e–12e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/Middle_East_and_North_Africa" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="MENA" data-world="no" data-placement="9" data-search="trook moyen-orient et afrique du nord mena">
+          <h2>Trook</h2>
+          <p class="status">Moyen-Orient et Afrique du Nord · MENA</p>
+          <p class="pro-duel-placement">9e–12e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/Middle_East_and_North_Africa" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="SSA" data-world="no" data-placement="9" data-search="tweex afrique subsaharienne ssa">
+          <h2>tweex</h2>
+          <p class="status">Afrique subsaharienne · SSA</p>
+          <p class="pro-duel-placement">9e–12e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://www.esportsearnings.com/tournaments/74369-rlcs-2026-1v1-ssa-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="EU" data-world="no" data-placement="9" data-search="vadyy europe eu">
+          <h2>vadyy</h2>
+          <p class="status">Europe · EU</p>
+          <p class="pro-duel-placement">9e–12e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/Europe" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="MENA" data-world="no" data-placement="9" data-search="warden moyen-orient et afrique du nord mena">
+          <h2>Warden</h2>
+          <p class="status">Moyen-Orient et Afrique du Nord · MENA</p>
+          <p class="pro-duel-placement">9e–12e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/Middle_East_and_North_Africa" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="NA" data-world="no" data-placement="9" data-search="wizz amérique du nord na">
+          <h2>Wizz</h2>
+          <p class="status">Amérique du Nord · NA</p>
+          <p class="pro-duel-placement">9e–12e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1/North_America" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        <article class="card pro-duel-card" data-region="SSA" data-world="no" data-placement="9" data-search="zany afrique subsaharienne ssa">
+          <h2>Zany</h2>
+          <p class="status">Afrique subsaharienne · SSA</p>
+          <p class="pro-duel-placement">9e–12e</p>
+          <p class="pro-duel-event">Open régional 1v1 · RLCS 2026</p>
+          <p class="pro-duel-source"><a href="https://www.esportsearnings.com/tournaments/74369-rlcs-2026-1v1-ssa-open" target="_blank" rel="noopener noreferrer">Résultat régional</a></p>
+        </article>
+        </div>
+        <p class="card status" id="pro-duel-empty" hidden>Aucun joueur ne correspond à ces filtres. <button type="button" id="pro-duel-reset">Réinitialiser les filtres</button></p>
+        <p class="status">Résultats des Opens de juin et des Worlds de septembre 2026. Sources : <a href="https://www.rocketleague.com/competitive/rlcs-2026-world-championship" target="_blank" rel="noopener noreferrer">RLCS officiel</a>, <a href="https://liquipedia.net/rocketleague/Rocket_League_Championship_Series/2026/1v1" target="_blank" rel="noopener noreferrer">Liquipedia (CC BY-SA 3.0)</a>, <a href="https://www.esportsearnings.com/tournaments/74822-rlcs-2026-1v1-world-championship" target="_blank" rel="noopener noreferrer">Esports Earnings</a> et <a href="https://www.sheepesports.com/en/rl/leagues/1647-rocket-league-championship-series/rlcs-2026-1v1-world-championship" target="_blank" rel="noopener noreferrer">Sheep Esports</a>. Données de tournoi, pas de notes individuelles 3v3.</p>
+      </div>
+      <div id="pro-mode-3v3-view">
       <p>RLCS 2026 · Les 60 joueurs des 20 équipes du championnat du monde, avec leurs résultats et distinctions.</p>
       <div class="pro-2026-controls">
         <input id="pro-2026-search" type="search" placeholder="Rechercher un joueur ou une équipe…" aria-label="Rechercher un joueur ou une équipe">
@@ -1926,6 +2556,7 @@
         </article>
       </div>
       <p class="status">Résultats de septembre 2026. Sources : <a href="https://www.rocketleague.com/competitive/rlcs-2026-world-championship">RLCS officiel</a>, <a href="https://rocketleague.blast.tv/tournaments/rlcs-world-championship-2026/series?view=stats">BLAST</a>, <a href="https://rlprocards.com/event/worlds-2026">Pro Cards / Liquipedia (CC BY-SA 3.0)</a>. Les équipes correspondent aux Worlds, pas nécessairement aux effectifs actuels.</p>
+      </div>
     </section>
 
     <!-- COMPARATEUR -->
@@ -2279,6 +2910,43 @@
     // ========================================
     // ANNUAIRE COMPLET DES JOUEURS PRO RLCS
     // ========================================
+    // La sélection 1v1 est indépendante des notes Pro Cards en 3v3.
+    document.addEventListener("DOMContentLoaded",()=>{
+      const modes=["3v3","1v1"];
+      const byId=id=>document.getElementById(id);
+      const search=byId("pro-duel-search"), region=byId("pro-duel-region"), result=byId("pro-duel-result");
+      const cards=Array.from(byId("pro-mode-1v1-view").querySelectorAll(".pro-duel-card"));
+      const normalize=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+      const filter=()=>{
+        let count=0;
+        const q=normalize(search.value);
+        cards.forEach(card=>{
+          const matchText=!q||normalize(card.dataset.search).includes(q);
+          const matchRegion=region.value==="all"||card.dataset.region===region.value;
+          const matchResult=result.value==="all"||(result.value==="world"?card.dataset.world==="yes":Number(card.dataset.placement)<=Number(result.value));
+          card.hidden=!(matchText&&matchRegion&&matchResult);
+          if(!card.hidden)count++;
+        });
+        byId("pro-duel-count").textContent=count+" joueur"+(count===1?"":"s")+" 1v1";
+        byId("pro-duel-empty").hidden=count!==0;
+      };
+      const switchMode=mode=>{
+        modes.forEach(key=>{
+          const selected=key===mode;
+          const btn=byId("pro-mode-"+key);
+          btn.classList.toggle("active",selected);
+          btn.setAttribute("aria-pressed",String(selected));
+          byId("pro-mode-"+key+"-view").hidden=!selected;
+        });
+      };
+      modes.forEach(mode=>byId("pro-mode-"+mode).addEventListener("click",()=>switchMode(mode)));
+      search.addEventListener("input",filter);
+      region.addEventListener("change",filter);
+      result.addEventListener("change",filter);
+      byId("pro-duel-reset").addEventListener("click",()=>{search.value="";region.value="all";result.value="all";filter();search.focus();});
+      filter();
+    });
+
     document.addEventListener("DOMContentLoaded",()=>{
       const search=document.getElementById("pro-2026-search"), region=document.getElementById("pro-2026-region");
       const filter=()=>{
@@ -4042,7 +4710,7 @@ loadRocketStats();
 const pages=[
 ['home','Bienvenue sur RLFaster !','Ton tableau de bord Rocket League.','MMR','1v1 • 2v2 • 3v3',['Consulte tes rangs, tes victoires et tes buts.','Connecte ton compte Epic pour accéder à tes données personnelles.','Pour activer le suivi complet, télécharge le connecteur Windows ET le suivi de rang dans Mon profil.']],
 ['profile-page','Mon profil','Installe le connecteur Windows unique pour activer le suivi des matchs et des rangs.','Connecteur Windows','Suivi de rang',['Connecte-toi avec ton compte Epic Games.','Télécharge l’installateur unique depuis l’accueil ou Mon profil.','Ouvre le programme, choisis Epic Games ou Steam, confirme le code sur RLFaster puis valide l’installation. Avec Steam, vérifie aussi ton compte Steam.','Lance Rocket League et joue pour suivre tes matchs. Pour les rangs, lance une recherche classée individuelle dans un seul mode.']],
-['pros-page','Joueurs pros','Découvre les joueurs et équipes RLCS.','RLCS','Recherche • Région',['Saisis le pseudo d’un joueur ou le nom d’une équipe.','Filtre par région pour affiner les résultats.','Consulte les résultats et distinctions affichés. Aucun connecteur nécessaire.']],
+['pros-page','Joueurs pros','Découvre les joueurs et équipes RLCS en 3v3 et les compétiteurs 1v1.','RLCS','Recherche • Région',['Saisis le pseudo d’un joueur ou le nom d’une équipe.','Filtre par région pour affiner les résultats.','Choisis 3v3 ou 1v1, puis consulte les résultats et distinctions. Aucun connecteur nécessaire.']],
 ['compare-page','Comparateur','Compare les performances de deux pros.','VS','Zen • Vatira',['Entre deux pseudos différents, par exemple Zen et Vatira.','Clique sur Comparer les joueurs pour afficher les statistiques et l’analyse.','Explore aussi l’annuaire et ses filtres par saison ou région.']],
 ['rankings-page','Classements','Découvre les classements de la communauté et des pros.','1  2  3','Podium • Filtres',['Pour participer au classement communautaire, active volontairement la participation. Les résultats dépendent des matchs synchronisés.','Choisis une statistique et une période, puis actualise.','Utilise l’onglet des pros pour consulter le classement RLCS. Le classement communautaire n’est pas le classement MMR officiel.']]
 ];
