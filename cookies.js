@@ -3,9 +3,13 @@
   "use strict";
   const NAME = "rlfaster_cookie_choice_v1";
   const MAX_AGE = 180 * 24 * 60 * 60;
+  // New permission scope includes editorial guides. Prior refusals remain refusals.
+  const ALLOW_VALUE = "allow_v2";
   const AD_CLIENT = "ca-pub-7711006504994000";
   const AD_SRC = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + AD_CLIENT;
   const adPage = document.querySelector('meta[name="google-adsense-account"]')?.content === AD_CLIENT;
+  // Identity and session state never participate in the consent or ad-loading check.
+  const mainPage = /^\/(?:index\.html)?$/.test(location.pathname);
   const isProduction = /^(www\.)?rlfaster\.fr$/i.test(location.hostname);
   const domain = isProduction ? "; Domain=rlfaster.fr" : "";
   let panel, status, googleButton, choice = null, adsStarted = false, channel = null;
@@ -17,7 +21,8 @@
       const values = document.cookie.split(";").map(x => x.trim())
         .filter(x => x.startsWith(NAME + "=")).map(x => x.slice(NAME.length + 1));
       if (values.includes("deny")) return "deny";
-      if (values.length && values.every(x => x === "allow")) return "allow";
+      if (values.length && values.every(x => x === ALLOW_VALUE)) return "allow";
+      // A homepage-only permission is not permission for the expanded scope.
     } catch { /* blocked storage: stay denied */ }
     return null;
   }
@@ -25,7 +30,7 @@
     try {
       // Replace any host-only cookie from an older deployment.
       if (domain) document.cookie = NAME + "=; Max-Age=0; Path=/; SameSite=Lax; Secure";
-      document.cookie = NAME + "=" + value + "; Max-Age=" + MAX_AGE +
+      document.cookie = NAME + "=" + (value === "allow" ? ALLOW_VALUE : "deny") + "; Max-Age=" + MAX_AGE +
         "; Path=/; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "") + domain;
       runtimeDenied = false;
       return readChoice() === value;
@@ -73,7 +78,7 @@
   function goToHome() {
     // All tabs in the main application share the same document. Show the real
     // Accueil view and reset the scroll position rather than only closing the dialog.
-    if (adPage && typeof window.showPage === "function" && document.getElementById("home")) {
+    if (mainPage && typeof window.showPage === "function" && document.getElementById("home")) {
       try {
         const url = new URL(location.href);
         url.hash = "";
@@ -86,10 +91,13 @@
       // Reset again after the layout and native dialog focus restoration.
       window.requestAnimationFrame(() => window.scrollTo(0, 0));
       startAds();
-    } else {
-      // The guide and privacy pages are separate documents. The #home handler
-      // activates the Accueil tab and explicitly scrolls it to the top.
+    } else if (mainPage) {
+      // Fallback when the application script is not yet available.
       location.assign("/#home");
+    } else {
+      // A direct visitor to a guide should remain on the article they chose.
+      // Editorial guide pages can now load ads after consent, without Epic login.
+      startAds();
     }
   }
   function setChoice(value) {
@@ -160,11 +168,11 @@
       <div class="rlf-cookie-content">
       <img class="rlf-cookie-brand" src="/logo.svg" alt="RLFaster" width="205" height="60">
       <div class="rlf-cookie-head"><span class="rlf-cookie-icon" aria-hidden="true">🍪</span><h2 id="rlf-cookie-heading" tabindex="-1">Cookies et confidentialité</h2></div>
-      <p>Les cookies nécessaires permettent la connexion Epic Games et mémorisent ton choix. Google AdSense peut utiliser des traceurs publicitaires pour financer RLFaster. Tu peux refuser : toutes les fonctionnalités du site restent accessibles. Google peut ensuite afficher son propre message de consentement.</p>
+      <p>Les cookies nécessaires mémorisent ton choix et sécurisent la connexion si tu te connectes à Epic Games. La publicité Google AdSense peut être chargée sur l’accueil et les articles de guides, même sans compte Epic, uniquement après ton autorisation. Tu peux refuser : toutes les fonctionnalités du site restent accessibles. Google peut ensuite afficher son propre message de consentement.</p>
       <div class="rlf-cookie-links"><a href="/confidentialite/#cookies">Politique de confidentialité</a><a href="https://policies.google.com/technologies/partner-sites?hl=fr" target="_blank" rel="noopener noreferrer">Utilisation des données par Google</a></div>
       <div class="rlf-cookie-categories">
-        <div class="rlf-cookie-choice"><div class="rlf-cookie-option"><span><strong>Cookies nécessaires</strong><small>Connexion et sécurité du compte ; mémorisation de ton choix pendant 180 jours.</small></span><span class="rlf-cookie-always">Toujours actifs</span></div></div>
-        <div class="rlf-cookie-choice"><div class="rlf-cookie-option"><span><strong>Publicité Google AdSense</strong><small>Chargement facultatif de la publicité. Google gère le consentement publicitaire détaillé dans son propre message.</small></span><span class="rlf-cookie-optional">Facultatif</span></div></div>
+        <div class="rlf-cookie-choice"><div class="rlf-cookie-option"><span><strong>Cookies nécessaires</strong><small>Mémorisation de ton choix pendant 180 jours ; connexion et sécurité du compte si tu te connectes.</small></span><span class="rlf-cookie-always">Toujours actifs</span></div></div>
+        <div class="rlf-cookie-choice"><div class="rlf-cookie-option"><span><strong>Publicité Google AdSense</strong><small>Chargement facultatif sur l’accueil et les articles de guides. Google gère le consentement publicitaire détaillé dans son propre message.</small></span><span class="rlf-cookie-optional">Facultatif</span></div></div>
       </div>
       <div class="rlf-cookie-actions">
         <button type="button" id="rlf-cookie-reject">Tout refuser</button>
